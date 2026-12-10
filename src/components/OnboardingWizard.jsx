@@ -1,0 +1,868 @@
+import { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Sparkles,
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  GraduationCap,
+  Briefcase,
+  Laptop,
+  Users,
+  PauseCircle,
+  HeartHandshake,
+  SlidersHorizontal,
+  Activity,
+  Home,
+  Landmark,
+  ShieldCheck,
+  Scale,
+  Tag,
+  X,
+} from 'lucide-react';
+import {
+  PERSONAS,
+  getHousingOptions,
+  INCOME_STABILITY_OPTIONS,
+  computeFairBenchmark,
+} from '../data/personas';
+import { CURRENCIES, createDemoState } from '../data/demoData';
+import { calculateFinanceScore } from '../utils/financeScore';
+import { calculateNetWorthScore } from '../utils/netWorthScore';
+import AnimatedNumber from './AnimatedNumber';
+import DayOfMonthPicker from './DayOfMonthPicker';
+
+const ALL_STEPS = [
+  { id: 'profession', title: 'Who are you right now?', subtitle: 'Pick your life stage so SpendWise speaks your language.' },
+  { id: 'stability', title: 'Income & housing reality', subtitle: 'Rent and variable income shouldn’t unfairly punish your score.' },
+  { id: 'household', title: 'Who depends on you?', subtitle: 'Supporting a family naturally shifts essential spending.' },
+  { id: 'loans', title: 'Loans & currency', subtitle: 'We distinguish Good Loans from Bad Loans automatically.' },
+];
+
+const PERSONA_VISUALS = {
+  student: { icon: GraduationCap, accent: 'bg-[#00D67D]', text: 'text-[#111111]' },
+  salaried: { icon: Briefcase, accent: 'bg-[#4F6BFF]', text: 'text-white' },
+  freelancer: { icon: Laptop, accent: 'bg-[#FFD84D]', text: 'text-[#111111]' },
+  family: { icon: Users, accent: 'bg-[#FF6B35]', text: 'text-white' },
+  jobless: { icon: PauseCircle, accent: 'bg-[#C4B5FD]', text: 'text-[#111111]' },
+  retired: { icon: HeartHandshake, accent: 'bg-[#111111]', text: 'text-white' },
+  custom: { icon: SlidersHorizontal, accent: 'bg-[#00D67D]', text: 'text-[#111111]' },
+};
+
+const DEFAULT_INCOME_INR = {
+  student: 8000,
+  salaried: 55000,
+  freelancer: 45000,
+  family: 85000,
+  jobless: 15000,
+  retired: 35000,
+  custom: 40000,
+};
+
+const DEFAULT_INCOME_INTL = {
+  student: 500,
+  salaried: 4200,
+  freelancer: 3800,
+  family: 6500,
+  jobless: 1200,
+  retired: 3000,
+  custom: 3500,
+};
+
+function getSuggestedIncome(profId, currencyCode) {
+  const table = currencyCode === 'INR' ? DEFAULT_INCOME_INR : DEFAULT_INCOME_INTL;
+  return table[profId] ?? (currencyCode === 'INR' ? 25000 : 2500);
+}
+
+export default function OnboardingWizard({
+  isOpen,
+  freshMode = false,
+  initialProfile,
+  initialCurrency,
+  initialIncome,
+  onComplete,
+  onSkip,
+}) {
+  const startCurrency = initialCurrency || 'INR';
+  const startProf = initialProfile?.profession || 'student';
+
+  const [step, setStep] = useState(0);
+  const [profile, setProfile] = useState(() => ({
+    ...PERSONAS[startProf].defaultProfile,
+    ...(initialProfile || {}),
+  }));
+  const [currency, setCurrency] = useState(startCurrency);
+  const [incomeDay, setIncomeDay] = useState(1);
+  const [monthlyIncome, setMonthlyIncome] = useState(() =>
+    initialIncome && Number(initialIncome) > 0
+      ? String(initialIncome)
+      : String(getSuggestedIncome(startProf, startCurrency))
+  );
+  const [lastChangedNote, setLastChangedNote] = useState(
+    'Pick any option on the left to watch your fair parameters morph live.'
+  );
+
+  const isStudent = profile.profession === 'student';
+  const activeSteps = useMemo(() => {
+    if (!isStudent) return ALL_STEPS;
+    return [
+      ALL_STEPS[0],
+      {
+        id: 'stability',
+        title: 'Allowance & living setup',
+        subtitle: 'Hostellers and day scholars have very different daily essentials.',
+      },
+      {
+        id: 'loans',
+        title: 'Education loans & currency',
+        subtitle: 'Education loans are treated as Good Loans — never penalized unfairly.',
+      },
+    ];
+  }, [isStudent]);
+
+  const safeStep = Math.min(step, activeSteps.length - 1);
+  const currentStep = activeSteps[safeStep];
+  const currencyObj = CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
+
+  const numericIncome = Math.max(0, Number(monthlyIncome) || 0);
+  const formatNum = (n) =>
+    Math.round(Number(n) || 0).toLocaleString(currencyObj.code === 'INR' ? 'en-IN' : 'en-US');
+
+  const livePreview = useMemo(() => {
+    const benchmark = computeFairBenchmark(profile);
+    const demoState = createDemoState(profile.profession);
+    const mergedState = {
+      ...demoState,
+      transactions: freshMode ? [] : demoState.transactions,
+      bills: freshMode ? [] : demoState.bills,
+      debts: freshMode ? [] : demoState.debts,
+      settings: {
+        ...demoState.settings,
+        currency: currencyObj.code,
+        currencySymbol: currencyObj.symbol,
+        monthlyIncome: numericIncome || getSuggestedIncome(profile.profession, currencyObj.code),
+        lifeProfile: profile,
+        targets: benchmark.targets,
+      },
+    };
+    const financeScore = calculateFinanceScore(demoState);
+    const netWorth = calculateNetWorthScore(mergedState);
+    return { benchmark, financeScore, netWorth };
+  }, [profile, currencyObj, numericIncome, freshMode]);
+
+  if (!isOpen) return null;
+
+  const selectProfession = (profId) => {
+    const p = PERSONAS[profId];
+    setProfile({ ...p.defaultProfile });
+    const suggested = getSuggestedIncome(profId, currency);
+    setMonthlyIncome(String(suggested));
+    setLastChangedNote(
+      `Switched to ${p.label}: fair split shifted to ${p.baseTargets.need}/${p.baseTargets.want}/${p.baseTargets.savings}% with tailored categories.`
+    );
+  };
+
+  const updateField = (patch, note) => {
+    setProfile((prev) => ({ ...prev, ...patch }));
+    if (note) setLastChangedNote(note);
+  };
+
+  const handleFinish = () => {
+    onComplete({
+      lifeProfile: profile,
+      currency: currencyObj.code,
+      currencySymbol: currencyObj.symbol,
+      monthlyIncome: numericIncome,
+      incomeDay: Math.min(28, Math.max(1, Number(incomeDay) || 1)),
+      targets: livePreview.benchmark.targets,
+    });
+  };
+
+  const incomeFieldMeta = (() => {
+    if (profile.profession === 'student') {
+      return profile.incomeStability === 'unstable'
+        ? {
+            label: 'Approx. Monthly Pocket Money + Part-Time Earnings',
+            placeholder: currency === 'INR' ? 'e.g. 10000' : 'e.g. 600',
+            hint: 'A rough monthly average is plenty — never lowers your Habit Score.',
+          }
+        : {
+            label: 'Monthly Pocket Money / Allowance',
+            placeholder: currency === 'INR' ? 'e.g. 8000' : 'e.g. 500',
+            hint: 'Used to calculate your fair food/study guide & starter emergency cushion.',
+          };
+    }
+    if (profile.profession === 'jobless') {
+      return {
+        label: 'Approx. Monthly Support / Side Income (0 if on savings)',
+        placeholder: '0',
+        hint: 'Enter 0 if living purely off savings during your break.',
+      };
+    }
+    if (profile.incomeStability === 'unstable') {
+      return {
+        label: 'Approx. Average Monthly Income (Rough Estimate)',
+        placeholder: currency === 'INR' ? 'e.g. 45000' : 'e.g. 3800',
+        hint: 'Used to size your fair Runway & Emergency Fund — never penalizes slow months.',
+      };
+    }
+    return {
+      label: 'Monthly Take-Home Income',
+      placeholder: currency === 'INR' ? 'e.g. 55000' : 'e.g. 4200',
+      hint: 'Used for budget guides & emergency target — your Habit Score stays 100% income-agnostic.',
+    };
+  })();
+
+  const { benchmark, financeScore, netWorth } = livePreview;
+  const housingOptions = getHousingOptions(profile.profession);
+  const selectablePersonas = Object.values(PERSONAS).filter((p) => p.id !== 'custom');
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/75 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        className="w-full max-w-5xl rounded-3xl bg-[#FFFDF5] text-[#111111] border-2 border-[#111111] shadow-[8px_8px_0px_#111111] overflow-hidden my-auto"
+      >
+        {/* TOP NEO-BRUTALIST HEADER BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b-2 border-[#111111] bg-[#FFD84D]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#FFFFFF] flex items-center justify-center text-[#FFD84D]">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="font-display text-sm sm:text-base font-extrabold text-[#111111]">
+                {freshMode ? 'Personalize Your Fresh SpendWise Workspace' : 'Interactive SpendWise Demo Setup'}
+              </div>
+              <div className="text-xs font-semibold text-[#111111]/80">
+                Step {safeStep + 1} of {activeSteps.length} · Watch your fair Finance & Emergency Fund formula morph live
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              {activeSteps.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={`h-2.5 rounded-full border-2 border-[#111111] transition-all cursor-pointer ${
+                    idx === safeStep
+                      ? 'w-8 bg-[#4F6BFF]'
+                      : idx < safeStep
+                      ? 'w-3 bg-[#00D67D]'
+                      : 'w-3 bg-white'
+                  }`}
+                  aria-label={`Go to step ${idx + 1}`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={onSkip}
+              className="inline-flex items-center gap-1 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+            >
+              {freshMode ? 'Skip' : 'Skip demo'}
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* MAIN SPLIT STUDIO */}
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* LEFT: INTERACTIVE QUESTION DECK */}
+          <div className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-6 bg-[#FFFDF5]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentStep.id}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                className="space-y-5"
+              >
+                <div>
+                  <span className="inline-flex items-center rounded-full bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
+                    Question {safeStep + 1} of {activeSteps.length}
+                  </span>
+                  <h2 className="mt-2.5 font-display text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                    {currentStep.title}
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-[#444444]">
+                    {currentStep.subtitle}
+                  </p>
+                </div>
+
+                {/* STEP 1: 2x3 ZERO-SCROLL NEO-BRUTALIST PERSONA GRID */}
+                {currentStep.id === 'profession' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {selectablePersonas.map((p) => {
+                      const active = profile.profession === p.id;
+                      const visual = PERSONA_VISUALS[p.id] || PERSONA_VISUALS.student;
+                      const Icon = visual.icon;
+                      return (
+                        <motion.button
+                          key={p.id}
+                          type="button"
+                          whileHover={{ y: -3, scale: 1.01 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => selectProfession(p.id)}
+                          className={`text-left rounded-2xl border-2 border-[#111111] p-3.5 transition flex flex-col justify-between gap-2.5 cursor-pointer ${
+                            active
+                              ? `${visual.accent} ${visual.text} shadow-[4px_4px_0px_#111111]`
+                              : 'bg-white text-[#111111] hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div
+                              className={`w-8 h-8 rounded-xl border-2 border-[#111111] flex items-center justify-center shrink-0 ${
+                                active ? 'bg-white text-[#111111]' : 'bg-[#FFF3B0] text-[#111111]'
+                              }`}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <span
+                              className={`rounded-full border-2 border-[#111111] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                                active ? 'bg-[#111111] text-[#FFD84D]' : 'bg-[#FFF9E6] text-[#111111]'
+                              }`}
+                            >
+                              {p.badge}
+                            </span>
+                          </div>
+                          <div>
+                            <div className="font-display text-sm font-extrabold leading-snug">
+                              {p.label}
+                            </div>
+                            <div
+                              className={`text-[11px] mt-0.5 leading-snug ${
+                                active ? 'opacity-90 font-medium' : 'text-[#555555]'
+                              }`}
+                            >
+                              {p.tagline}
+                            </div>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* STEP 2: STABILITY, INCOME/POCKET MONEY & HOUSING */}
+                {currentStep.id === 'stability' && (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#333333] mb-2 flex items-center gap-1.5">
+                        <Activity className="w-3.5 h-3.5 text-[#4F6BFF]" />
+                        {isStudent ? 'Allowance / Part-Time Rhythm' : 'Income Stability'}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {INCOME_STABILITY_OPTIONS.map((opt) => {
+                          const active = profile.incomeStability === opt.id;
+                          return (
+                            <motion.button
+                              key={opt.id}
+                              type="button"
+                              whileHover={{ y: -2 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() =>
+                                updateField(
+                                  { incomeStability: opt.id },
+                                  opt.id === 'unstable'
+                                    ? 'Unstable income detected: increased Runway savings buffer & Emergency Fund target.'
+                                    : 'Steady rhythm selected: balanced Needs/Wants/Savings split applied.'
+                                )
+                              }
+                              className={`text-left rounded-2xl border-2 border-[#111111] p-3.5 transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#00D67D] text-[#111111] shadow-[3px_3px_0px_#111111]'
+                                  : 'bg-white hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
+                              }`}
+                            >
+                              <div className="text-xs font-extrabold text-[#111111]">{opt.label}</div>
+                              <div className="text-[11px] text-[#333333] mt-0.5">{opt.desc}</div>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Income / Pocket Money Input + Recurring Credit Day */}
+                    <div className="rounded-2xl border-2 border-[#111111] bg-[#FFF9E6] shadow-[3px_3px_0px_#111111] p-4 space-y-3">
+                      <label className="block text-xs font-extrabold text-[#111111]">
+                        {incomeFieldMeta.label}
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-xl bg-[#FFD84D] border-2 border-[#111111] px-3.5 py-2 text-sm font-extrabold text-[#111111]">
+                          {currencyObj.symbol}
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder={incomeFieldMeta.placeholder}
+                          value={monthlyIncome}
+                          onChange={(e) => {
+                            setMonthlyIncome(e.target.value);
+                            setLastChangedNote(
+                              `Updated ${isStudent ? 'monthly allowance' : 'monthly income'} to ${currencyObj.symbol}${formatNum(e.target.value)} — budget amounts & emergency target adjusted live (Habit Score stays income-agnostic).`
+                            );
+                          }}
+                          className="flex-1 min-w-[120px] rounded-xl border-2 border-[#111111] bg-white px-3.5 py-2 text-sm font-extrabold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF]"
+                        />
+                        <DayOfMonthPicker
+                          value={incomeDay}
+                          onChange={(d) => {
+                            setIncomeDay(d);
+                            setLastChangedNote(
+                              `Scheduled your recurring ${isStudent ? 'pocket money' : 'salary'} credit on Day ${d} of every month.`
+                            );
+                          }}
+                          label={isStudent ? 'Credit:' : 'Salary:'}
+                        />
+                      </div>
+                      <p className="text-[11px] font-medium text-[#444444]">
+                        {incomeFieldMeta.hint} Automatically creates a recurring credit on Day {incomeDay} of every month.
+                      </p>
+                    </div>
+
+                    {/* Housing / Living Setup */}
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#333333] mb-2 flex items-center gap-1.5">
+                        <Home className="w-3.5 h-3.5 text-[#FF6B35]" />
+                        {isStudent ? 'Campus Living Situation' : 'Housing Situation'}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {housingOptions.map((opt) => {
+                          const active = profile.housing === opt.id;
+                          return (
+                            <motion.button
+                              key={opt.id}
+                              type="button"
+                              whileHover={{ y: -2 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() =>
+                                updateField(
+                                  { housing: opt.id },
+                                  `Housing set to ${opt.label}: fair Needs % & Emergency Fund runway calibrated automatically.`
+                                )
+                              }
+                              className={`text-left rounded-2xl border-2 border-[#111111] p-3 transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#FFD84D] text-[#111111] shadow-[3px_3px_0px_#111111]'
+                                  : 'bg-white hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
+                              }`}
+                            >
+                              <div className="text-xs font-extrabold text-[#111111]">{opt.label}</div>
+                              <div className="text-[11px] text-[#333333] mt-0.5 leading-snug">{opt.desc}</div>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 3: HOUSEHOLD & DEPENDENTS (HIDDEN FOR STUDENTS) */}
+                {currentStep.id === 'household' && (
+                  <div className="space-y-5">
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#333333] mb-2 flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#4F6BFF]" />
+                        Marital Status
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {['single', 'married'].map((m) => {
+                          const active = profile.maritalStatus === m;
+                          return (
+                            <motion.button
+                              key={m}
+                              type="button"
+                              whileHover={{ y: -2 }}
+                              whileTap={{ scale: 0.97 }}
+                              onClick={() =>
+                                updateField(
+                                  { maritalStatus: m },
+                                  m === 'married'
+                                    ? 'Married / Partnered: added shared essentials room and balanced savings target.'
+                                    : 'Single: independent budget ratios applied.'
+                                )
+                              }
+                              className={`rounded-2xl border-2 border-[#111111] py-3.5 text-sm font-extrabold capitalize transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#00D67D] text-[#111111] shadow-[3px_3px_0px_#111111]'
+                                  : 'bg-white text-[#111111] hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
+                              }`}
+                            >
+                              {m}
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border-2 border-[#111111] bg-[#FFF9E6] shadow-[3px_3px_0px_#111111] p-5 flex items-center justify-between gap-4">
+                      <div>
+                        <div className="text-sm font-extrabold text-[#111111]">
+                          Financial Dependents
+                        </div>
+                        <div className="text-xs text-[#444444] mt-0.5">
+                          Children, parents, or family members you support (+0.75 mo runway each)
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.max(0, (profile.dependents || 0) - 1);
+                            updateField(
+                              { dependents: next },
+                              `Dependents set to ${next}: Needs allowance & liquid runway updated automatically.`
+                            );
+                          }}
+                          className="w-9 h-9 rounded-xl bg-white hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] font-extrabold text-base cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="font-display text-2xl font-extrabold w-7 text-center text-[#111111]">
+                          {profile.dependents || 0}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.min(8, (profile.dependents || 0) + 1);
+                            updateField(
+                              { dependents: next },
+                              `Supporting ${next} dependent${next > 1 ? 's' : ''}: fair Needs % and Emergency Fund Runway increased.`
+                            );
+                          }}
+                          className="w-9 h-9 rounded-xl bg-white hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] font-extrabold text-base cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 4: LOANS & CURRENCY */}
+                {currentStep.id === 'loans' && (
+                  <div className="space-y-5">
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.99 }}
+                      onClick={() =>
+                        updateField(
+                          { hasLoans: !profile.hasLoans },
+                          !profile.hasLoans
+                            ? 'Active Loans enabled: unlocked Loans & EMIs tab + Good vs. Bad Loan remarks.'
+                            : 'No active loans: Debt tracker stays tucked away cleanly.'
+                        )
+                      }
+                      className={`w-full flex items-center justify-between rounded-2xl border-2 border-[#111111] p-4 transition cursor-pointer ${
+                        profile.hasLoans
+                          ? 'bg-[#00D67D] text-[#111111] shadow-[4px_4px_0px_#111111]'
+                          : 'bg-white text-[#111111] hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 text-left">
+                        <div className="w-10 h-10 rounded-xl bg-[#FFD84D] border-2 border-[#111111] flex items-center justify-center shrink-0">
+                          <Landmark className="w-5 h-5 text-[#111111]" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-extrabold text-[#111111]">
+                            {isStudent ? 'I have an education loan or student EMI' : 'I have active loans or EMIs'}
+                          </div>
+                          <div className="text-xs text-[#333333] mt-0.5">
+                            Education & home loans are rated as Good Loans — never punished unfairly.
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`w-7 h-7 rounded-lg border-2 border-[#111111] flex items-center justify-center shrink-0 ${
+                          profile.hasLoans ? 'bg-[#111111] text-[#FFD84D]' : 'bg-white'
+                        }`}
+                      >
+                        {profile.hasLoans && <Check className="w-4 h-4" />}
+                      </span>
+                    </motion.button>
+
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#333333] mb-2">
+                        Preferred Currency
+                      </div>
+                      <div className="grid grid-cols-4 gap-2.5">
+                        {CURRENCIES.map((c) => {
+                          const active = currency === c.code;
+                          return (
+                            <motion.button
+                              key={c.code}
+                              type="button"
+                              whileHover={{ y: -2 }}
+                              whileTap={{ scale: 0.96 }}
+                              onClick={() => {
+                                setCurrency(c.code);
+                                setMonthlyIncome(String(getSuggestedIncome(profile.profession, c.code)));
+                                setLastChangedNote(`Display currency switched to ${c.label}.`);
+                              }}
+                              className={`rounded-xl border-2 border-[#111111] py-2.5 text-xs font-extrabold transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#4F6BFF] text-white shadow-[3px_3px_0px_#111111]'
+                                  : 'bg-white text-[#111111] hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111]'
+                              }`}
+                            >
+                              {c.label}
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* FOOTER NAVIGATION */}
+            <div className="pt-4 border-t-2 border-[#111111]/15 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                disabled={safeStep === 0}
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] px-4 py-2.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+
+              {safeStep < activeSteps.length - 1 ? (
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="button"
+                  onClick={() => setStep((s) => Math.min(activeSteps.length - 1, s + 1))}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-2.5 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer"
+                >
+                  Next Question
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+              ) : (
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="button"
+                  onClick={handleFinish}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] transition cursor-pointer"
+                >
+                  {freshMode ? 'Launch My Fresh Workspace' : 'Launch My Live Demo'}
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT: JET-INK NEO-BRUTALIST LIVE PARAMETER PREVIEW */}
+          <div className="lg:col-span-5 bg-[#111111] text-white p-6 sm:p-7 border-t-2 lg:border-t-0 lg:border-l-2 border-[#111111] flex flex-col justify-between gap-4 relative overflow-hidden">
+            {/* Subtle yellow dot grid */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-12"
+              style={{
+                backgroundImage: 'radial-gradient(#FFD84D 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00D67D] border-2 border-[#111111] px-3 py-0.5 text-[11px] font-extrabold text-[#111111]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Live Parameter Preview
+                </span>
+                <span className="text-[11px] font-bold text-[#FFD84D]">Updates on every click</span>
+              </div>
+
+              {/* Dynamic Reaction Note */}
+              <motion.div
+                key={lastChangedNote}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl bg-[#1D1D1D] border-2 border-[#FFD84D]/50 p-3 text-xs font-medium text-white/95 leading-relaxed"
+              >
+                {lastChangedNote}
+              </motion.div>
+
+              {/* Live Morphed Fair Split Bar */}
+              <div className="rounded-2xl bg-[#1A1A1A] border-2 border-white/15 p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-white flex items-center gap-1.5">
+                    <Scale className="w-3.5 h-3.5 text-[#FFD84D]" />
+                    Your Fair Spending Target
+                  </span>
+                  <span className="font-display font-extrabold text-[#00D67D]">
+                    {benchmark.targets.need}% / {benchmark.targets.want}% / {benchmark.targets.savings}%
+                  </span>
+                </div>
+
+                <div className="h-3.5 w-full rounded-full bg-white/10 border border-white/20 overflow-hidden flex">
+                  <motion.div
+                    animate={{ width: `${benchmark.targets.need}%` }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    className="h-full bg-[#00D67D]"
+                  />
+                  <motion.div
+                    animate={{ width: `${benchmark.targets.want}%` }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    className="h-full bg-[#FFD84D]"
+                  />
+                  <motion.div
+                    animate={{ width: `${benchmark.targets.savings}%` }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    className="h-full bg-[#4F6BFF]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+                  <div className="rounded-lg bg-[#00D67D]/15 border border-[#00D67D]/40 px-2 py-1 text-[#00D67D]">
+                    Needs {benchmark.targets.need}%
+                    {numericIncome > 0 && (
+                      <div className="text-white font-extrabold">
+                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.need) / 100)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-[#FFD84D]/15 border border-[#FFD84D]/40 px-2 py-1 text-[#FFD84D]">
+                    Wants {benchmark.targets.want}%
+                    {numericIncome > 0 && (
+                      <div className="text-white font-extrabold">
+                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.want) / 100)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-[#4F6BFF]/20 border border-[#4F6BFF]/50 px-2 py-1 text-[#93A8FF]">
+                    Save {benchmark.targets.savings}%
+                    {numericIncome > 0 && (
+                      <div className="text-white font-extrabold">
+                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.savings) / 100)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* 4 Pillar Weight Badges */}
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Spending Balance', val: benchmark.weights.balance, color: 'text-[#00D67D]' },
+                  { label: 'Goal Consistency', val: benchmark.weights.goals, color: 'text-[#FFD84D]' },
+                  { label: 'Bills & Subs', val: benchmark.weights.bills, color: 'text-[#C4B5FD]' },
+                  { label: 'Mindful Habits', val: benchmark.weights.habits, color: 'text-[#FF6B35]' },
+                ].map((w) => (
+                  <div
+                    key={w.label}
+                    className="rounded-xl bg-[#1A1A1A] border border-white/15 px-3 py-2 flex items-center justify-between text-xs"
+                  >
+                    <span className="text-white/80 font-medium">{w.label}</span>
+                    <strong className={`font-display font-extrabold ${w.color}`}>
+                      <AnimatedNumber value={w.val} /> pts
+                    </strong>
+                  </div>
+                ))}
+              </div>
+
+              {/* Exact Emergency Fund & Categories */}
+              <div className="rounded-2xl bg-[#1A1A1A] border-2 border-white/15 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-extrabold text-white flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#00D67D]" />
+                    Exact Emergency Fund Need
+                  </span>
+                  <span className="font-display font-extrabold text-[#FFD84D]">
+                    {netWorth.emergencyFund.recommendedMonths} mo ({currencyObj.symbol}
+                    {formatNum(netWorth.emergencyFund.targetAmount)})
+                  </span>
+                </div>
+                <p className="text-[11px] text-white/70">
+                  Based on {currencyObj.symbol}
+                  {formatNum(netWorth.emergencyFund.monthlySurvivalCost)}/mo survival cost
+                  {netWorth.emergencyFund.mandatoryEmiTotal > 0 ? ' (essentials + EMIs)' : ' (essentials)'}
+                </p>
+
+                <div className="pt-2 border-t border-white/10">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 mb-1.5 flex items-center gap-1">
+                    <Tag className="w-3 h-3 text-[#FFD84D]" />
+                    Tailored Categories Unlocked
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      ...benchmark.persona.categories.need.slice(0, 3),
+                      ...benchmark.persona.categories.savings.slice(0, 2),
+                    ].map((cat) => (
+                      <span
+                        key={cat}
+                        className="rounded-lg bg-[#00D67D]/15 border border-[#00D67D]/40 px-2 py-0.5 text-[10px] font-bold text-[#00D67D]"
+                      >
+                        {cat}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* FOOTER STATUS: FRESH WORKSPACE VS SAMPLE DEMO */}
+            <div className="relative z-10 rounded-2xl bg-[#FFD84D] text-[#111111] border-2 border-[#111111] p-3.5 flex items-center justify-between gap-3">
+              {freshMode ? (
+                <>
+                  <div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                      Fresh Account Ready
+                    </div>
+                    <div className="text-xs font-extrabold text-[#111111]">
+                      Starts strictly at {currencyObj.symbol}0 — zero fake data
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-right shrink-0">
+                    <div>
+                      <div className="text-[10px] font-bold text-[#111111]/70">Habit</div>
+                      <div className="font-display text-base font-extrabold text-[#111111]">0/100</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold text-[#111111]/70">Net Worth</div>
+                      <div className="font-display text-base font-extrabold text-[#111111]">0/100</div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                      Sample {benchmark.persona.label} Demo
+                    </div>
+                    <div className="text-xs font-extrabold text-[#111111]">
+                      Live Demo Preview Ready
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-right shrink-0">
+                    <div>
+                      <div className="text-[10px] font-bold text-[#111111]/70">Habit</div>
+                      <div className="font-display text-base font-extrabold text-[#111111]">
+                        {financeScore.total}/100
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold text-[#111111]/70">Net Worth</div>
+                      <div className="font-display text-base font-extrabold text-[#111111]">
+                        {netWorth.score}/100
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

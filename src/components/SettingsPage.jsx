@@ -1,0 +1,309 @@
+import {
+  SlidersHorizontal,
+  GitCompareArrows,
+  PlayCircle,
+  FilePlus2,
+  RotateCcw,
+  Download,
+  Cloud,
+  CloudOff,
+  CheckCircle2,
+  LogOut,
+  Globe,
+} from 'lucide-react';
+import { CURRENCIES } from '../data/demoData';
+import SpotlightCard from './SpotlightCard';
+import DayOfMonthPicker from './DayOfMonthPicker';
+
+export default function SettingsPage({
+  state,
+  scoreData,
+  user,
+  syncStatus,
+  isFirebaseConfigured,
+  onCurrencyChange,
+  onMonthlyIncomeChange,
+  onIncomeDayChange,
+  onOpenProfileModal,
+  onOpenTransitionModal,
+  onReplayDemo,
+  onStartFresh,
+  onResetDemoData,
+  onOpenAuth,
+  onLogout,
+}) {
+  const { settings } = state;
+  const { benchmark } = scoreData;
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `spendwise-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      {/* 1. Active Life Profile & Morphing */}
+      <SpotlightCard className="p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#555555]">
+                Active Life Profile
+              </span>
+              <span className="rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[10px] font-bold text-[#111111]">
+                {benchmark.persona.badge}
+              </span>
+            </div>
+            <h2 className="mt-1 font-display text-xl font-extrabold text-[#111111]">
+              {benchmark.persona.label}
+            </h2>
+            <p className="text-xs text-[#444444] mt-0.5">{benchmark.persona.tagline}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenProfileModal}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FFD84D]" />
+              Morph Parameters
+            </button>
+            <button
+              type="button"
+              onClick={onOpenTransitionModal}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#111111] bg-[#FFF9E6] hover:bg-[#FFF3B0] px-4 py-2 text-xs font-bold text-[#111111] transition cursor-pointer"
+            >
+              <GitCompareArrows className="w-3.5 h-3.5 text-[#FF6B35]" />
+              Life Transition
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#111111]">
+          {benchmark.contextTags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-lg bg-[#FFF3B0] border border-[#111111] px-2.5 py-1 text-xs font-semibold text-[#222222]"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <div className="rounded-xl bg-[#FFF9E6] border border-[#111111] px-4 py-3 text-xs text-[#333333] flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Current Fair Formula:{' '}
+            <strong className="text-[#111111]">
+              {benchmark.targets.need}% Needs · {benchmark.targets.want}% Wants · {benchmark.targets.savings}% Savings
+            </strong>
+          </span>
+          <button
+            type="button"
+            onClick={onReplayDemo}
+            className="inline-flex items-center gap-1 font-bold text-[#111111] hover:underline cursor-pointer"
+          >
+            <PlayCircle className="w-3.5 h-3.5" />
+            Replay Guided Onboarding Demo
+          </button>
+        </div>
+      </SpotlightCard>
+
+      {/* 2. Currency & Monthly Income / Pocket Money */}
+      <SpotlightCard className="p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display text-base font-bold text-[#111111] flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#111111]" />
+              Display Currency
+            </h3>
+            <p className="text-xs text-[#444444] mt-0.5">
+              Choose the currency symbol shown across your cards, budgets, loans, and emergency fund.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CURRENCIES.map((c) => {
+              const active = (settings.currency || 'INR') === c.code;
+              return (
+                <button
+                  key={c.code}
+                  type="button"
+                  onClick={() => onCurrencyChange(c.code)}
+                  className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                    active
+                      ? 'bg-[#111111] text-white border-[#111111]'
+                      : 'bg-[#FFF9E6] text-[#111111] border-[#111111] hover:border-[#CFC8B9]'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#111111] flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h4 className="font-display text-sm font-bold text-[#111111]">
+              {benchmark.persona.id === 'student'
+                ? 'Monthly Pocket Money / Allowance'
+                : benchmark.flags.incomeStability === 'unstable'
+                ? 'Approx. Average Monthly Income'
+                : 'Monthly Take-Home Income'}
+            </h4>
+            <p className="text-xs text-[#444444] mt-0.5">
+              Used for budget guides & starting Emergency Fund estimate — never affects your Habit Score.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-xl bg-[#FFF3B0] border-2 border-[#111111] px-3 py-2 text-xs font-extrabold text-[#111111]">
+              {settings.currencySymbol}
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={settings.monthlyIncome ?? 0}
+              onChange={(e) => onMonthlyIncomeChange?.(Number(e.target.value) || 0)}
+              className="w-32 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-3 py-2 text-sm font-extrabold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF]"
+            />
+            <DayOfMonthPicker
+              value={settings.incomeDay || 1}
+              onChange={(d) => onIncomeDayChange?.(d)}
+              label={benchmark.persona.id === 'student' ? 'Credit:' : 'Salary:'}
+            />
+          </div>
+        </div>
+      </SpotlightCard>
+
+      {/* 3. Account Profile & Cross-Device Sync */}
+      <SpotlightCard className="p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display text-base font-extrabold text-[#111111] flex items-center gap-2">
+              {user ? <Cloud className="w-4 h-4 text-[#4F6BFF]" /> : <CloudOff className="w-4 h-4 text-[#FF6B35]" />}
+              Account Profile & Sync
+            </h3>
+            <p className="text-xs text-[#444444] mt-0.5">
+              {user
+                ? isFirebaseConfigured && !user.isLocalAccount
+                  ? 'Synced in real time via Firebase Cloud Firestore.'
+                  : 'Active in Local Account Mode (add Firebase keys in .env.local anytime for multi-device cloud sync).'
+                : 'Currently exploring in Guest Mode. Create a free account to save your name, details, and fresh workspace.'}
+            </p>
+          </div>
+
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#00D67D] border-2 border-[#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {syncStatus === 'syncing' ? 'Syncing...' : 'Active'}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+            >
+              Sign In / Create Account
+            </button>
+          )}
+        </div>
+
+        {user && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t-2 border-[#111111]/15">
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Full Name</div>
+              <div className="text-sm font-extrabold text-[#111111] mt-0.5 truncate">
+                {user.displayName || settings.profileName || 'Member'}
+              </div>
+            </div>
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Email Address</div>
+              <div className="text-sm font-bold text-[#111111] mt-0.5 truncate">
+                {user.email || '—'}
+              </div>
+            </div>
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Phone</div>
+              <div className="text-sm font-bold text-[#111111] mt-0.5 truncate">
+                {user.phone || 'Not added'}
+              </div>
+            </div>
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Location</div>
+              <div className="text-sm font-bold text-[#111111] mt-0.5 truncate">
+                {user.city || 'Not added'}
+              </div>
+            </div>
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Sign-In Method</div>
+              <div className="text-sm font-bold text-[#111111] mt-0.5 truncate">
+                {user.authMethod || (user.isHardwareAuth ? 'Hardware Passkey' : 'Email & Password')}
+              </div>
+            </div>
+            <div className="rounded-xl glass-subpanel p-3">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">Member Since</div>
+              <div className="text-sm font-bold text-[#111111] mt-0.5 truncate">
+                {user.createdAt || new Date().toISOString().slice(0, 10)}
+              </div>
+            </div>
+          </div>
+        )}
+      </SpotlightCard>
+
+      {/* 4. Data & Workspace Controls */}
+      <SpotlightCard className="p-6 space-y-4">
+        <div>
+          <h3 className="font-display text-base font-bold text-[#111111]">
+            Workspace Data Management
+          </h3>
+          <p className="text-xs text-[#444444] mt-0.5">
+            Switch between a blank fresh workspace and sample demo data, or export a JSON backup anytime.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button
+            type="button"
+            onClick={onStartFresh}
+            className="flex items-center justify-center gap-2 rounded-2xl border border-[#111111] bg-[#D1FAE5] hover:bg-[#DCECE5] px-4 py-3 text-xs font-bold text-[#111111] transition cursor-pointer"
+          >
+            <FilePlus2 className="w-4 h-4" />
+            Start Fresh (Empty)
+          </button>
+          <button
+            type="button"
+            onClick={onResetDemoData}
+            className="flex items-center justify-center gap-2 rounded-2xl border border-[#111111] bg-[#FFF9E6] hover:bg-[#FFF3B0] px-4 py-3 text-xs font-bold text-[#111111] transition cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Load Sample Data
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="flex items-center justify-center gap-2 rounded-2xl border border-[#111111] bg-[#FFF9E6] hover:bg-[#FFF3B0] px-4 py-3 text-xs font-bold text-[#111111] transition cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#111111]" />
+            Export JSON Backup
+          </button>
+        </div>
+      </SpotlightCard>
+    </div>
+  );
+}

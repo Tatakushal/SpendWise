@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment variables & secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+# Firebase & Vercel local caches
+.firebase/
+.vercel/
+firebase-debug.log
+firestore-debug.log
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

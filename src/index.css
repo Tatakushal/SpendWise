@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #fffdf5;
+    color: #111111;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display, .font-serif-accent {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    font-style: normal;
+  }
+}
+
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.shimmer-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: shimmer-slide 2.8s ease-in-out infinite;
+}
+
+/* Neo-Brutalist Tactile Cards */
+.glass-panel {
+  background: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 5px 5px 0px #111111;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-panel:hover {
+  box-shadow: 7px 7px 0px #111111;
+}
+
+.glass-subpanel {
+  background: #fff9e6;
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neo-shadow {
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0px #111111;
+}
+
+.neo-shadow-sm {
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.neo-btn {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111111;
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #111111;
+}
+
+/* Crisp Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #fff9e6;
+}
+::-webkit-scrollbar-thumb {
+  background: #111111;
+  border-radius: 9999px;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+/* 3D Interactive Flip Cards */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* ==========================================================================
+   MIDNIGHT INK — Optimized Neo-Brutalist Dark Mode
+   ========================================================================== */
+html.dark-ink {
+  color-scheme: dark;
+}
+
+html.dark-ink body {
+  background-color: #0b0e14;
+  color: #f8fafc;
+}
+
+/* Primary & Secondary Surfaces */
+html.dark-ink .glass-panel {
+  background: #141923;
+  border-color: #334155;
+  box-shadow: 5px 5px 0px #000000;
+  color: #f8fafc;
+}
+
+html.dark-ink .glass-panel:hover {
+  border-color: #475569;
+  box-shadow: 7px 7px 0px #000000;
+}
+
+html.dark-ink .glass-subpanel {
+  background: #1b2230;
+  border-color: #334155;
+  box-shadow: 3px 3px 0px #000000;
+  color: #f8fafc;
+}
+
+html.dark-ink aside,
+html.dark-ink header {
+  background-color: rgba(14, 18, 26, 0.96) !important;
+  border-color: #2d3748 !important;
+  color: #f8fafc;
+}
+
+/* Canvas & Neutral Background Overrides */
+html.dark-ink .bg-\[\#FFFDF5\],
+html.dark-ink .bg-\[\#FFFDF5\]\/95,
+html.dark-ink .bg-\[\#FFFDF5\]\/90,
+html.dark-ink .bg-\[\#FFFDF5\]\/50 {
+  background-color: #0b0e14 !important;
+}
+
+html.dark-ink .bg-\[\#FFF9E6\] {
+  background-color: #1b2230 !important;
+}
+
+html.dark-ink .bg-white,
+html.dark-ink .bg-white\/95 {
+  background-color: #141923 !important;
+}
+
+html.dark-ink .bg-\[\#F3F4F6\],
+html.dark-ink .bg-\[\#E5E7EB\] {
+  background-color: #252e3f !important;
+}
+
+/* Dark Ink Buttons Stay Distinct Against Dark Canvas */
+html.dark-ink .bg-\[\#111111\] {
+  background-color: #242d3f !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+html.dark-ink .bg-\[\#111111\]:hover {
+  background-color: #4f6bff !important;
+}
+
+/* Crisp Slate Borders on Dark Surfaces */
+html.dark-ink .border-\[\#111111\],
+html.dark-ink .border-b-\[\#111111\],
+html.dark-ink .border-t-\[\#111111\],
+html.dark-ink .border-r-\[\#111111\],
+html.dark-ink .border-l-\[\#111111\],
+html.dark-ink .divide-\[\#111111\] > :not(:first-child) {
+  border-color: #334155 !important;
+}
+
+html.dark-ink .border-\[\#111111\]\/15,
+html.dark-ink .border-\[\#111111\]\/20,
+html.dark-ink .border-\[\#111111\]\/25 {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* High-Contrast Typography Scale */
+html.dark-ink .text-\[\#111111\],
+html.dark-ink .text-\[\#222222\] {
+  color: #f8fafc;
+}
+
+html.dark-ink .text-\[\#333333\],
+html.dark-ink .text-\[\#444444\] {
+  color: #cbd5e1;
+}
+
+html.dark-ink .text-\[\#555555\],
+html.dark-ink .text-\[\#666666\],
+html.dark-ink .text-\[\#777777\] {
+  color: #94a3b8;
+}
+
+/* Crisp Hover Surfaces in Dark Mode */
+html.dark-ink .hover\:bg-\[\#FFF3B0\]:hover,
+html.dark-ink .hover\:bg-\[\#FFF9E6\]:hover {
+  background-color: #263043 !important;
+  color: #f8fafc !important;
+}
+
+html.dark-ink .hover\:bg-\[\#FFD84D\]:hover {
+  background-color: #ffd84d !important;
+  color: #111111 !important;
+}
+
+html.dark-ink .hover\:bg-\[\#00D67D\]:hover {
+  background-color: #00d67d !important;
+  color: #111111 !important;
+}
+
+/* Preserve Razor-Sharp Dark Ink Text & Borders on Vivid Bright Color Blocks */
+html.dark-ink .bg-\[\#FFD84D\],
+html.dark-ink .bg-\[\#FFD84D\] *,
+html.dark-ink .bg-\[\#00D67D\],
+html.dark-ink .bg-\[\#00D67D\] *,
+html.dark-ink .bg-\[\#D1FAE5\],
+html.dark-ink .bg-\[\#D1FAE5\] *,
+html.dark-ink .bg-\[\#FFF3B0\],
+html.dark-ink .bg-\[\#FFF3B0\] *,
+html.dark-ink .bg-\[\#DBEAFE\],
+html.dark-ink .bg-\[\#DBEAFE\] *,
+html.dark-ink .bg-\[\#FFE5D9\],
+html.dark-ink .bg-\[\#FFE5D9\] *,
+html.dark-ink .bg-\[\#C4B5FD\],
+html.dark-ink .bg-\[\#C4B5FD\] *,
+html.dark-ink .bg-\[\#E9D5FF\],
+html.dark-ink .bg-\[\#E9D5FF\] *,
+html.dark-ink .bg-\[\#FCE7F3\],
+html.dark-ink .bg-\[\#FCE7F3\] * {
+  color: #111111 !important;
+}
+
+/* Exceptions: dark badges nested inside ANY bright/pastel card keep crisp white text */
+html.dark-ink .bg-\[\#FFD84D\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#FFD84D\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#00D67D\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#00D67D\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#D1FAE5\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#D1FAE5\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#FFF3B0\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#FFF3B0\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#DBEAFE\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#DBEAFE\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#FFE5D9\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#FFE5D9\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#C4B5FD\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#C4B5FD\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#E9D5FF\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#E9D5FF\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#FCE7F3\] .bg-\[\#111111\],
+html.dark-ink .bg-\[\#FCE7F3\] .bg-\[\#111111\] *,
+html.dark-ink .bg-\[\#4F6BFF\],
+html.dark-ink .bg-\[\#4F6BFF\] *,
+html.dark-ink .bg-\[\#FF6B35\],
+html.dark-ink .bg-\[\#FF6B35\] *,
+html.dark-ink .bg-\[\#FF4D6D\],
+html.dark-ink .bg-\[\#FF4D6D\] * {
+  color: #ffffff !important;
+}
+
+html.dark-ink .bg-\[\#FFD84D\] .text-\[\#FFD84D\],
+html.dark-ink .bg-\[\#00D67D\] .text-\[\#FFD84D\],
+html.dark-ink .bg-\[\#111111\] .text-\[\#FFD84D\],
+html.dark-ink .bg-\[\#111111\].text-\[\#FFD84D\] {
+  color: #ffd84d !important;
+}
+
+html.dark-ink .bg-\[\#111111\].text-\[\#00D67D\],
+html.dark-ink .bg-\[\#111111\] .text-\[\#00D67D\] {
+  color: #00d67d !important;
+}
+
+/* Form Controls & Placeholders */
+html.dark-ink input:not(.cmd-search-input),
+html.dark-ink select,
+html.dark-ink textarea {
+  background-color: #0f141e !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html.dark-ink .cmd-search-input {
+  background-color: transparent !important;
+  color: #111111 !important;
+}
+
+html.dark-ink .cmd-search-input::placeholder {
+  color: rgba(17, 17, 17, 0.58) !important;
+}
+
+/* Keep crisp white pill/icon boxes inside ALL bright Neo-Brutalist pastel & pop cards */
+html.dark-ink .bg-\[\#FFD84D\] .bg-white,
+html.dark-ink .bg-\[\#00D67D\] .bg-white,
+html.dark-ink .bg-\[\#D1FAE5\] .bg-white,
+html.dark-ink .bg-\[\#FFF3B0\] .bg-white,
+html.dark-ink .bg-\[\#DBEAFE\] .bg-white,
+html.dark-ink .bg-\[\#FFE5D9\] .bg-white,
+html.dark-ink .bg-\[\#C4B5FD\] .bg-white,
+html.dark-ink .bg-\[\#E9D5FF\] .bg-white,
+html.dark-ink .bg-\[\#FCE7F3\] .bg-white {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+}
+
+html.dark-ink input::placeholder,
+html.dark-ink textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark-ink select option {
+  background-color: #141923;
+  color: #f8fafc;
+}
+
+/* SVG Track Rings in Dark Mode */
+html.dark-ink circle[stroke="#E5E7EB"] {
+  stroke: #273142;
+}
+
+/* Dark Scrollbar */
+html.dark-ink ::-webkit-scrollbar-track {
+  background: #0b0e14;
+}
+html.dark-ink ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+html.dark-ink ::-webkit-scrollbar-thumb:hover {
+  background: #ffd84d;
+}
+
+/* Dark Mode Architectural Dot Grid */
+html.dark-ink .ambient-dot-grid {
+  background-image: radial-gradient(#ffd84d 1.2px, transparent 1.2px) !important;
+  opacity: 0.12 !important;
+}

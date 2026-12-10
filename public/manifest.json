@@ -1,0 +1,17 @@
+{
+  "name": "SpendWise — Habit-First Finance & Goal Dashboard",
+  "short_name": "SpendWise",
+  "description": "Income-agnostic habit finance score, adaptive life-stage budgets, net worth, loans, splits, and emergency fund dashboard.",
+  "start_url": "/#/dashboard",
+  "display": "standalone",
+  "background_color": "#FFFDF5",
+  "theme_color": "#FFD84D",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

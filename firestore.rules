@@ -1,0 +1,299 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (must match Firebase Auth UID: request.auth.uid)
+// Fields:
+//   - settings: map (required) - User preferences and adaptive life profile
+//       - currency: string (optional, 1-10 chars, e.g., 'USD', 'INR', 'EUR', 'GBP')
+//       - currencySymbol: string (optional, 1-5 chars, e.g., '$', '₹', '€', '£')
+//       - monthlyIncome: number (optional, >= 0 && <= 1000000000)
+//       - profileName: string (optional, 0-150 chars)
+//       - lifeProfile: map (optional)
+//           - profession: string (optional, enum: 'student', 'salaried', 'freelancer', 'family', 'jobless', 'retired', 'custom')
+//           - incomeStability: string (optional, enum: 'steady', 'unstable')
+//           - housing: string (optional, enum: 'rent', 'hostel', 'family_home')
+//           - maritalStatus: string (optional, enum: 'single', 'married')
+//           - dependents: number (optional, >= 0 && <= 20)
+//           - hasLoans: bool (optional)
+//       - targets: map (optional)
+//           - need: number (optional, >= 0 && <= 100)
+//           - want: number (optional, >= 0 && <= 100)
+//           - savings: number (optional, >= 0 && <= 100)
+//       - visibleModules: map (optional)
+//           - budget: bool (optional)
+//           - goals: bool (optional)
+//           - bills: bool (optional)
+//           - habits: bool (optional)
+//           - debts: bool (optional)
+//   - transactions: list (optional, max 2000 items) - List of transaction maps
+//   - goals: list (optional, max 100 items) - List of savings goal maps
+//   - bills: list (optional, max 100 items) - List of bill/subscription maps
+//   - debts: list (optional, max 100 items) - List of debt/EMI maps
+//   - assets: list (optional, max 100 items) - List of asset maps (for Net Worth)
+//   - habits: list (optional, max 100 items) - List of daily habit maps
+//   - splits: list (optional, max 200 items) - List of shared expense split maps
+//   - recurring: list (optional, max 100 items) - List of recurring transaction maps
+//   - lentLoans: list (optional, max 100 items) - List of personal lent-loan maps
+//   - envelopes: list (optional, max 100 items) - List of budget envelope maps
+//   - sips: list (optional, max 100 items) - List of SIP/recurring investment maps
+//   - creditCards: list (optional, max 30 items) - List of credit card maps
+//   - updatedAt: timestamp (required, recent server timestamp) - Last sync time
+//
+// Access Pattern:
+//   - Strictly owner-only (users/{userId} is private financial data / PII).
+//   - Client uses onSnapshot() and setDoc(..., { merge: true }) on users/{user.uid}.
+//
+// Collection: reviews
+// Document ID: {reviewId} (auto-generated Firestore document ID)
+// Fields:
+//   - uid: string (required, immutable, must equal request.auth.uid) - Author UID
+//   - name: string (required, 1-60 chars) - Public display name
+//   - stage: string (required, 1-40 chars) - User life stage label
+//   - rating: number (required, >= 1 && <= 5) - Star rating (1 to 5)
+//   - quote: string (required, 1-400 chars) - Review testimonial text
+//   - date: string (required, 1-20 chars) - Display date (YYYY-MM-DD)
+//   - createdAt: timestamp (required, recent server timestamp) - Submission time
+//
+// Access Pattern:
+//   - Publicly readable for landing page community testimonials (explicitly requested, no PII).
+//   - Authenticated users can create reviews attributed to their own uid.
+//   - Authors can delete their own reviews; updates are disallowed.
+//   - All other collections and subcollections are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource by document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns the resource via document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify UID field hasn't been tampered with on create (if ever present)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update (if ever present)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required top-level fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed top-level fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that a map contains only allowed keys
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    // Validate optional list field with size cap
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // Validate optional string inside a map with length bounds
+    function isValidOptionalMapString(mapData, field, minLen, maxLen) {
+      return !(field in mapData) ||
+        (mapData[field] is string &&
+         mapData[field].size() >= minLen &&
+         mapData[field].size() <= maxLen);
+    }
+
+    // Validate optional number inside a map with range bounds
+    function isValidOptionalMapNumber(mapData, field, minVal, maxVal) {
+      return !(field in mapData) ||
+        (mapData[field] is number &&
+         mapData[field] >= minVal &&
+         mapData[field] <= maxVal);
+    }
+
+    // Validate optional boolean inside a map
+    function isValidOptionalMapBool(mapData, field) {
+      return !(field in mapData) || mapData[field] is bool;
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes, supports serverTimestamp())
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidLifeProfile(profile) {
+      return isValidMap(profile, [
+        'profession',
+        'incomeStability',
+        'housing',
+        'maritalStatus',
+        'dependents',
+        'hasLoans'
+      ]) &&
+      (!('profession' in profile) ||
+        profile.profession in ['student', 'salaried', 'freelancer', 'family', 'jobless', 'retired', 'custom']) &&
+      (!('incomeStability' in profile) ||
+        profile.incomeStability in ['steady', 'unstable']) &&
+      (!('housing' in profile) ||
+        profile.housing in ['rent', 'hostel', 'family_home']) &&
+      (!('maritalStatus' in profile) ||
+        profile.maritalStatus in ['single', 'married']) &&
+      isValidOptionalMapNumber(profile, 'dependents', 0, 20) &&
+      isValidOptionalMapBool(profile, 'hasLoans');
+    }
+
+    function isValidTargets(targets) {
+      return isValidMap(targets, ['need', 'want', 'savings']) &&
+        isValidOptionalMapNumber(targets, 'need', 0, 100) &&
+        isValidOptionalMapNumber(targets, 'want', 0, 100) &&
+        isValidOptionalMapNumber(targets, 'savings', 0, 100);
+    }
+
+    function isValidVisibleModules(modules) {
+      return isValidMap(modules, ['budget', 'goals', 'bills', 'habits', 'debts']) &&
+        isValidOptionalMapBool(modules, 'budget') &&
+        isValidOptionalMapBool(modules, 'goals') &&
+        isValidOptionalMapBool(modules, 'bills') &&
+        isValidOptionalMapBool(modules, 'habits') &&
+        isValidOptionalMapBool(modules, 'debts');
+    }
+
+    function isValidSettings(settings) {
+      return isValidMap(settings, [
+        'currency',
+        'currencySymbol',
+        'monthlyIncome',
+        'profileName',
+        'lifeProfile',
+        'targets',
+        'visibleModules'
+      ]) &&
+      isValidOptionalMapString(settings, 'currency', 1, 10) &&
+      isValidOptionalMapString(settings, 'currencySymbol', 1, 5) &&
+      isValidOptionalMapNumber(settings, 'monthlyIncome', 0, 1000000000) &&
+      isValidOptionalMapString(settings, 'profileName', 0, 150) &&
+      (!('lifeProfile' in settings) || isValidLifeProfile(settings.lifeProfile)) &&
+      (!('targets' in settings) || isValidTargets(settings.targets)) &&
+      (!('visibleModules' in settings) || isValidVisibleModules(settings.visibleModules));
+    }
+
+    function isValidUserDashboard(data) {
+      return hasRequiredFields(['settings', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'settings',
+          'transactions',
+          'goals',
+          'bills',
+          'debts',
+          'assets',
+          'habits',
+          'splits',
+          'recurring',
+          'lentLoans',
+          'envelopes',
+          'sips',
+          'creditCards',
+          'updatedAt'
+        ]) &&
+        isValidSettings(data.settings) &&
+        isValidOptionalList(data, 'transactions', 2000) &&
+        isValidOptionalList(data, 'goals', 100) &&
+        isValidOptionalList(data, 'bills', 100) &&
+        isValidOptionalList(data, 'debts', 100) &&
+        isValidOptionalList(data, 'assets', 100) &&
+        isValidOptionalList(data, 'habits', 100) &&
+        isValidOptionalList(data, 'splits', 200) &&
+        isValidOptionalList(data, 'recurring', 100) &&
+        isValidOptionalList(data, 'lentLoans', 100) &&
+        isValidOptionalList(data, 'envelopes', 100) &&
+        isValidOptionalList(data, 'sips', 100) &&
+        isValidOptionalList(data, 'creditCards', 30) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidReview(data) {
+      return hasRequiredFields([
+          'uid',
+          'name',
+          'stage',
+          'rating',
+          'quote',
+          'date',
+          'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'uid',
+          'name',
+          'stage',
+          'rating',
+          'quote',
+          'date',
+          'createdAt'
+        ]) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.stage is string && data.stage.size() >= 1 && data.stage.size() <= 40 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.quote is string && data.quote.size() >= 1 && data.quote.size() <= 400 &&
+        data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+        isRecent(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Private per-user SpendWise dashboard document
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && uidUnchanged() && isValidUserDashboard(request.resource.data);
+      allow update: if isOwner(userId) && uidNotModified() && isValidUserDashboard(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Public community testimonials for the SpendWise landing page (no PII)
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidReview(request.resource.data);
+      allow update: if false;
+      allow delete: if isDocOwner();
+    }
+
+    // Default deny all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

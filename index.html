@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFD84D" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+    <script>
+      if (
+        location.protocol === 'http:' &&
+        location.hostname !== 'localhost' &&
+        location.hostname !== '127.0.0.1' &&
+        location.hostname !== '[::1]'
+      ) {
+        location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+      }
+    </script>
+
+    <!-- Primary SEO Meta Tags -->
+    <title>SpendWise — Habit-First Finance, Net Worth & Goal Dashboard</title>
+    <meta
+      name="description"
+      content="Income-agnostic Habit Finance Score (0–100) that morphs around your life stage. Track budgets, Net Worth, Emergency Fund, Good vs. Bad Loans, Money Lent with monthly interest, FDs, SIPs, and friend splits — zero bank logins required."
+    />
+    <meta
+      name="keywords"
+      content="personal finance dashboard, habit finance score, student budget app India, emergency fund calculator, net worth tracker, loan EMI tracker, money lent interest tracker, SIP FD tracker, UPI SMS expense importer"
+    />
+    <link rel="canonical" href="https://spendwise.app/" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn / Facebook Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://spendwise.app/" />
+    <meta property="og:site_name" content="SpendWise" />
+    <meta property="og:title" content="SpendWise — Money Clarity That Morphs Around Your Life" />
+    <meta
+      property="og:description"
+      content="Scored on how you spend, never how much you make. Adaptive budgets, Net Worth, Emergency Fund, Loans, Money Lent with interest, FDs & SIPs."
+    />
+    <meta property="og:image" content="https://spendwise.app/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SpendWise Neo-Brutalist Fintech Pop dashboard preview showing 93/100 Habit Finance Score and 7 adaptive life modes"
+    />
+
+    <!-- Twitter / X Card Preview -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SpendWise — Money Clarity That Morphs Around Your Life" />
+    <meta
+      name="twitter:description"
+      content="Income-agnostic Habit Finance Score (0–100), adaptive budgets, Net Worth, Loans, Money Lent w/ interest, FDs & SIPs."
+    />
+    <meta name="twitter:image" content="https://spendwise.app/og-preview.png" />
+    <meta
+      name="twitter:image:alt"
+      content="SpendWise personal finance dashboard social preview card"
+    />
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#FFFDF5] text-[#111111] antialiased selection:bg-[#FFD84D] selection:text-[#111111]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
