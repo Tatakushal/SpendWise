@@ -3,6 +3,9 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  fetchSignInMethodsForEmail,
+  getAdditionalUserInfo,
+  deleteUser,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -63,6 +66,7 @@ export function useAuth() {
   const [user, setUser] = useState(() => (isFirebaseConfigured ? null : readLocalSession()));
   const [loading, setLoading] = useState(isFirebaseConfigured);
   const [authError, setAuthError] = useState('');
+  const [authErrorCode, setAuthErrorCode] = useState('');
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
@@ -80,6 +84,7 @@ export function useAuth() {
 
   const loginWithEmail = async (email, password) => {
     setAuthError('');
+    setAuthErrorCode('');
     const rl = checkRateLimit('auth_login', 5, 60000);
     if (!rl.allowed) {
       setAuthError(`Too many sign-in attempts. Please wait ${rl.retryAfterSec}s and try again.`);
@@ -92,7 +97,25 @@ export function useAuth() {
         await signInWithEmailAndPassword(auth, cleanEmail, password);
         return;
       } catch (err) {
-        setAuthError(formatAuthError(err.code));
+        if (err.code === 'auth/user-not-found') {
+          setAuthErrorCode('account-not-found');
+          setAuthError(`No SpendWise account found for ${cleanEmail}. Create an account first.`);
+        } else if (err.code === 'auth/invalid-credential') {
+          let methods = null;
+          try {
+            methods = await fetchSignInMethodsForEmail(auth, cleanEmail);
+          } catch {}
+          if (Array.isArray(methods) && methods.length === 0) {
+            setAuthErrorCode('account-or-password');
+            setAuthError('No account found for this email, or incorrect password.');
+          } else {
+            setAuthErrorCode('wrong-password');
+            setAuthError('Incorrect password for this account. Please try again.');
+          }
+        } else {
+          setAuthErrorCode(err.code || '');
+          setAuthError(formatAuthError(err.code));
+        }
         throw err;
       }
     }
@@ -100,6 +123,11 @@ export function useAuth() {
     // Local account fallback with 100k-iteration PBKDF2-SHA256 verification
     const accounts = readLocalAccounts();
     const record = accounts[cleanEmail];
+    if (!record) {
+      setAuthErrorCode('account-not-found');
+      setAuthError(`No SpendWise account found for ${cleanEmail}. Create an account first.`);
+      throw new Error('user-not-found');
+    }
     let verified = false;
     if (record?.pbkdf2Hash && record?.salt) {
       const attempt = await derivePasswordHash(password, record.salt);
@@ -111,8 +139,9 @@ export function useAuth() {
       verified = record.password === password;
     }
 
-    if (!record || !verified) {
-      setAuthError('Invalid email or password. Please check and try again.');
+    if (!verified) {
+      setAuthErrorCode('wrong-password');
+      setAuthError('Incorrect password for this account. Please try again.');
       throw new Error('invalid-credential');
     }
 
@@ -143,6 +172,7 @@ export function useAuth() {
 
   const registerWithEmail = async (name, email, password, extraDetails = {}) => {
     setAuthError('');
+    setAuthErrorCode('');
     const rl = checkRateLimit('auth_register', 5, 60000);
     if (!rl.allowed) {
       setAuthError(`Too many sign-up attempts. Please wait ${rl.retryAfterSec}s and try again.`);
@@ -163,6 +193,9 @@ export function useAuth() {
         }
         return cred.user;
       } catch (err) {
+        if (err.code === 'auth/email-already-in-use') {
+          setAuthErrorCode('account-exists');
+        }
         setAuthError(formatAuthError(err.code));
         throw err;
       }
@@ -171,6 +204,7 @@ export function useAuth() {
     // Local account registration with 100,000-iteration salted PBKDF2-SHA256
     const accounts = readLocalAccounts();
     if (accounts[cleanEmail]) {
+      setAuthErrorCode('account-exists');
       setAuthError('An account with this email already exists. Try signing in instead.');
       throw new Error('email-already-in-use');
     }
@@ -207,15 +241,33 @@ export function useAuth() {
     return localUser;
   };
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (intent = 'login') => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
       setAuthError('Add your Firebase credentials to .env.local to enable Google Sign-In, or use Email & Password below.');
       throw new Error('firebase-not-configured');
     }
     setAuthError('');
+    setAuthErrorCode('');
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      const isNew = Boolean(getAdditionalUserInfo(cred)?.isNewUser);
+      if (intent === 'login' && isNew) {
+        const attemptedEmail = cred.user?.email || 'this Google account';
+        try {
+          await deleteUser(cred.user);
+        } catch {
+          await signOut(auth);
+        }
+        setAuthErrorCode('account-not-found');
+        setAuthError(`No SpendWise account found for ${attemptedEmail}. Click "Create Account" to sign up first!`);
+        throw new Error('account-not-found');
+      }
+      return { user: cred.user, isNewUser: isNew };
     } catch (err) {
+      if (err?.message === 'account-not-found') {
+        throw err;
+      }
+      setAuthErrorCode(err.code || '');
       setAuthError(formatAuthError(err.code));
       throw err;
     }
@@ -287,7 +339,11 @@ export function useAuth() {
     user,
     loading,
     authError,
-    clearError: () => setAuthError(''),
+    authErrorCode,
+    clearError: () => {
+      setAuthError('');
+      setAuthErrorCode('');
+    },
     isFirebaseConfigured,
     webAuthnSupported: isWebAuthnSupported(),
     loginWithEmail,
@@ -311,9 +367,15 @@ function formatAuthError(code) {
       return 'Password should be at least 6 characters.';
     case 'auth/popup-closed-by-user':
       return 'Sign-in popup was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+    case 'auth/operation-not-allowed':
+      return 'This sign-in provider is not enabled in Firebase Console → Authentication → Sign-in method.';
     case 'auth/unauthorized-domain':
       return 'This domain is not authorized in Firebase Auth settings.';
+    case 'auth/network-request-failed':
+      return 'Network error while reaching Firebase. Please check your connection and try again.';
     default:
-      return 'Could not complete sign-in. Please try again.';
+      return code ? `Could not complete sign-in (${code}). Please try again.` : 'Could not complete sign-in. Please try again.';
   }
 }

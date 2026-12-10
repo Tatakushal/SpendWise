@@ -26,6 +26,7 @@ export default function AuthModal({
   webAuthnSupported,
   initialCurrency = 'INR',
   authError,
+  authErrorCode,
   clearError,
   onLoginEmail,
   onRegisterEmail,
@@ -112,9 +113,11 @@ export default function AuthModal({
     setLocalHint('');
     setSubmitting(true);
     try {
-      await onLoginGoogle();
+      const result = await onLoginGoogle(mode);
       onClose();
-      onAuthSuccess?.(mode === 'register', selectedCurrency, name.trim());
+      const isNew = typeof result?.isNewUser === 'boolean' ? result.isNewUser : mode === 'register';
+      const displayName = name.trim() || result?.user?.displayName || '';
+      onAuthSuccess?.(isNew, selectedCurrency, displayName);
     } catch {
       // Surfaced via authError
     } finally {
@@ -295,7 +298,33 @@ export default function AuthModal({
                 className="flex items-start gap-2 rounded-xl bg-[#FFE5D9] border-2 border-[#111111] p-3 text-xs font-semibold text-[#111111]"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FF4D6D]" />
-                <span>{localHint || authError}</span>
+                <div className="space-y-1.5 flex-1">
+                  <div>{localHint || authError}</div>
+                  {!localHint && (authErrorCode === 'account-not-found' || authErrorCode === 'account-or-password') && mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearError();
+                        setMode('register');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] px-2.5 py-1 text-[11px] font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+                    >
+                      Create Account Instead →
+                    </button>
+                  )}
+                  {!localHint && authErrorCode === 'account-exists' && mode === 'register' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearError();
+                        setMode('login');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] px-2.5 py-1 text-[11px] font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+                    >
+                      Switch to Sign In →
+                    </button>
+                  )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

@@ -117,6 +117,7 @@ export default function App() {
   const {
     user,
     authError,
+    authErrorCode,
     clearError,
     isFirebaseConfigured,
     webAuthnSupported,
@@ -546,6 +547,7 @@ export default function App() {
           isFirebaseConfigured={isFirebaseConfigured}
           webAuthnSupported={webAuthnSupported}
           authError={authError}
+          authErrorCode={authErrorCode}
           clearError={clearError}
           onLoginEmail={loginWithEmail}
           onRegisterEmail={registerWithEmail}
@@ -1586,6 +1588,7 @@ export default function App() {
         isFirebaseConfigured={isFirebaseConfigured}
         webAuthnSupported={webAuthnSupported}
         authError={authError}
+        authErrorCode={authErrorCode}
         clearError={clearError}
         onLoginEmail={loginWithEmail}
         onRegisterEmail={registerWithEmail}
