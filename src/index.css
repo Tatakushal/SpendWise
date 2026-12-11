@@ -375,3 +375,26 @@ html.dark-ink .ambient-dot-grid {
   background-image: radial-gradient(#ffd84d 1.2px, transparent 1.2px) !important;
   opacity: 0.12 !important;
 }
+
+/* Mobile & Tablet Native Safe-Area Insets (iPhone Notch, Dynamic Island, Android Gesture Bar) */
+.safe-top-bar {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom-bar {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-area-pad {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@media (max-width: 1023px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}

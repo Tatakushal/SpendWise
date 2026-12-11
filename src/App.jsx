@@ -29,11 +29,20 @@ import {
   Moon,
   Eye,
   EyeOff,
+  Menu,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useDashboardData } from './hooks/useDashboardData';
 import { usePrivacy } from './context/PrivacyContext';
 import { initAnalytics, trackPageView, trackEvent } from './lib/analytics';
+import {
+  syncStatusBar,
+  hideSplashScreen,
+  registerNativeLifecycle,
+  triggerHaptic,
+} from './lib/nativeBridge';
+import AppLockScreen, { readAppLockConfig, saveAppLockConfig } from './components/AppLockScreen';
 import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
 import { CURRENCIES } from './data/demoData';
@@ -187,6 +196,9 @@ export default function App() {
   const [quickAddTab, setQuickAddTab] = useState(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [appLockConfig, setAppLockConfig] = useState(() => readAppLockConfig());
+  const [isAppLocked, setIsAppLocked] = useState(() => Boolean(readAppLockConfig()?.enabled));
   const [darkInk, setDarkInk] = useState(() => {
     try {
       return localStorage.getItem('spendwise_theme_v1') === 'dark';
@@ -196,12 +208,53 @@ export default function App() {
   });
   const [toast, setToast] = useState(null);
 
+  const handleUpdateAppLock = (nextCfg) => {
+    saveAppLockConfig(nextCfg);
+    setAppLockConfig(nextCfg);
+    if (!nextCfg?.enabled) setIsAppLocked(false);
+  };
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark-ink', darkInk);
+    syncStatusBar(darkInk);
     try {
       localStorage.setItem('spendwise_theme_v1', darkInk ? 'dark' : 'light');
     } catch {}
   }, [darkInk]);
+
+  useEffect(() => {
+    hideSplashScreen();
+    let cleanup = () => {};
+    registerNativeLifecycle({
+      onBack: () => {
+        if (mobileNavOpen) {
+          setMobileNavOpen(false);
+          return true;
+        }
+        if (quickAddTab) {
+          setQuickAddTab(null);
+          return true;
+        }
+        if (cmdOpen) {
+          setCmdOpen(false);
+          return true;
+        }
+        if (activeTab !== 'overview') {
+          setActiveTab('overview');
+          return true;
+        }
+        return false;
+      },
+      onResume: () => {
+        if (readAppLockConfig()?.enabled) {
+          setIsAppLocked(true);
+        }
+      },
+    }).then((fn) => {
+      if (typeof fn === 'function') cleanup = fn;
+    });
+    return () => cleanup();
+  }, [mobileNavOpen, quickAddTab, cmdOpen, activeTab]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -371,7 +424,16 @@ export default function App() {
       'Income-agnostic Habit Finance Score (0–100) that morphs around your life stage. Track budgets, Net Worth, Emergency Fund, Loans, FDs & SIPs.';
     let pagePath = '/';
 
-    if (view === 'notfound') {
+    if (isAppLocked && appLockConfig?.enabled) {
+    return (
+      <AppLockScreen
+        config={appLockConfig}
+        onUnlock={() => setIsAppLocked(false)}
+      />
+    );
+  }
+
+  if (view === 'notfound') {
       pageTitle = '404 Page Not Found — SpendWise';
       pageDesc = 'The requested SpendWise page could not be found. Return to the Home page or Dashboard.';
       pagePath = '/404';
@@ -513,6 +575,15 @@ export default function App() {
     }
   };
 
+  if (isAppLocked && appLockConfig?.enabled) {
+    return (
+      <AppLockScreen
+        config={appLockConfig}
+        onUnlock={() => setIsAppLocked(false)}
+      />
+    );
+  }
+
   if (view === 'notfound') {
     return (
       <NotFoundPage
@@ -575,8 +646,8 @@ export default function App() {
       <ScrollProgressBar />
       <AmbientBackground />
 
-      {/* Fixed Desktop Sidebar — Neo-Brutalist Cream & Ink */}
-      <aside className="relative z-30 w-64 shrink-0 border-r-2 border-[#111111] bg-[#FFFDF5] flex flex-col justify-between sticky top-0 h-screen">
+      {/* Fixed Desktop Sidebar — Neo-Brutalist Cream & Ink (hidden on phones/tablets) */}
+      <aside className="hidden lg:flex relative z-30 w-64 shrink-0 border-r-2 border-[#111111] bg-[#FFFDF5] flex-col justify-between sticky top-0 h-screen">
         <div className="p-5 space-y-6 overflow-y-auto">
           {/* Brand */}
           <div className="flex items-center justify-between">
@@ -719,17 +790,28 @@ export default function App() {
       {/* Widescreen Main Workspace */}
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Top Command Header — Clean Page Title + Live KPIs */}
-        <header className="sticky top-0 z-20 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md">
-          <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            {/* Active Page Title + Life Stage Pill */}
-            <div className="flex items-center gap-3 min-w-0">
-              <h1 className="font-display text-lg font-extrabold text-[#111111] truncate">
+        <header className="sticky top-0 z-20 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+            {/* Active Page Title + Mobile Drawer Button + Life Stage Pill */}
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setMobileNavOpen(true);
+                }}
+                aria-label="Open navigation menu"
+                className="lg:hidden w-9 h-9 rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+              <h1 className="font-display text-base sm:text-lg font-extrabold text-[#111111] truncate">
                 {NAV_TABS.find((t) => t.id === activeTab)?.label || 'Overview'}
               </h1>
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] hover:bg-[#DCECE5] px-3 py-1 text-[11px] font-bold text-[#111111] transition cursor-pointer shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] hover:bg-[#DCECE5] px-3 py-1 text-[11px] font-bold text-[#111111] transition cursor-pointer shrink-0"
               >
                 <span>{activePersona.label}</span>
                 <span className="text-[#444444] font-normal">· Edit</span>
@@ -792,7 +874,7 @@ export default function App() {
                 className="inline-flex items-center gap-1 rounded-xl border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-[#FFD84D]" />
-                Quick Add
+                <span className="hidden sm:inline">Quick Add</span>
               </motion.button>
               <button
                 type="button"
@@ -807,7 +889,7 @@ export default function App() {
         </header>
 
         {/* Workspace Canvas */}
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-6 py-6 space-y-6">
+        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:py-6 space-y-6">
           <AnimatePresence>
             {activeTransitionBanner && (
               <motion.div
@@ -1435,6 +1517,9 @@ export default function App() {
                   user={user}
                   syncStatus={syncStatus}
                   isFirebaseConfigured={isFirebaseConfigured}
+                  appLockConfig={appLockConfig}
+                  onUpdateAppLock={handleUpdateAppLock}
+                  onLockNow={() => setIsAppLocked(true)}
                   onCurrencyChange={handleCurrencyChange}
                   onMonthlyIncomeChange={(val) =>
                     syncPrimaryRecurringIncome(val, settings.incomeDay || 1, activeProfession)
@@ -1457,8 +1542,186 @@ export default function App() {
         </main>
       </div>
 
-      {/* Floating + Quick Action Spring Dock */}
-      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
+      {/* Mobile & Tablet Slide-Over Navigation Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="fixed inset-0 bg-[#111111]/60 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+              className="relative z-10 w-72 max-w-[85vw] h-full bg-[#FFFDF5] border-r-2 border-[#111111] flex flex-col justify-between overflow-hidden safe-area-pad"
+            >
+              <div className="p-4 space-y-5 overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      navigateTo('landing');
+                    }}
+                    className="flex items-center gap-2.5 text-left cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[#FFD84D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111]">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="font-display text-sm font-extrabold text-[#111111]">SpendWise</div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#4F6BFF]">
+                        Mobile & Tablet
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    aria-label="Close navigation"
+                    className="w-8 h-8 rounded-xl border-2 border-[#111111] bg-white flex items-center justify-center text-[#111111] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <nav className="space-y-4">
+                  {NAV_SECTIONS.map((section) => (
+                    <div key={section.title} className="space-y-1">
+                      <div className="px-2.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#666666]">
+                        {section.title}
+                      </div>
+                      {section.items.map((tab) => {
+                        const Icon = tab.icon;
+                        const active = activeTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic('light');
+                              handleSelectTab(tab.id);
+                              setMobileNavOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition cursor-pointer ${
+                              active
+                                ? 'bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111]'
+                                : 'text-[#333333] hover:bg-[#FFF3B0]'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4 text-[#111111] shrink-0" />
+                            <span>{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="p-4 border-t-2 border-[#111111] bg-[#FFF9E6] space-y-2">
+                {appLockConfig?.enabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      setIsAppLocked(true);
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#FFD84D] border-2 border-[#111111] py-2 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    Lock App
+                  </button>
+                )}
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white py-2 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Sign out ({user.displayName || user.email?.split('@')[0]})
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      setAuthModalOpen(true);
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#4F6BFF] border-2 border-[#111111] py-2 text-xs font-extrabold text-white shadow-[2px_2px_0px_#111111] cursor-pointer"
+                  >
+                    Sign In / Start Fresh
+                  </button>
+                )}
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Phone Bottom Tab Bar (< md) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md px-2 pt-1.5 safe-bottom-bar"
+      >
+        <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
+          {[
+            { id: 'overview', label: 'Home', icon: LayoutDashboard },
+            { id: 'budget', label: 'Budget', icon: Wallet },
+            { id: '__add__', label: 'Add', icon: Plus },
+            { id: 'loans', label: 'Loans', icon: Banknote },
+            { id: '__more__', label: 'More', icon: Menu },
+          ].map((item) => {
+            const Icon = item.icon;
+            if (item.id === '__add__') {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('medium');
+                    setQuickAddTab('expense');
+                  }}
+                  aria-label="Quick Add"
+                  className="mx-auto -mt-5 w-12 h-12 rounded-2xl bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
+                >
+                  <Plus className="w-6 h-6" />
+                </button>
+              );
+            }
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  if (item.id === '__more__') setMobileNavOpen(true);
+                  else handleSelectTab(item.id);
+                }}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-extrabold transition cursor-pointer ${
+                  active ? 'bg-[#FFD84D] border-2 border-[#111111] text-[#111111]' : 'text-[#555555]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Floating + Quick Action Spring Dock (hidden on phones since Bottom Bar has +) */}
+      <div className="hidden md:flex fixed bottom-6 right-6 z-40 flex-col items-end gap-2">
         <AnimatePresence>
           {quickDockOpen && (
             <motion.div

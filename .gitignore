@@ -16,6 +16,14 @@ dist-ssr/
 firebase-debug.log
 firestore-debug.log
 
+# Mobile native build caches
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/Pods/
+ios/DerivedData/
+
 # Editor & OS files
 .vscode/*
 !.vscode/extensions.json
@@ -23,3 +31,5 @@ firestore-debug.log
 .DS_Store
 Thumbs.db
 *.log
+
+.env*

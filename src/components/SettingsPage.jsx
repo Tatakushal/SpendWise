@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   SlidersHorizontal,
   GitCompareArrows,
@@ -10,8 +11,13 @@ import {
   CheckCircle2,
   LogOut,
   Globe,
+  Lock,
+  Fingerprint,
+  Smartphone,
 } from 'lucide-react';
 import { CURRENCIES } from '../data/demoData';
+import { generateSaltHex, derivePasswordHash } from '../utils/security';
+import { isWebAuthnSupported } from '../lib/webauthn';
 import SpotlightCard from './SpotlightCard';
 import DayOfMonthPicker from './DayOfMonthPicker';
 
@@ -21,6 +27,9 @@ export default function SettingsPage({
   user,
   syncStatus,
   isFirebaseConfigured,
+  appLockConfig,
+  onUpdateAppLock,
+  onLockNow,
   onCurrencyChange,
   onMonthlyIncomeChange,
   onIncomeDayChange,
@@ -34,6 +43,29 @@ export default function SettingsPage({
 }) {
   const { settings } = state;
   const { benchmark } = scoreData;
+  const [pinInput, setPinInput] = useState('');
+  const [biometricOpt, setBiometricOpt] = useState(Boolean(appLockConfig?.biometricEnabled));
+  const [pinMsg, setPinMsg] = useState('');
+  const webAuthnReady = isWebAuthnSupported();
+
+  const handleEnableLock = async (e) => {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(pinInput)) {
+      setPinMsg('Please enter exactly 4 digits.');
+      return;
+    }
+    const salt = generateSaltHex();
+    const pinHash = await derivePasswordHash(pinInput, salt);
+    onUpdateAppLock?.({
+      enabled: true,
+      salt,
+      pinHash,
+      biometricEnabled: biometricOpt && webAuthnReady,
+      updatedAt: new Date().toISOString().slice(0, 10),
+    });
+    setPinInput('');
+    setPinMsg('App Lock enabled! Your PIN is encrypted with PBKDF2-SHA256.');
+  };
 
   const handleExportJson = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -303,6 +335,88 @@ export default function SettingsPage({
             Export JSON Backup
           </button>
         </div>
+      </SpotlightCard>
+
+      {/* 5. Mobile & Biometric App Lock */}
+      <SpotlightCard className="p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EDE9FE] border border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]">
+              <Smartphone className="w-3 h-3" />
+              Mobile & Tablet Security
+            </div>
+            <h3 className="mt-1.5 font-display text-base font-bold text-[#111111]">
+              Biometric & 4-Digit PIN App Lock
+            </h3>
+            <p className="text-xs text-[#444444] mt-0.5">
+              Lock SpendWise automatically when switching apps on your phone, tablet, or desktop.
+            </p>
+          </div>
+          {appLockConfig?.enabled && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onLockNow}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                Lock Now
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateAppLock?.(null);
+                  setPinMsg('App Lock turned off.');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFE5D9] hover:bg-[#FF6B35] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] cursor-pointer"
+              >
+                Disable Lock
+              </button>
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={handleEnableLock} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div className="sm:col-span-5">
+            <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#444444] mb-1">
+              {appLockConfig?.enabled ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN'}
+            </label>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              placeholder="••••"
+              className="w-full rounded-xl border-2 border-[#111111] bg-[#FFFDF5] px-3.5 py-2 text-sm font-extrabold tracking-[0.4em] text-[#111111] focus:outline-none focus:border-[#4F6BFF]"
+            />
+          </div>
+          {webAuthnReady && (
+            <label className="sm:col-span-4 flex items-center gap-2 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-3 py-2 text-xs font-bold text-[#111111] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={biometricOpt}
+                onChange={(e) => setBiometricOpt(e.target.checked)}
+                className="w-4 h-4 accent-[#4F6BFF]"
+              />
+              <Fingerprint className="w-4 h-4 text-[#4F6BFF] shrink-0" />
+              <span>Fingerprint / Face ID</span>
+            </label>
+          )}
+          <button
+            type="submit"
+            className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] border-2 border-[#111111] shadow-[3px_3px_0px_#00D67D] px-4 py-2.5 text-xs font-extrabold text-white transition cursor-pointer"
+          >
+            <Lock className="w-3.5 h-3.5 text-[#FFD84D]" />
+            {appLockConfig?.enabled ? 'Update PIN' : 'Enable Lock'}
+          </button>
+        </form>
+
+        {pinMsg && (
+          <div className="text-xs font-bold text-[#111111] bg-[#D1FAE5] border-2 border-[#111111] rounded-xl px-3 py-2">
+            {pinMsg}
+          </div>
+        )}
       </SpotlightCard>
     </div>
   );
