@@ -41,6 +41,7 @@ import {
   Layers,
   Sun,
   Moon,
+  Smartphone,
 } from 'lucide-react';
 import { PERSONAS, computeFairBenchmark } from '../data/personas';
 import { createDemoState } from '../data/demoData';
@@ -476,6 +477,17 @@ export default function LandingPage({
                 Open Dashboard
                 <ArrowRight className="w-4 h-4" />
               </motion.button>
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                href="https://github.com/Tatakushal/SpendWise/releases/latest/download/SpendWise.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[5px_5px_0px_#111111] px-5 py-3.5 text-sm font-extrabold text-[#111111] transition cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4 text-[#111111]" />
+                Get Android APK
+              </motion.a>
             </div>
 
             {/* 4-Pill Capability Strip */}

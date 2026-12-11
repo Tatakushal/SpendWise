@@ -13,6 +13,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -68,3 +71,12 @@ jobs:
           name: SpendWise-Android-APK
           path: SpendWise.apk
           retention-days: 30
+
+      - name: Publish direct 1-tap SpendWise.apk download link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: SpendWise Android App (Latest)
+          body: Direct 1-tap installable Android APK for SpendWise — synced live with https://spend-wise-three-livid.vercel.app
+          make_latest: true
+          files: SpendWise.apk
