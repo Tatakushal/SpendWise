@@ -246,6 +246,57 @@ export default function LandingPage({
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [demoSmartInput, setDemoSmartInput] = useState('went out and sepent 3k');
+
+  const demoSmartParsed = useMemo(() => {
+    const raw = (demoSmartInput || '').trim();
+    if (!raw) return null;
+    const lower = raw.toLowerCase();
+    const amtMatch = lower.match(/(\d+(?:\.\d+)?)\s*(k|l|lakh)?/);
+    let amount = amtMatch ? parseFloat(amtMatch[1]) : 0;
+    if (amtMatch?.[2] === 'k') amount *= 1000;
+    if (amtMatch?.[2] === 'l' || amtMatch?.[2] === 'lakh') amount *= 100000;
+    amount = Math.round(amount);
+
+    if (/cash|atm|withdr|convert|deposit/.test(lower)) {
+      const toBank = /into\s+(bank|acc|account|sbi|hdfc)|to\s+(bank|acc|account)/.test(lower);
+      return {
+        tag: 'TRANSFER',
+        color: 'bg-[#E9D5FF]',
+        summary: toBank
+          ? `Cash Wallet → Bank Account · ₹${amount.toLocaleString('en-IN')}`
+          : `Bank Account → Liquid Cash · ₹${amount.toLocaleString('en-IN')}`,
+      };
+    }
+    if (/lent|lend|loaned|gave\s+loan/.test(lower)) {
+      const rateMatch = lower.match(/(\d+(?:\.\d+)?)\s*%/);
+      return {
+        tag: 'MONEY LENT',
+        color: 'bg-[#FFF3B0]',
+        summary: `Receivable Loan · ₹${amount.toLocaleString('en-IN')}${rateMatch ? ` @ ${rateMatch[1]}% interest` : ''}`,
+      };
+    }
+    if (/splt|split|owes|owe/.test(lower)) {
+      return {
+        tag: 'EXPENSE + SPLIT',
+        color: 'bg-[#DBEAFE]',
+        summary: `Logged ₹${amount.toLocaleString('en-IN')} + Friend Split created`,
+      };
+    }
+    if (/sal|pocket|got|received|freelance|bonus|income/.test(lower)) {
+      return {
+        tag: 'INCOME',
+        color: 'bg-[#00D67D]',
+        summary: `+₹${amount.toLocaleString('en-IN')} credited to Main Bank`,
+      };
+    }
+    const isNeed = /rent|bill|grocery|grocer|med|book|hostel|bus|metro|electricity|wifi|milk/.test(lower);
+    return {
+      tag: isNeed ? 'NEED' : 'WANT',
+      color: isNeed ? 'bg-[#D1FAE5]' : 'bg-[#FFE5D9]',
+      summary: `${isNeed ? 'Essential Need' : 'Lifestyle Want'} · ₹${amount.toLocaleString('en-IN')} deducted from Bank`,
+    };
+  }, [demoSmartInput]);
 
   useEffect(() => {
     if (!firebaseReady || !db) return;
@@ -961,15 +1012,73 @@ export default function LandingPage({
         </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          {/* Interactive Bento Card 1: Live Try-It Smart Entry Playground */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+            className="md:col-span-7 rounded-3xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-6 flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex rounded-full bg-white border-2 border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]">
+                  Typo-Tolerant Smart Entry · Try It Live
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">
+                  Interactive Demo
+                </span>
+              </div>
+              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#111111] leading-snug">
+                Just type naturally — even with spelling mistakes
+              </h3>
+              <p className="text-xs sm:text-sm font-medium text-[#222222] leading-relaxed">
+                Type an expense, cash withdrawal, friend split, or lent loan below and watch SpendWise understand it live:
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <input
+                type="text"
+                value={demoSmartInput}
+                onChange={(e) => setDemoSmartInput(e.target.value)}
+                placeholder="Try: swigyy 450 splt 225 wth rohan"
+                aria-label="Try SpendWise Smart Entry live"
+                className="w-full rounded-2xl border-2 border-[#111111] bg-white px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] focus:outline-none focus:border-[#4F6BFF]"
+              />
+              {demoSmartParsed && (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#111111] text-white px-3.5 py-2 text-xs font-extrabold">
+                  <span className={`rounded-lg ${demoSmartParsed.color} text-[#111111] px-2 py-0.5 text-[10px] font-extrabold`}>
+                    {demoSmartParsed.tag}
+                  </span>
+                  <span className="text-[#FFD84D]">{demoSmartParsed.summary}</span>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'went out and sepent 3k',
+                  'converted 5k into cash',
+                  'swigyy 450 splt 225 wth rohan',
+                  'lent 10k to arjun 2% monthly',
+                ].map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => setDemoSmartInput(sample)}
+                    className={`rounded-lg border border-[#111111] px-2.5 py-1 text-[10px] font-extrabold transition cursor-pointer ${
+                      demoSmartInput === sample
+                        ? 'bg-[#111111] text-[#FFD84D]'
+                        : 'bg-white text-[#111111] hover:bg-[#FFD84D]'
+                    }`}
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
           {[
-            {
-              span: 'md:col-span-7',
-              badge: 'Typo-Tolerant Smart Entry',
-              title: 'Just type naturally — we handle the rest',
-              desc: 'Type “swigyy 450 splt 225 wth rohan” or “converted 3k into cash” — SpendWise logs the expense, updates your bank/cash wallet, and creates the friend split in 1 click.',
-              bg: 'bg-[#D1FAE5]',
-              chip: '“went out and sepent 3k” → WANT ₹3,000 ✓',
-            },
             {
               span: 'md:col-span-5',
               badge: 'Money Lent & Friend Splits',
@@ -1007,7 +1116,7 @@ export default function LandingPage({
               key={card.title}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ delay: idx * 0.05, type: 'spring', stiffness: 280, damping: 24 }}
               whileHover={{ y: -4 }}
               className={`${card.span} rounded-3xl ${card.bg} border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-6 flex flex-col justify-between gap-4`}
@@ -1030,6 +1139,79 @@ export default function LandingPage({
               </div>
             </motion.div>
           ))}
+        </div>
+
+        {/* 3-Step Editorial Rhythm + Old Apps vs. SpendWise Contrast */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4">
+          <div className="lg:col-span-7 rounded-3xl bg-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-6 space-y-5">
+            <div>
+              <span className="inline-flex rounded-full bg-[#FFD84D] border-2 border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]">
+                30-Second Flow
+              </span>
+              <h3 className="mt-2 font-display text-xl sm:text-2xl font-extrabold text-[#111111]">
+                From messy UPI alerts to total clarity in 3 steps
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                {
+                  num: '01',
+                  title: 'Pick Your Life Mode',
+                  desc: 'Student, Freelancer, Salaried, Family, Career Break, or Retired — starts honestly at ₹0.',
+                  bg: 'bg-[#FFF9E6]',
+                },
+                {
+                  num: '02',
+                  title: 'Log in 2 Seconds',
+                  desc: 'Type naturally with typos, paste UPI SMS alerts, or tap a 1-click quick action.',
+                  bg: 'bg-[#D1FAE5]',
+                },
+                {
+                  num: '03',
+                  title: 'Grow Score & Wealth',
+                  desc: 'Watch your Habit Score, Runway, FDs/SIPs, and Net Worth sync live across every device.',
+                  bg: 'bg-[#DBEAFE]',
+                },
+              ].map((step) => (
+                <div
+                  key={step.num}
+                  className={`rounded-2xl ${step.bg} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-4 space-y-1.5`}
+                >
+                  <div className="font-display text-2xl font-extrabold text-[#4F6BFF] leading-none">
+                    {step.num}
+                  </div>
+                  <div className="font-display text-sm font-extrabold text-[#111111]">
+                    {step.title}
+                  </div>
+                  <p className="text-[11px] font-medium text-[#333333] leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 rounded-3xl bg-[#111111] text-white border-2 border-[#111111] shadow-[5px_5px_0px_#00D67D] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="rounded-full bg-[#FFD84D] text-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                Why Switch
+              </span>
+              <span className="text-[11px] font-extrabold text-[#00D67D]">SpendWise vs. Generic Apps</span>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              {[
+                { old: 'Punishes students for low income', sw: 'Income-agnostic Habit Score (0–100)' },
+                { old: 'Demands your bank password / OTP', sw: 'Zero bank logins · UPI SMS paste' },
+                { old: 'Ignores money you lent to friends', sw: 'Money Lent + monthly interest tracker' },
+                { old: 'Paywalled exports & dark mode', sw: 'Free CSV/JSON backup + Dark & Privacy Mode' },
+              ].map((row) => (
+                <div key={row.sw} className="rounded-xl bg-white/8 border border-white/15 p-2.5 space-y-1">
+                  <div className="text-[11px] text-white/55 line-through">✕ {row.old}</div>
+                  <div className="text-xs font-extrabold text-[#00D67D]">✓ {row.sw}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
