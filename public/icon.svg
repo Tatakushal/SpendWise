@@ -1,5 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#FFD84D" stroke="#111111" stroke-width="8"/>
-  <rect x="24" y="24" width="80" height="80" rx="18" fill="#111111"/>
-  <text x="64" y="80" font-family="Space Grotesk, sans-serif" font-size="48" font-weight="800" fill="#00D67D" text-anchor="middle">₹</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Butter Yellow Neo-Brutalist Squircle Base -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#FFD84D" stroke="#111111" stroke-width="6"/>
+
+  <!-- Peeking Electric Cobalt Back Card (tilted for signature SpendWise deck identity) -->
+  <g transform="rotate(-11 56 56)">
+    <rect x="18" y="18" width="76" height="76" rx="19" fill="#4F6BFF" stroke="#111111" stroke-width="5"/>
+  </g>
+
+  <!-- Hard Offset Shadow for Front Mint Wallet Card -->
+  <rect x="34" y="34" width="72" height="72" rx="18" fill="#111111"/>
+
+  <!-- Front Mint Pop Wallet Card -->
+  <rect x="28" y="28" width="72" height="72" rx="18" fill="#00D67D" stroke="#111111" stroke-width="5"/>
+
+  <!-- Geometric Rupee Symbol (crisp, balanced, custom-drawn strokes) -->
+  <path d="M47 47H79" stroke="#111111" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M47 60H76" stroke="#111111" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M54 47H63C70 47 73 51.5 73 57.5C73 64 68.5 69 60.5 69H49L72 86" stroke="#111111" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Growth Spark Accent (top-right corner) -->
+  <circle cx="96" cy="32" r="10.5" fill="#111111"/>
+  <path d="M96 26.2L97.7 30.3L101.8 32L97.7 33.7L96 37.8L94.3 33.7L90.2 32L94.3 30.3Z" fill="#FFD84D"/>
 </svg>

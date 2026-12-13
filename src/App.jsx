@@ -679,9 +679,11 @@ export default function App() {
               title="Back to Landing Page"
               className="flex items-center gap-2.5 text-left cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111]">
-                <Sparkles className="w-5 h-5" />
-              </div>
+              <img
+                src="./icon.svg"
+                alt="SpendWise logo"
+                className="w-10 h-10 rounded-xl shadow-[3px_3px_0px_#111111] shrink-0"
+              />
               <div>
                 <div className="font-display text-base font-extrabold tracking-tight text-[#111111]">
                   SpendWise
