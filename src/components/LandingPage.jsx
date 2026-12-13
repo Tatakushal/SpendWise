@@ -59,6 +59,7 @@ import { classifyLoan } from '../utils/loanClassifier';
 import AmbientBackground from './AmbientBackground';
 import SpotlightCard from './SpotlightCard';
 import AnimatedNumber from './AnimatedNumber';
+import MobileLandingPage from './MobileLandingPage';
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'your.email@example.com';
 const REVIEWS_STORAGE_KEY = 'spendwise_real_reviews_v1';
@@ -405,7 +406,17 @@ export default function LandingPage({
   }, [efToggles]);
 
   return (
-    <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip text-[#111111] flex flex-col">
+    <>
+      <MobileLandingPage
+        onStartDemo={onStartDemo}
+        onOpenDashboard={onOpenDashboard}
+        onOpenAuth={onOpenAuth}
+        user={user}
+        darkInk={darkInk}
+        onToggleTheme={onToggleTheme}
+      />
+
+      <div className="hidden md:flex relative min-h-screen w-full max-w-[100vw] overflow-x-clip text-[#111111] flex-col">
       <ScrollProgressBar />
       <AmbientBackground variant="landing" />
 
@@ -2075,6 +2086,7 @@ export default function LandingPage({
           { id: 'faq', label: 'FAQ' },
         ]}
       />
-    </div>
+      </div>
+    </>
   );
 }
