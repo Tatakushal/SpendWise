@@ -31,6 +31,7 @@ import {
   EyeOff,
   Menu,
   Lock,
+  Camera,
 } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -83,6 +84,8 @@ const InvestmentsPanel = lazy(() => import('./components/InvestmentsPanel'));
 const CalendarPanel = lazy(() => import('./components/CalendarPanel'));
 const CreditCardsPanel = lazy(() => import('./components/CreditCardsPanel'));
 const TaxPlannerPanel = lazy(() => import('./components/TaxPlannerPanel'));
+const ReceiptScannerModal = lazy(() => import('./components/ReceiptScannerModal'));
+const SharedSpacesPanel = lazy(() => import('./components/SharedSpacesPanel'));
 
 function TabLoadingFallback() {
   return (
@@ -112,6 +115,7 @@ const NAV_SECTIONS = [
       { id: 'investments', label: 'Investments & SIPs', icon: TrendingUp },
       { id: 'loans', label: 'Loans & EMIs', icon: Banknote },
       { id: 'splits', label: 'Splits & Money Lent', icon: Users },
+      { id: 'spaces', label: 'Shared Spaces', icon: Users },
       { id: 'goals', label: 'Goals & Habits', icon: Target },
       { id: 'bills', label: 'Bills & Recurring', icon: Receipt },
     ],
@@ -200,6 +204,7 @@ export default function App() {
   const [quickDockOpen, setQuickDockOpen] = useState(false);
   const [quickAddTab, setQuickAddTab] = useState(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [appLockConfig, setAppLockConfig] = useState(() => readAppLockConfig());
@@ -979,6 +984,14 @@ export default function App() {
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          onClick={() => setScannerOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+                        >
+                          <Camera className="w-3.5 h-3.5 text-[#111111]" />
+                          Scan Receipt
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setImportModalOpen(true)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF9E6] hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
                         >
@@ -1608,6 +1621,14 @@ export default function App() {
                 </div>
               )}
 
+              {activeTab === 'spaces' && (
+                <SharedSpacesPanel
+                  user={user}
+                  currencySymbol={settings.currencySymbol}
+                  onToast={fireToast}
+                />
+              )}
+
               {activeTab === 'settings' && (
                 <SettingsPage
                   state={state}
@@ -1841,6 +1862,7 @@ export default function App() {
                 { label: 'Add Bank / Asset', quick: 'asset', icon: Landmark },
                 { label: 'Add Loan / EMI', quick: 'loan', icon: Banknote },
                 { label: 'Add Goal / Habit', quick: 'goal', icon: Target },
+                { label: 'Scan Receipt Photo (OCR)', action: () => setScannerOpen(true), icon: Camera },
                 { label: 'Import UPI SMS / CSV', action: () => setImportModalOpen(true), icon: Upload },
                 { label: 'Life Transition', action: () => setTransitionModalOpen(true), icon: GitCompareArrows },
               ].map((item) => {
@@ -1894,6 +1916,16 @@ export default function App() {
       />
 
       <Suspense fallback={null}>
+        <ReceiptScannerModal
+          isOpen={scannerOpen}
+          currencySymbol={settings.currencySymbol}
+          onClose={() => setScannerOpen(false)}
+          onAddTransaction={handleAddTx}
+          onAddSplit={(sp) => {
+            addSplit(sp);
+            fireToast('Receipt Split Added!', `${sp.person} · ${settings.currencySymbol}${sp.amount.toLocaleString()}`, 'spark');
+          }}
+        />
         <ImportModal
         isOpen={importModalOpen}
         currencySymbol={settings.currencySymbol}
