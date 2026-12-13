@@ -1083,6 +1083,14 @@ export function useDashboardData(user) {
     });
   };
 
+  const restoreWorkspaceState = (rawBackup) => {
+    if (!rawBackup || typeof rawBackup !== 'object' || Array.isArray(rawBackup)) {
+      throw new Error('Invalid SpendWise backup file.');
+    }
+    const normalized = normalizeState(rawBackup);
+    commitState(() => normalized);
+  };
+
   return {
     state,
     syncStatus,
@@ -1133,5 +1141,6 @@ export function useDashboardData(user) {
     resetDemoData,
     startFreshWorkspace,
     syncPrimaryRecurringIncome,
+    restoreWorkspaceState,
   };
 }

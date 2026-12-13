@@ -45,6 +45,8 @@ import {
 import AppLockScreen, { readAppLockConfig, saveAppLockConfig } from './components/AppLockScreen';
 import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
+import { generateSmartInsights } from './utils/smartInsights';
+import InsightsStrip from './components/InsightsStrip';
 import { CURRENCIES } from './data/demoData';
 import { PERSONAS } from './data/personas';
 import AmbientBackground from './components/AmbientBackground';
@@ -135,6 +137,8 @@ export default function App() {
     loginWithGoogle,
     registerWithHardware,
     loginWithHardware,
+    resetPassword,
+    resendVerificationEmail,
     logout,
   } = useAuth();
 
@@ -187,6 +191,7 @@ export default function App() {
     resetDemoData,
     startFreshWorkspace,
     syncPrimaryRecurringIncome,
+    restoreWorkspaceState,
   } = useDashboardData(user);
 
   const { privacyMode, togglePrivacy } = usePrivacy();
@@ -625,6 +630,7 @@ export default function App() {
           onLoginGoogle={loginWithGoogle}
           onRegisterHardware={registerWithHardware}
           onLoginHardware={loginWithHardware}
+          onResetPassword={resetPassword}
           onAuthSuccess={handleAuthSuccess}
         />
 
@@ -1094,6 +1100,13 @@ export default function App() {
                     </div>
                   </motion.div>
 
+                  {/* Smart Money Coach Live Insights */}
+                  <InsightsStrip
+                    insights={generateSmartInsights(state, scoreData, netWorthData)}
+                    onNavigateTab={(tabId) => handleSelectTab(tabId)}
+                    onOpenQuickAdd={(q) => setQuickAddTab(q)}
+                  />
+
                   <SmartCoachBar
                     assets={state.assets || []}
                     scoreData={scoreData}
@@ -1296,6 +1309,13 @@ export default function App() {
 
               {activeTab === 'networth' && (
                 <div className="space-y-6">
+                  {/* Smart Money Coach Live Insights */}
+                  <InsightsStrip
+                    insights={generateSmartInsights(state, scoreData, netWorthData)}
+                    onNavigateTab={(tabId) => handleSelectTab(tabId)}
+                    onOpenQuickAdd={(q) => setQuickAddTab(q)}
+                  />
+
                   <SmartCoachBar
                     assets={state.assets || []}
                     scoreData={scoreData}
@@ -1610,6 +1630,11 @@ export default function App() {
                   onReplayDemo={() => handleStartDemo()}
                   onStartFresh={startFreshWorkspace}
                   onResetDemoData={resetDemoData}
+                  onRestoreBackup={(parsed) => {
+                    restoreWorkspaceState(parsed);
+                    fireToast('Backup Restored!', 'Your entire SpendWise workspace is back.', 'spark');
+                  }}
+                  onResendVerification={resendVerificationEmail}
                   onOpenAuth={() => setAuthModalOpen(true)}
                   onLogout={logout}
                 />
@@ -1936,6 +1961,7 @@ export default function App() {
         onLoginGoogle={loginWithGoogle}
         onRegisterHardware={registerWithHardware}
         onLoginHardware={loginWithHardware}
+        onResetPassword={resetPassword}
         onAuthSuccess={handleAuthSuccess}
       />
 

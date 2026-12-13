@@ -33,6 +33,7 @@ export default function AuthModal({
   onLoginGoogle,
   onRegisterHardware,
   onLoginHardware,
+  onResetPassword,
   onAuthSuccess,
 }) {
   const [mode, setMode] = useState(initialMode || 'register');
@@ -44,6 +45,7 @@ export default function AuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState(initialCurrency || 'INR');
   const [localHint, setLocalHint] = useState('');
+  const [resetSent, setResetSent] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (!isOpen) return null;
@@ -454,8 +456,33 @@ export default function AuthModal({
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {mode === 'login' && isFirebaseConfigured && onResetPassword && (
+                  <div className="mt-1 flex justify-end">
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={async () => {
+                        setResetSent('');
+                        setLocalHint('');
+                        try {
+                          await onResetPassword(email);
+                          setResetSent(`Password reset link sent to ${email.trim()}. Check your inbox or spam.`);
+                        } catch {}
+                      }}
+                      className="text-[11px] font-extrabold text-[#4F6BFF] hover:underline cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
+
+            {resetSent && (
+              <div className="rounded-xl bg-[#D1FAE5] border-2 border-[#111111] px-3 py-2 text-xs font-bold text-[#111111]">
+                {resetSent}
+              </div>
+            )}
 
             <motion.button
               whileHover={{ y: -2 }}

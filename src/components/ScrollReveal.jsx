@@ -31,9 +31,9 @@ export function ScrollReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, x }}
+      initial={{ opacity: 0, y: Math.min(y, 18), x }}
       whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{
         type: 'spring',
         stiffness: 240,
@@ -74,7 +74,7 @@ export function StaggerContainer({
         variants={variants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.12 }}
+        viewport={{ once: true, amount: 'some' }}
         className={className}
       >
         {children}

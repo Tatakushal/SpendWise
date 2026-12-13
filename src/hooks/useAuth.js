@@ -9,6 +9,8 @@ import {
   signInWithPopup,
   signOut,
   updateProfile,
+  sendPasswordResetEmail,
+  sendEmailVerification,
 } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import {
@@ -326,6 +328,40 @@ export function useAuth() {
     }
   };
 
+  const resetPassword = async (email) => {
+    setAuthError('');
+    setAuthErrorCode('');
+    const rl = checkRateLimit('auth_reset', 3, 60000);
+    if (!rl.allowed) {
+      setAuthError(`Too many reset requests. Please wait ${rl.retryAfterSec}s.`);
+      throw new Error('rate-limited');
+    }
+    const cleanEmail = sanitizeEmail(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setAuthError('Enter your email address first so we can send a password reset link.');
+      throw new Error('invalid-email');
+    }
+    if (isFirebaseConfigured && auth) {
+      try {
+        await sendPasswordResetEmail(auth, cleanEmail);
+        return true;
+      } catch (err) {
+        setAuthError(formatAuthError(err.code));
+        throw err;
+      }
+    }
+    setAuthError('Password reset emails require live Firebase Cloud Auth.');
+    throw new Error('firebase-not-configured');
+  };
+
+  const resendVerificationEmail = async () => {
+    if (!isFirebaseConfigured || !auth?.currentUser) return false;
+    const rl = checkRateLimit('auth_verify', 2, 60000);
+    if (!rl.allowed) return false;
+    await sendEmailVerification(auth.currentUser);
+    return true;
+  };
+
   const logout = async () => {
     if (isFirebaseConfigured && auth) {
       await signOut(auth);
@@ -351,6 +387,8 @@ export function useAuth() {
     loginWithGoogle,
     registerWithHardware,
     loginWithHardware,
+    resetPassword,
+    resendVerificationEmail,
     logout,
   };
 }

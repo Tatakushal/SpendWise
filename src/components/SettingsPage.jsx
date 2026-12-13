@@ -14,6 +14,7 @@ import {
   Lock,
   Fingerprint,
   Smartphone,
+  Upload,
 } from 'lucide-react';
 import { CURRENCIES } from '../data/demoData';
 import { generateSaltHex, derivePasswordHash } from '../utils/security';
@@ -38,6 +39,8 @@ export default function SettingsPage({
   onReplayDemo,
   onStartFresh,
   onResetDemoData,
+  onRestoreBackup,
+  onResendVerification,
   onOpenAuth,
   onLogout,
 }) {
@@ -46,7 +49,27 @@ export default function SettingsPage({
   const [pinInput, setPinInput] = useState('');
   const [biometricOpt, setBiometricOpt] = useState(Boolean(appLockConfig?.biometricEnabled));
   const [pinMsg, setPinMsg] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
+  const [verifyMsg, setVerifyMsg] = useState('');
   const webAuthnReady = isWebAuthnSupported();
+
+  const handleImportJson = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setBackupMsg('Backup file is too large (max 2 MB).');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      onRestoreBackup?.(parsed);
+      setBackupMsg('Backup restored successfully! All accounts, transactions, and goals synced.');
+    } catch {
+      setBackupMsg('Could not restore file — make sure it is a valid SpendWise JSON backup.');
+    }
+  };
 
   const handleEnableLock = async (e) => {
     e.preventDefault();
@@ -309,7 +332,7 @@ export default function SettingsPage({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button
             type="button"
             onClick={onStartFresh}
@@ -334,7 +357,33 @@ export default function SettingsPage({
             <Download className="w-4 h-4 text-[#111111]" />
             Export JSON Backup
           </button>
+          <label className="flex items-center justify-center gap-2 rounded-2xl border border-[#111111] bg-[#DBEAFE] hover:bg-[#FFD84D] px-4 py-3 text-xs font-bold text-[#111111] transition cursor-pointer">
+            <Upload className="w-4 h-4 text-[#111111]" />
+            Restore JSON Backup
+            <input type="file" accept=".json,application/json" onChange={handleImportJson} className="hidden" />
+          </label>
         </div>
+        {backupMsg && (
+          <div className="text-xs font-bold text-[#111111] bg-[#D1FAE5] border-2 border-[#111111] rounded-xl px-3 py-2">
+            {backupMsg}
+          </div>
+        )}
+        {user && !user.isLocalAccount && user.emailVerified === false && onResendVerification && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF3B0] border-2 border-[#111111] px-3.5 py-2.5 text-xs font-bold text-[#111111]">
+            <span>Your email ({user.email}) is not verified yet.</span>
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await onResendVerification();
+                setVerifyMsg(ok ? 'Verification email sent! Check your inbox.' : 'Please wait a moment before resending.');
+              }}
+              className="rounded-lg bg-[#111111] text-white px-3 py-1 text-[11px] font-extrabold cursor-pointer"
+            >
+              Send Verification Email
+            </button>
+            {verifyMsg && <span className="w-full text-[11px] font-extrabold">{verifyMsg}</span>}
+          </div>
+        )}
       </SpotlightCard>
 
       {/* 5. Mobile & Biometric App Lock */}
