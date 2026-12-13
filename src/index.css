@@ -315,9 +315,17 @@ html.dark-ink .bg-\[\#C4B5FD\],
 html.dark-ink .bg-\[\#C4B5FD\] *,
 html.dark-ink .bg-\[\#E9D5FF\],
 html.dark-ink .bg-\[\#E9D5FF\] *,
+html.dark-ink .bg-\[\#EDE9FE\],
+html.dark-ink .bg-\[\#EDE9FE\] *,
 html.dark-ink .bg-\[\#FCE7F3\],
 html.dark-ink .bg-\[\#FCE7F3\] * {
   color: #111111 !important;
+}
+
+/* Muted settled/paused rows in Dark Mode */
+html.dark-ink .bg-\[\#F3F4F6\] {
+  background-color: #1b2230 !important;
+  color: #94a3b8 !important;
 }
 
 /* Exceptions: dark badges nested inside ANY bright/pastel card keep crisp white text */

@@ -349,7 +349,7 @@ export default function App() {
     const pathname = window.location.pathname || '/';
     const hash = window.location.hash || '';
     const validTabIds = NAV_TABS.map((t) => t.id);
-    const validLandingAnchors = ['', '#', '#/', '#proof', '#workspace', '#why-fair', '#personas', '#stories', '#faq', '#contact'];
+    const validLandingAnchors = ['', '#', '#/', '#proof', '#bento', '#workspace', '#why-fair', '#personas', '#devices', '#stories', '#faq', '#contact'];
     const isGithubPagesRoot =
       window.location.hostname.endsWith('github.io') && /^\/[^/]+\/?$/.test(pathname);
     const isRootPath = pathname === '/' || pathname === '/index.html' || isGithubPagesRoot;
@@ -428,10 +428,13 @@ export default function App() {
       budget: { title: 'Spending & Budget — SpendWise', desc: 'Track income, expenses, Needs/Wants/Savings ratios, and category budget envelopes.' },
       networth: { title: 'Net Worth & Emergency Fund — SpendWise', desc: 'Track bank accounts, liquid cash, investments, property, and risk-adjusted emergency runway.' },
       investments: { title: 'Investments, FDs & SIPs — SpendWise', desc: 'Track FDs, RDs, PPF, Gold, Stocks, and Mutual Fund SIPs with 1–25 year compounding projections.' },
+      wealthlab: { title: 'FIRE & Live FX Lab — SpendWise', desc: 'Inflation-adjusted FIRE & ₹1 Crore timeline simulator plus live multi-currency exchange converter.' },
       loans: { title: 'Loans, EMIs & Money Lent — SpendWise', desc: 'Good vs. Bad Loan remarks, Snowball vs. Avalanche payoff simulator, and money lent with monthly interest.' },
       splits: { title: 'Splits & Money Lent — SpendWise', desc: 'Track friend splits, hostel shared expenses, and personal loans lent out with monthly interest.' },
+      spaces: { title: 'Shared Roommate & Family Spaces — SpendWise', desc: 'Real-time shared expense spaces with invite codes and automatic who-owes-whom settlement.' },
       goals: { title: 'Goals & Habits — SpendWise', desc: 'Build savings jars and daily financial streaks that boost your Habit Finance Score.' },
       bills: { title: 'Bills, Credit Cards & Recurring — SpendWise', desc: '30% CIBIL credit card guard, recurring auto-transactions, and bill reminders.' },
+      subscriptions: { title: 'Subscriptions Burn Tracker — SpendWise', desc: 'Track recurring subscriptions, total annual burn, and simulate yearly savings by pausing renewals.' },
       settings: { title: 'Settings & Life Profile — SpendWise', desc: 'Customize your life stage, currency, payday, dark mode, and cloud sync.' },
     };
 
