@@ -4,8 +4,15 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
+    "url": "https://spend-wise-three-livid.vercel.app",
     "androidScheme": "https",
-    "iosScheme": "https"
+    "iosScheme": "https",
+    "allowNavigation": [
+      "spend-wise-three-livid.vercel.app",
+      "*.firebaseapp.com",
+      "accounts.google.com",
+      "*.googleapis.com"
+    ]
   },
   "plugins": {
     "SplashScreen": {
