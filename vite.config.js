@@ -5,6 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
   esbuild: {
     // Turn off debug statements in production builds
     drop: ['console', 'debugger'],
