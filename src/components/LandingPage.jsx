@@ -47,7 +47,13 @@ import { PERSONAS, computeFairBenchmark } from '../data/personas';
 import { createDemoState } from '../data/demoData';
 import { calculateFinanceScore } from '../utils/financeScore';
 import { sanitizeText, checkRateLimit } from '../utils/security';
-import { ScrollProgressBar, ScrollReveal } from './ScrollReveal';
+import {
+  ScrollProgressBar,
+  ScrollReveal,
+  ScrollDepthSection,
+  VelocityMarquee,
+  ScrollChapterDock,
+} from './ScrollReveal';
 import { calculateNetWorthScore } from '../utils/netWorthScore';
 import { classifyLoan } from '../utils/loanClassifier';
 import AmbientBackground from './AmbientBackground';
@@ -894,20 +900,8 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* Neo-Brutalist Kinetic Marquee Ticker */}
-      <div className="relative z-10 border-y-2 border-[#111111] bg-[#FFD84D] text-[#111111] py-3.5 overflow-hidden">
-        <div className="animate-marquee">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <span
-              key={idx}
-              className="inline-flex items-center gap-2.5 mx-3 rounded-full bg-[#111111] text-white border-2 border-[#111111] px-4 py-1 text-xs font-extrabold tracking-wide shadow-[2px_2px_0px_#00D67D]"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#00D67D]" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* Scroll-Velocity-Reactive Kinetic Marquee Ticker */}
+      <VelocityMarquee items={MARQUEE_ITEMS} baseVelocity={-10} />
 
       {/* SECTION 2: "Why Income Doesn't Buy a High Score" — Side-by-Side Visual Thesis */}
       <section id="proof" className="relative z-10 max-w-7xl mx-auto px-6 py-20 space-y-10">
@@ -996,7 +990,7 @@ export default function LandingPage({
       </section>
 
       {/* SECTION 2.5: Neo-Brutalist Bento Superpower Grid */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 pb-20 space-y-8">
+      <section id="bento" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-20 space-y-8">
         <ScrollReveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="inline-flex items-center rounded-full bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#111111]">
@@ -1899,6 +1893,7 @@ export default function LandingPage({
 
       {/* Multi-Device Sync Showcase: Web + Android APK + iPhone/iPad PWA */}
       <section id="devices" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <ScrollDepthSection offset={24}>
         <div className="rounded-3xl bg-white border-2 border-[#111111] shadow-[7px_7px_0px_#111111] p-6 sm:p-10 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
@@ -1985,6 +1980,7 @@ export default function LandingPage({
             </div>
           </div>
         </div>
+        </ScrollDepthSection>
       </section>
 
       {/* Final CTA Banner */}
@@ -2066,6 +2062,19 @@ export default function LandingPage({
           </div>
         </div>
       </footer>
+      {/* Floating Neo-Brutalist Scroll Chapter Navigator + Progress Ring */}
+      <ScrollChapterDock
+        chapters={[
+          { id: 'proof', label: 'Why It’s Fair' },
+          { id: 'bento', label: 'Smart Entry' },
+          { id: 'workspace', label: 'Workspace' },
+          { id: 'why-fair', label: 'Interactive Lab' },
+          { id: 'personas', label: '7 Life Modes' },
+          { id: 'devices', label: 'Web + Mobile' },
+          { id: 'stories', label: 'Reviews' },
+          { id: 'faq', label: 'FAQ' },
+        ]}
+      />
     </div>
   );
 }
