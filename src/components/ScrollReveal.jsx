@@ -82,22 +82,24 @@ export function ScrollDepthSection({ children, className = '', offset = 28 }) {
  * Scroll-velocity-reactive kinetic marquee:
  * Smoothly accelerates and subtly skews in the direction of your scroll!
  */
-export function VelocityMarquee({ items = [], baseVelocity = -38 }) {
+export function VelocityMarquee({ items = [], baseVelocity = -1.6 }) {
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping: 45, stiffness: 320 });
-  const velocityFactor = useTransform(smoothVelocity, [0, 1400], [0, 4.5], { clamp: false });
-  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [6, 0, -6]);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 55, stiffness: 260 });
+  const velocityFactor = useTransform(smoothVelocity, [0, 1600], [0, 1.8], { clamp: false });
+  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [3, 0, -3]);
   const directionRef = useRef(1);
+  const pausedRef = useRef(false);
 
   useAnimationFrame((_, delta) => {
+    if (pausedRef.current) return;
     const vf = velocityFactor.get();
-    if (vf < -0.15) directionRef.current = -1;
-    else if (vf > 0.15) directionRef.current = 1;
+    if (vf < -0.25) directionRef.current = -1;
+    else if (vf > 0.25) directionRef.current = 1;
 
     let moveBy = directionRef.current * baseVelocity * (delta / 1000);
-    moveBy += directionRef.current * moveBy * Math.min(Math.abs(vf), 4.5);
+    moveBy += directionRef.current * moveBy * Math.min(Math.abs(vf), 1.8);
 
     let next = baseX.get() + moveBy;
     if (next <= -50) next += 50;
@@ -108,7 +110,11 @@ export function VelocityMarquee({ items = [], baseVelocity = -38 }) {
   const xPercent = useTransform(baseX, (v) => `${v}%`);
 
   return (
-    <div className="relative z-10 border-y-2 border-[#111111] bg-[#FFD84D] text-[#111111] py-3.5 overflow-hidden select-none">
+    <div
+      onMouseEnter={() => { pausedRef.current = true; }}
+      onMouseLeave={() => { pausedRef.current = false; }}
+      className="relative z-10 border-y-2 border-[#111111] bg-[#FFD84D] text-[#111111] py-3.5 overflow-hidden select-none"
+    >
       <motion.div
         style={{ x: xPercent, skewX }}
         className="flex w-max will-change-transform"
