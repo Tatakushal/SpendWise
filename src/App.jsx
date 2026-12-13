@@ -32,6 +32,8 @@ import {
   Menu,
   Lock,
   Camera,
+  Repeat,
+  Flame,
 } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -86,6 +88,8 @@ const CreditCardsPanel = lazy(() => import('./components/CreditCardsPanel'));
 const TaxPlannerPanel = lazy(() => import('./components/TaxPlannerPanel'));
 const ReceiptScannerModal = lazy(() => import('./components/ReceiptScannerModal'));
 const SharedSpacesPanel = lazy(() => import('./components/SharedSpacesPanel'));
+const SubscriptionsPanel = lazy(() => import('./components/SubscriptionsPanel'));
+const WealthLabPanel = lazy(() => import('./components/WealthLabPanel'));
 
 function TabLoadingFallback() {
   return (
@@ -113,11 +117,13 @@ const NAV_SECTIONS = [
     items: [
       { id: 'networth', label: 'Net Worth & Emergency', icon: Landmark },
       { id: 'investments', label: 'Investments & SIPs', icon: TrendingUp },
+      { id: 'wealthlab', label: 'FIRE & Live FX Lab', icon: Flame },
       { id: 'loans', label: 'Loans & EMIs', icon: Banknote },
       { id: 'splits', label: 'Splits & Money Lent', icon: Users },
       { id: 'spaces', label: 'Shared Spaces', icon: Users },
       { id: 'goals', label: 'Goals & Habits', icon: Target },
       { id: 'bills', label: 'Bills & Recurring', icon: Receipt },
+      { id: 'subscriptions', label: 'Subscriptions Burn', icon: Repeat },
     ],
   },
   {
@@ -1626,6 +1632,32 @@ export default function App() {
                   user={user}
                   currencySymbol={settings.currencySymbol}
                   onToast={fireToast}
+                />
+              )}
+
+              {activeTab === 'subscriptions' && (
+                <SubscriptionsPanel
+                  user={user}
+                  currencySymbol={settings.currencySymbol}
+                  onLogSubscription={(sub) => {
+                    handleAddTx({
+                      title: `${sub.name} Subscription`,
+                      amount: sub.amount,
+                      type: 'expense',
+                      bucket: 'want',
+                      category: 'Subscriptions',
+                      date: new Date().toISOString().slice(0, 10),
+                    });
+                  }}
+                />
+              )}
+
+              {activeTab === 'wealthlab' && (
+                <WealthLabPanel
+                  state={state}
+                  netWorthData={netWorthData}
+                  currencySymbol={settings.currencySymbol}
+                  onAddTransaction={handleAddTx}
                 />
               )}
 

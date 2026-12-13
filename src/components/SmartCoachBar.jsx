@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Send, CheckCircle2, Wand2, Zap, HelpCircle } from 'lucide-react';
+import { Sparkles, Send, CheckCircle2, Wand2, Zap, HelpCircle, Mic, MicOff } from 'lucide-react';
 
 const EXAMPLES = [
   { label: 'Swiggy ₹450 + Split Rohan', text: 'Paid 450 for Swiggy dinner and split 225 with Rohan' },
@@ -330,6 +330,56 @@ export default function SmartCoachBar({
   const [showGuide, setShowGuide] = useState(false);
   const [bucketOverride, setBucketOverride] = useState(null);
   const [swapTransfer, setSwapTransfer] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+  const recognitionRef = useRef(null);
+
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  const toggleVoice = () => {
+    setVoiceError('');
+    if (!speechSupported) {
+      setVoiceError('Voice input is not supported in this browser.');
+      return;
+    }
+    if (listening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      setListening(false);
+      return;
+    }
+    try {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onstart = () => setListening(true);
+      rec.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((r) => r[0]?.transcript || '')
+          .join(' ')
+          .trim();
+        if (transcript) {
+          setQuery(transcript);
+          setBucketOverride(null);
+          setSwapTransfer(false);
+        }
+      };
+      rec.onerror = () => {
+        setListening(false);
+        setVoiceError('Could not hear clearly — check microphone permission and try again.');
+      };
+      rec.onend = () => setListening(false);
+      recognitionRef.current = rec;
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
   const parsedRaw = useMemo(() => parseNaturalCommand(query, assets), [query, assets]);
   const parsed = useMemo(() => {
     if (!parsedRaw) return null;
@@ -459,9 +509,28 @@ export default function SmartCoachBar({
                 setBucketOverride(null);
                 setSwapTransfer(false);
               }}
-              placeholder='Type naturally (typos OK!): "swigyy 450 splt 225 wth rohan", "recived 8k pockt mony", "add goal laptop 50k"'
-              className="w-full rounded-2xl border-2 border-[#111111] bg-[#FFFDF5] focus:bg-white pl-10 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-[#111111] placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF] transition"
+              placeholder={
+                listening
+                  ? 'Listening... say "spent 450 on Swiggy split 225 with Rohan"'
+                  : 'Type or speak (typos OK!): "swigyy 450 splt 225 wth rohan", "recived 8k pockt mony"'
+              }
+              className="w-full rounded-2xl border-2 border-[#111111] bg-[#FFFDF5] focus:bg-white pl-10 pr-12 py-2.5 text-xs sm:text-sm font-semibold text-[#111111] placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF] transition"
             />
+            {speechSupported && (
+              <button
+                type="button"
+                onClick={toggleVoice}
+                title={listening ? 'Stop listening' : 'Voice Expense Logging'}
+                aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+                className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl border-2 border-[#111111] flex items-center justify-center transition cursor-pointer ${
+                  listening
+                    ? 'bg-[#FF4D6D] text-white animate-pulse'
+                    : 'bg-[#FFD84D] hover:bg-[#00D67D] text-[#111111]'
+                }`}
+              >
+                {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+            )}
           </div>
           <motion.button
             whileHover={{ y: -1 }}
@@ -474,6 +543,10 @@ export default function SmartCoachBar({
             Log Smart
           </motion.button>
         </form>
+
+        {voiceError && (
+          <div className="text-[11px] font-bold text-[#FF4D6D] px-1">{voiceError}</div>
+        )}
 
         <AnimatePresence mode="wait">
           {parsed ? (

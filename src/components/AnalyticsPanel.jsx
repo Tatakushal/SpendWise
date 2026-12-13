@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import SpotlightCard from './SpotlightCard';
 import AnimatedNumber from './AnimatedNumber';
+import { openMonthlyReportCard } from '../utils/monthlyReport';
 
 const CAT_COLORS = [
   '#00D67D',
@@ -149,7 +150,7 @@ export default function AnalyticsPanel({
   };
 
   const handlePrintPdf = () => {
-    window.print();
+    openMonthlyReportCard({ state, scoreData, netWorthData });
   };
 
   const radius = 54;
