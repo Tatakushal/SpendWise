@@ -82,24 +82,20 @@ export function ScrollDepthSection({ children, className = '', offset = 28 }) {
  * Scroll-velocity-reactive kinetic marquee:
  * Smoothly accelerates and subtly skews in the direction of your scroll!
  */
-export function VelocityMarquee({ items = [], baseVelocity = -1.6 }) {
+export function VelocityMarquee({ items = [], baseVelocity = -0.75 }) {
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping: 55, stiffness: 260 });
-  const velocityFactor = useTransform(smoothVelocity, [0, 1600], [0, 1.8], { clamp: false });
-  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [3, 0, -3]);
-  const directionRef = useRef(1);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 65, stiffness: 180 });
+  const velocityFactor = useTransform(smoothVelocity, [-2000, 0, 2000], [-0.45, 0, 0.45], { clamp: true });
+  const skewX = useTransform(smoothVelocity, [-2400, 0, 2400], [1.5, 0, -1.5], { clamp: true });
   const pausedRef = useRef(false);
 
   useAnimationFrame((_, delta) => {
     if (pausedRef.current) return;
-    const vf = velocityFactor.get();
-    if (vf < -0.25) directionRef.current = -1;
-    else if (vf > 0.25) directionRef.current = 1;
-
-    let moveBy = directionRef.current * baseVelocity * (delta / 1000);
-    moveBy += directionRef.current * moveBy * Math.min(Math.abs(vf), 1.8);
+    const safeDelta = Math.min(delta, 50) / 1000;
+    const boost = 1 + Math.abs(velocityFactor.get()) * 0.6;
+    const moveBy = baseVelocity * safeDelta * boost;
 
     let next = baseX.get() + moveBy;
     if (next <= -50) next += 50;

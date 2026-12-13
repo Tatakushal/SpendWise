@@ -901,7 +901,7 @@ export default function LandingPage({
       </section>
 
       {/* Scroll-Velocity-Reactive Kinetic Marquee Ticker */}
-      <VelocityMarquee items={MARQUEE_ITEMS} baseVelocity={-1.6} />
+      <VelocityMarquee items={MARQUEE_ITEMS} baseVelocity={-0.75} />
 
       {/* SECTION 2: "Why Income Doesn't Buy a High Score" — Side-by-Side Visual Thesis */}
       <section id="proof" className="relative z-10 max-w-7xl mx-auto px-6 py-20 space-y-10">
