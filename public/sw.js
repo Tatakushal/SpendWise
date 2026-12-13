@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spendwise-pwa-v1';
+const CACHE_NAME = 'spendwise-pwa-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -18,8 +18,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const req = event.request.mode === 'navigate'
+    ? new Request(event.request, { cache: 'no-store' })
+    : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
