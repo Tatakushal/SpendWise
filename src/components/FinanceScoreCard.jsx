@@ -7,7 +7,10 @@ import {
   TrendingUp,
   Scale,
   CheckCircle2,
+  Share2,
 } from 'lucide-react';
+import { shareOrDownloadScoreCard } from '../utils/shareScoreCard';
+import { triggerHaptic } from '../lib/nativeBridge';
 import SpotlightCard from './SpotlightCard';
 import AnimatedNumber from './AnimatedNumber';
 
@@ -32,6 +35,22 @@ export default function FinanceScoreCard({
 }) {
   const [showFormulaInfo, setShowFormulaInfo] = useState(false);
   const [incomeScale, setIncomeScale] = useState('actual');
+  const [sharing, setSharing] = useState(false);
+  const [shareDone, setShareDone] = useState(false);
+
+  const handleShareCard = async () => {
+    setSharing(true);
+    triggerHaptic('medium');
+    try {
+      const res = await shareOrDownloadScoreCard({ scoreData });
+      if (res === 'shared' || res === 'downloaded') {
+        setShareDone(true);
+        setTimeout(() => setShareDone(false), 2600);
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
 
   const { total, grade, pillars, tips, ratios, benchmark } = scoreData;
   const style = GRADE_STYLES[grade.color] || GRADE_STYLES.emerald;
@@ -62,15 +81,28 @@ export default function FinanceScoreCard({
           <p className="text-xs sm:text-sm text-[#444444] mt-0.5 font-medium">{grade.desc}</p>
         </div>
 
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={onOpenProfileModal}
-          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] hover:bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#111111]" />
-          Morph My Profile
-        </motion.button>
+        <div className="flex flex-wrap items-center gap-2">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            disabled={sharing}
+            onClick={handleShareCard}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-[#00D67D] hover:bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer disabled:opacity-60"
+          >
+            <Share2 className="w-3.5 h-3.5 text-[#111111]" />
+            {shareDone ? 'Card Saved ✓' : sharing ? 'Creating...' : 'Share Score Card'}
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onOpenProfileModal}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] hover:bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#111111]" />
+            Morph My Profile
+          </motion.button>
+        </div>
       </div>
 
       {/* Active Life-Context Badges */}
