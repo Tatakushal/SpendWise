@@ -642,7 +642,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen text-[#111111] flex">
+    <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip text-[#111111] flex">
       <ScrollProgressBar />
       <AmbientBackground />
 
@@ -939,6 +939,13 @@ export default function App() {
                             <Sparkles className="w-3 h-3" />
                             {activePersona.label} Mode
                           </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111111]">
+                            <span className="relative flex h-2 w-2">
+                              <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#111111]" />
+                            </span>
+                            {isCloudMode ? 'Cloud Synced' : 'Local Mode'}
+                          </span>
                           <span className="text-[11px] font-bold text-[#555555]">
                             {new Date().toLocaleDateString('en-IN', {
                               weekday: 'short',
@@ -1013,6 +1020,77 @@ export default function App() {
                           </motion.button>
                         );
                       })}
+                    </div>
+
+                    {/* 4-Tile Interactive Quick-Pulse Ribbon */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 border-t-2 border-[#111111]/10">
+                      {[
+                        {
+                          label: 'Habit Score',
+                          tab: 'analytics',
+                          bg: 'bg-[#D1FAE5]',
+                          value: (
+                            <>
+                              <AnimatedNumber value={scoreData.total} />
+                              <span className="text-xs font-bold opacity-70">/100</span>
+                            </>
+                          ),
+                          sub: scoreData.grade || 'Adaptive Rating',
+                        },
+                        {
+                          label: 'Liquid Cash & Bank',
+                          tab: 'networth',
+                          bg: 'bg-[#FFF3B0]',
+                          value: (
+                            <>
+                              {settings.currencySymbol}
+                              <AnimatedNumber value={Math.round(netWorthData.liquidAssets || 0)} />
+                            </>
+                          ),
+                          sub: `${(state.assets || []).filter((a) => a.type === 'bank' || a.type === 'cash').length} liquid account(s)`,
+                        },
+                        {
+                          label: 'Net Worth',
+                          tab: 'networth',
+                          bg: 'bg-[#DBEAFE]',
+                          value: (
+                            <>
+                              {netWorthData.netWorth < 0 ? '-' : ''}
+                              {settings.currencySymbol}
+                              <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
+                            </>
+                          ),
+                          sub: `${(state.sips || []).length} investments tracked`,
+                        },
+                        {
+                          label: 'Bills & Goals',
+                          tab: 'bills',
+                          bg: 'bg-[#FFE5D9]',
+                          value: `${state.bills.filter((b) => !b.paid).length} due`,
+                          sub: `${state.goals.length} active savings jar(s)`,
+                        },
+                      ].map((tile) => (
+                        <button
+                          key={tile.label}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            handleSelectTab(tile.tab);
+                          }}
+                          className={`group rounded-2xl ${tile.bg} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3 text-left transition cursor-pointer`}
+                        >
+                          <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                            <span className="truncate">{tile.label}</span>
+                            <ArrowUpRight className="w-3 h-3 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </div>
+                          <div className="font-display text-lg sm:text-xl font-extrabold text-[#111111] tabular-nums mt-0.5 truncate">
+                            {tile.value}
+                          </div>
+                          <div className="text-[10px] font-bold text-[#111111]/70 truncate">
+                            {tile.sub}
+                          </div>
+                        </button>
+                      ))}
                     </div>
                   </motion.div>
 

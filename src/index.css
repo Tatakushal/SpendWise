@@ -3,19 +3,66 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #fffdf5;
     color: #111111;
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1, h2, h3, h4, .font-display, .font-serif-accent {
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     font-style: normal;
   }
+
+  ::selection {
+    background-color: #ffd84d;
+    color: #111111;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4f6bff;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes live-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.live-pulse-ring {
+  animation: live-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @keyframes shimmer-slide {
@@ -160,7 +207,9 @@ html.dark-ink .glass-subpanel {
 }
 
 html.dark-ink aside,
-html.dark-ink header {
+html.dark-ink header,
+html.dark-ink footer,
+html.dark-ink nav[aria-label="Mobile quick navigation"] {
   background-color: rgba(14, 18, 26, 0.96) !important;
   border-color: #2d3748 !important;
   color: #f8fafc;

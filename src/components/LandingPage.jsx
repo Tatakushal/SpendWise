@@ -348,25 +348,25 @@ export default function LandingPage({
   }, [efToggles]);
 
   return (
-    <div className="relative min-h-screen text-[#111111] flex flex-col">
+    <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip text-[#111111] flex flex-col">
       <ScrollProgressBar />
       <AmbientBackground variant="landing" />
 
       {/* Top Neo-Brutalist Navbar */}
-      <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 shrink-0">
             <a
               href="#/"
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-2"
               aria-label="SpendWise Home"
             >
               <img
                 src="./icon.svg"
                 alt="SpendWise rupee logo"
-                className="w-9 h-9 rounded-xl shadow-[3px_3px_0px_#111111]"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111]"
               />
-              <span className="font-display text-lg font-extrabold tracking-tight text-[#111111]">
+              <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#111111]">
                 SpendWise
               </span>
             </a>
@@ -382,13 +382,13 @@ export default function LandingPage({
             <a href="#contact" className="hover:text-[#4F6BFF] transition">Contact</a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {onToggleTheme && (
               <button
                 type="button"
                 onClick={onToggleTheme}
                 title={darkInk ? 'Switch to Fintech Pop Light' : 'Switch to Midnight Ink Dark'}
-                className="w-9 h-9 rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer shrink-0"
               >
                 {darkInk ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -398,9 +398,9 @@ export default function LandingPage({
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenDashboard}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] px-4 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] whitespace-nowrap transition cursor-pointer"
               >
-                Open Dashboard
+                Dashboard
                 <ArrowRight className="w-3.5 h-3.5 text-[#111111]" />
               </motion.button>
             ) : (
@@ -409,7 +409,7 @@ export default function LandingPage({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => onOpenAuth('login')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] px-3.5 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] whitespace-nowrap transition cursor-pointer"
                 >
                   Sign In
                 </motion.button>
@@ -417,7 +417,7 @@ export default function LandingPage({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => onOpenAuth('register')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] px-4 py-2 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] whitespace-nowrap transition cursor-pointer"
                 >
                   Sign Up
                   <ArrowRight className="w-3.5 h-3.5 text-[#111111]" />
@@ -426,31 +426,53 @@ export default function LandingPage({
             )}
           </div>
         </div>
+        {/* Mobile Quick-Jump Strip */}
+        <div className="md:hidden border-t border-[#111111]/15 bg-[#FFF9E6]/90 px-3 py-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 w-max">
+            {[
+              { href: '#proof', label: 'Why Fair' },
+              { href: '#workspace', label: 'Workspace' },
+              { href: '#why-fair', label: 'Interactive Lab' },
+              { href: '#personas', label: '7 Life Modes' },
+              { href: '#devices', label: 'Mobile App' },
+              { href: '#stories', label: 'Reviews' },
+              { href: '#faq', label: 'FAQ' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-full border border-[#111111] bg-white hover:bg-[#FFD84D] px-2.5 py-1 text-[11px] font-extrabold text-[#111111] whitespace-nowrap transition"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
       </header>
 
       {/* HERO SECTION: Editorial Left + Layered 3D Fanned Card Stage Right */}
-      <section className="relative z-10 border-b-2 border-[#111111]">
-        <div className="max-w-7xl mx-auto px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="relative z-10 border-b-2 border-[#111111] overflow-x-clip">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Editorial Copy */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 space-y-5 sm:space-y-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-4 py-1.5 text-xs font-extrabold text-[#111111]">
-              <Scale className="w-3.5 h-3.5" />
-              Scored on how you spend — never how much you make
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold text-[#111111]">
+              <Scale className="w-3.5 h-3.5 shrink-0" />
+              <span>Scored on how you spend — never how much you make</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.03em] text-[#111111] leading-[1.03]">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.03em] text-[#111111] leading-[1.08] sm:leading-[1.03]">
               Money clarity that{' '}
-              <span className="inline-block bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] rounded-2xl px-3 py-0.5 mt-1">
+              <span className="inline-block bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] rounded-2xl px-2.5 sm:px-3 py-0.5 mt-1">
                 morphs around your life.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#333333] leading-relaxed max-w-xl font-medium">
+            <p className="text-sm sm:text-lg text-[#333333] leading-relaxed max-w-xl font-medium">
               A hosteller on a pocket-money budget shouldn’t be graded like a salaried homeowner. SpendWise adapts your{' '}
               <strong className="text-[#111111]">Habit Score</strong>,{' '}
               <strong className="text-[#111111]">Net Worth & Emergency Fund</strong>,{' '}
@@ -458,12 +480,12 @@ export default function LandingPage({
               <strong className="text-[#111111]">FDs / SIPs</strong> to your exact stage of life.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 pt-1">
               <motion.button
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onStartDemo()}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[5px_5px_0px_#111111] px-6 py-3.5 text-sm font-extrabold text-white transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-5 sm:px-6 py-3 sm:py-3.5 text-sm font-extrabold text-white transition cursor-pointer"
               >
                 <PlayCircle className="w-4 h-4 text-[#FFD84D]" />
                 Start Interactive Demo
@@ -472,7 +494,7 @@ export default function LandingPage({
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onOpenDashboard}
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#111111] bg-white hover:bg-[#00D67D] shadow-[5px_5px_0px_#111111] px-5 py-3.5 text-sm font-extrabold text-[#111111] transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#111111] bg-white hover:bg-[#00D67D] shadow-[4px_4px_0px_#111111] px-5 py-3 sm:py-3.5 text-sm font-extrabold text-[#111111] transition cursor-pointer"
               >
                 Open Dashboard
                 <ArrowRight className="w-4 h-4" />
@@ -483,7 +505,7 @@ export default function LandingPage({
                 href="https://github.com/Tatakushal/SpendWise/releases/latest/download/SpendWise.apk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[5px_5px_0px_#111111] px-5 py-3.5 text-sm font-extrabold text-[#111111] transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[4px_4px_0px_#111111] px-5 py-3 sm:py-3.5 text-sm font-extrabold text-[#111111] transition cursor-pointer"
               >
                 <Smartphone className="w-4 h-4 text-[#111111]" />
                 Get Android APK
@@ -523,7 +545,7 @@ export default function LandingPage({
               const nextMeta2 = HERO_PERSONAS[(currIdx + 2) % HERO_PERSONAS.length];
 
               return (
-                <div className="relative h-[296px] w-full pt-5 px-2">
+                <div className="relative h-[304px] sm:h-[296px] w-full pt-5 px-2 overflow-hidden sm:overflow-visible">
                   {/* Back-most peeking card in the deck (click to draw!) */}
                   <motion.div
                     key={`peek2-${nextMeta2.id}`}
@@ -1693,9 +1715,99 @@ export default function LandingPage({
         </SpotlightCard>
       </section>
 
+      {/* Multi-Device Sync Showcase: Web + Android APK + iPhone/iPad PWA */}
+      <section id="devices" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="rounded-3xl bg-white border-2 border-[#111111] shadow-[7px_7px_0px_#111111] p-6 sm:p-10 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#D1FAE5] border-2 border-[#111111] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
+                <span className="relative flex h-2 w-2">
+                  <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#111111]" />
+                </span>
+                One Account · Real-Time Cloud Sync
+              </div>
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111111] tracking-tight">
+                Laptop, Android, iPhone & Tablet — always in sync.
+              </h2>
+              <p className="text-sm text-[#444444] font-medium">
+                Log a coffee expense offline on your phone and watch your Habit Score, bank balance, and Net Worth update live on your laptop the second you reconnect.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF9E6] border-2 border-[#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] shrink-0">
+              <ShieldCheck className="w-4 h-4 text-[#4F6BFF]" />
+              Biometric & 4-Digit PIN Lock Built-In
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-[#DBEAFE] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center text-[#111111]">
+                  <Laptop className="w-5 h-5" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold text-[#111111]">Desktop Web Studio</h3>
+                <p className="text-xs text-[#222222] font-medium leading-relaxed">
+                  Full widescreen command center with <kbd className="rounded bg-white border border-[#111111] px-1 text-[10px] font-extrabold">Ctrl+K</kbd> search, CSV/UPI bulk import, and interactive compounding charts.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenDashboard}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] text-white border-2 border-[#111111] py-2.5 text-xs font-extrabold transition cursor-pointer"
+              >
+                Launch Web App
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#FFD84D] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center text-[#111111]">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold text-[#111111]">Native Android App</h3>
+                <p className="text-xs text-[#222222] font-medium leading-relaxed">
+                  Direct 1-tap installable APK with tactile haptic feedback, bottom tab bar, native status-bar sync, and offline-first Firestore cache.
+                </p>
+              </div>
+              <a
+                href="https://github.com/Tatakushal/SpendWise/releases/latest/download/SpendWise.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] text-white border-2 border-[#111111] py-2.5 text-xs font-extrabold transition cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-[#FFD84D]" />
+                Download SpendWise.apk
+              </a>
+            </div>
+
+            <div className="rounded-2xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center text-[#111111]">
+                  <Cloud className="w-5 h-5" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold text-[#111111]">iPhone & iPad PWA</h3>
+                <p className="text-xs text-[#222222] font-medium leading-relaxed">
+                  Open in Safari → tap <strong>Share → Add to Home Screen</strong> for a full-screen, auto-updating app with zero App Store friction.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] text-white border-2 border-[#111111] py-2.5 text-xs font-extrabold transition cursor-pointer"
+              >
+                Create Synced Account
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA Banner */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 pb-20">
-        <div className="rounded-3xl bg-[#4F6BFF] text-white border-2 border-[#111111] shadow-[8px_8px_0px_#111111] p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+        <div className="rounded-3xl bg-[#4F6BFF] text-white border-2 border-[#111111] shadow-[8px_8px_0px_#111111] p-7 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD84D] text-[#111111] border-2 border-[#111111] px-3 py-0.5 text-xs font-extrabold">
               <TrendingUp className="w-3.5 h-3.5" />
@@ -1708,12 +1820,12 @@ export default function LandingPage({
               No bank logins required. Try the interactive demo or create your free personal SpendWise Member Pass to track your real numbers.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 w-full md:w-auto">
             <motion.button
               whileHover={{ y: -2, scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onStartDemo()}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#FFD84D] hover:bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-3.5 text-sm font-extrabold transition cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FFD84D] hover:bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-3.5 text-sm font-extrabold transition cursor-pointer"
             >
               Launch Interactive Demo
               <ArrowRight className="w-4 h-4" />
@@ -1722,8 +1834,8 @@ export default function LandingPage({
               <motion.button
                 whileHover={{ y: -2, scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 rounded-2xl bg-white hover:bg-[#FFD84D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-5 py-3.5 text-sm font-extrabold transition cursor-pointer"
+                onClick={() => onOpenAuth('register')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-[#FFD84D] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-5 py-3.5 text-sm font-extrabold transition cursor-pointer"
               >
                 Create Free Account
               </motion.button>
