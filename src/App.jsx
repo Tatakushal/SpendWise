@@ -51,6 +51,7 @@ import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
 import { generateSmartInsights } from './utils/smartInsights';
 import InsightsStrip from './components/InsightsStrip';
+import MobileOverview from './components/MobileOverview';
 import { CURRENCIES } from './data/demoData';
 import { PERSONAS } from './data/personas';
 import AmbientBackground from './components/AmbientBackground';
@@ -338,6 +339,90 @@ export default function App() {
   const handleAddAsset = (asset) => {
     addAsset(asset);
     fireToast('Asset Added!', `${asset.name} (+${settings.currencySymbol}${Number(asset.value).toLocaleString()})`, 'spark');
+  };
+
+  const handleSmartExecute = (parsed) => {
+    if (parsed.kind === 'habit') {
+      addHabit(parsed.title);
+      fireToast('Habit Added!', parsed.title, 'spark');
+      return;
+    }
+    if (parsed.kind === 'goal') {
+      addGoal({ name: parsed.title, target: parsed.amount, saved: 0, color: 'emerald' });
+      fireToast('Savings Goal Created!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()})`, 'spark');
+      return;
+    }
+    if (parsed.kind === 'transfer') {
+      transferBetweenAccounts({
+        fromId: parsed.fromId,
+        toId: parsed.toId,
+        amount: parsed.amount,
+        note: parsed.note,
+      });
+      fireToast(
+        'Transfer Complete!',
+        `${settings.currencySymbol}${parsed.amount.toLocaleString()} moved: ${parsed.fromLabel} → ${parsed.toLabel}`,
+        'spark'
+      );
+      return;
+    }
+    if (parsed.kind === 'bill') {
+      addBill({
+        name: parsed.title,
+        amount: parsed.amount,
+        dueDate: '5th of month',
+        isSubscription: parsed.isSubscription,
+      });
+      fireToast('Bill Added!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()}/mo)`, 'check');
+      return;
+    }
+    if (parsed.kind === 'lent_loan') {
+      const r = parsed.rateUnit === 'monthly' ? parsed.interestRate / 100 : parsed.interestRate / 12 / 100;
+      const n = 12;
+      const factor = Math.pow(1 + r, n);
+      const emi = r > 0 ? Math.round((parsed.principal * r * factor) / (factor - 1)) : Math.round(parsed.principal / n);
+      addLentLoan({
+        borrower: parsed.borrower,
+        principal: parsed.principal,
+        interestRate: parsed.interestRate,
+        rateUnit: parsed.rateUnit,
+        repaymentType: 'emi',
+        tenureMonths: n,
+        monthlyPayment: emi,
+        dueDay: 5,
+      });
+      fireToast(
+        'Lent Loan Tracked!',
+        `${parsed.borrower} · ${settings.currencySymbol}${parsed.principal.toLocaleString()} @ ${parsed.interestRate}%`,
+        'spark'
+      );
+      return;
+    }
+    if (parsed.kind === 'split_only') {
+      addSplit({
+        person: parsed.person,
+        description: parsed.title,
+        amount: parsed.amount,
+        direction: parsed.direction,
+      });
+      fireToast('Split Recorded!', `${parsed.person} owes you ${settings.currencySymbol}${parsed.amount.toLocaleString()}`, 'check');
+      return;
+    }
+    handleAddTx({
+      title: parsed.title,
+      amount: parsed.amount,
+      bucket: parsed.bucket,
+      category: parsed.category,
+      accountId: parsed.accountId,
+    });
+    if (parsed.split) {
+      addSplit({
+        person: parsed.split.person,
+        description: parsed.title,
+        amount: parsed.split.amount,
+        direction: parsed.split.direction,
+      });
+    }
   };
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState('register');
@@ -948,7 +1033,24 @@ export default function App() {
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             >
               {activeTab === 'overview' && (
-                <div className="space-y-6">
+                <>
+                  {/* Dedicated Native Mobile Fintech Dashboard (< md) */}
+                  <MobileOverview
+                    state={state}
+                    scoreData={scoreData}
+                    netWorthData={netWorthData}
+                    user={user}
+                    isCloudMode={isCloudMode}
+                    activePersona={activePersona}
+                    onOpenQuickAdd={(q) => setQuickAddTab(q)}
+                    onOpenScanner={() => setScannerOpen(true)}
+                    onOpenProfileModal={() => setProfileModalOpen(true)}
+                    onSelectTab={handleSelectTab}
+                    onExecuteSmart={handleSmartExecute}
+                  />
+
+                  {/* Full Desktop & Tablet Command Studio (>= md) */}
+                  <div className="hidden md:block space-y-6">
                   {/* Signature Neo-Brutalist Command Hero Banner */}
                   <motion.div
                     initial={{ opacity: 0, y: 16 }}
@@ -1141,89 +1243,7 @@ export default function App() {
                     scoreData={scoreData}
                     netWorthData={netWorthData}
                     currencySymbol={settings.currencySymbol}
-                    onExecuteParsed={(parsed) => {
-                      if (parsed.kind === 'habit') {
-                        addHabit(parsed.title);
-                        fireToast('Habit Added!', parsed.title, 'spark');
-                        return;
-                      }
-                      if (parsed.kind === 'goal') {
-                        addGoal({ name: parsed.title, target: parsed.amount, saved: 0, color: 'emerald' });
-                        fireToast('Savings Goal Created!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()})`, 'spark');
-                        return;
-                      }
-                      if (parsed.kind === 'transfer') {
-                        transferBetweenAccounts({
-                          fromId: parsed.fromId,
-                          toId: parsed.toId,
-                          amount: parsed.amount,
-                          note: parsed.note,
-                        });
-                        fireToast(
-                          'Transfer Complete!',
-                          `${settings.currencySymbol}${parsed.amount.toLocaleString()} moved: ${parsed.fromLabel} → ${parsed.toLabel}`,
-                          'spark'
-                        );
-                        return;
-                      }
-                      if (parsed.kind === 'bill') {
-                        addBill({
-                          name: parsed.title,
-                          amount: parsed.amount,
-                          dueDate: '5th of month',
-                          isSubscription: parsed.isSubscription,
-                        });
-                        fireToast('Bill Added!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()}/mo)`, 'check');
-                        return;
-                      }
-                      if (parsed.kind === 'lent_loan') {
-                        const r = parsed.rateUnit === 'monthly' ? parsed.interestRate / 100 : parsed.interestRate / 12 / 100;
-                        const n = 12;
-                        const factor = Math.pow(1 + r, n);
-                        const emi = r > 0 ? Math.round((parsed.principal * r * factor) / (factor - 1)) : Math.round(parsed.principal / n);
-                        addLentLoan({
-                          borrower: parsed.borrower,
-                          principal: parsed.principal,
-                          interestRate: parsed.interestRate,
-                          rateUnit: parsed.rateUnit,
-                          repaymentType: 'emi',
-                          tenureMonths: n,
-                          monthlyPayment: emi,
-                          dueDay: 5,
-                        });
-                        fireToast(
-                          'Lent Loan Tracked!',
-                          `${parsed.borrower} · ${settings.currencySymbol}${parsed.principal.toLocaleString()} @ ${parsed.interestRate}%`,
-                          'spark'
-                        );
-                        return;
-                      }
-                      if (parsed.kind === 'split_only') {
-                        addSplit({
-                          person: parsed.person,
-                          description: parsed.title,
-                          amount: parsed.amount,
-                          direction: parsed.direction,
-                        });
-                        fireToast('Split Recorded!', `${parsed.person} owes you ${settings.currencySymbol}${parsed.amount.toLocaleString()}`, 'check');
-                        return;
-                      }
-                      handleAddTx({
-                        title: parsed.title,
-                        amount: parsed.amount,
-                        bucket: parsed.bucket,
-                        category: parsed.category,
-                        accountId: parsed.accountId,
-                      });
-                      if (parsed.split) {
-                        addSplit({
-                          person: parsed.split.person,
-                          description: parsed.title,
-                          amount: parsed.split.amount,
-                          direction: parsed.split.direction,
-                        });
-                      }
-                    }}
+                    onExecuteParsed={handleSmartExecute}
                   />
 
                   <FlipCardDeck
@@ -1285,6 +1305,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+                </>
               )}
 
               {activeTab === 'budget' && (
@@ -1350,89 +1371,7 @@ export default function App() {
                     scoreData={scoreData}
                     netWorthData={netWorthData}
                     currencySymbol={settings.currencySymbol}
-                    onExecuteParsed={(parsed) => {
-                      if (parsed.kind === 'habit') {
-                        addHabit(parsed.title);
-                        fireToast('Habit Added!', parsed.title, 'spark');
-                        return;
-                      }
-                      if (parsed.kind === 'goal') {
-                        addGoal({ name: parsed.title, target: parsed.amount, saved: 0, color: 'emerald' });
-                        fireToast('Savings Goal Created!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()})`, 'spark');
-                        return;
-                      }
-                      if (parsed.kind === 'transfer') {
-                        transferBetweenAccounts({
-                          fromId: parsed.fromId,
-                          toId: parsed.toId,
-                          amount: parsed.amount,
-                          note: parsed.note,
-                        });
-                        fireToast(
-                          'Transfer Complete!',
-                          `${settings.currencySymbol}${parsed.amount.toLocaleString()} moved: ${parsed.fromLabel} → ${parsed.toLabel}`,
-                          'spark'
-                        );
-                        return;
-                      }
-                      if (parsed.kind === 'bill') {
-                        addBill({
-                          name: parsed.title,
-                          amount: parsed.amount,
-                          dueDate: '5th of month',
-                          isSubscription: parsed.isSubscription,
-                        });
-                        fireToast('Bill Added!', `${parsed.title} (${settings.currencySymbol}${parsed.amount.toLocaleString()}/mo)`, 'check');
-                        return;
-                      }
-                      if (parsed.kind === 'lent_loan') {
-                        const r = parsed.rateUnit === 'monthly' ? parsed.interestRate / 100 : parsed.interestRate / 12 / 100;
-                        const n = 12;
-                        const factor = Math.pow(1 + r, n);
-                        const emi = r > 0 ? Math.round((parsed.principal * r * factor) / (factor - 1)) : Math.round(parsed.principal / n);
-                        addLentLoan({
-                          borrower: parsed.borrower,
-                          principal: parsed.principal,
-                          interestRate: parsed.interestRate,
-                          rateUnit: parsed.rateUnit,
-                          repaymentType: 'emi',
-                          tenureMonths: n,
-                          monthlyPayment: emi,
-                          dueDay: 5,
-                        });
-                        fireToast(
-                          'Lent Loan Tracked!',
-                          `${parsed.borrower} · ${settings.currencySymbol}${parsed.principal.toLocaleString()} @ ${parsed.interestRate}%`,
-                          'spark'
-                        );
-                        return;
-                      }
-                      if (parsed.kind === 'split_only') {
-                        addSplit({
-                          person: parsed.person,
-                          description: parsed.title,
-                          amount: parsed.amount,
-                          direction: parsed.direction,
-                        });
-                        fireToast('Split Recorded!', `${parsed.person} owes you ${settings.currencySymbol}${parsed.amount.toLocaleString()}`, 'check');
-                        return;
-                      }
-                      handleAddTx({
-                        title: parsed.title,
-                        amount: parsed.amount,
-                        bucket: parsed.bucket,
-                        category: parsed.category,
-                        accountId: parsed.accountId,
-                      });
-                      if (parsed.split) {
-                        addSplit({
-                          person: parsed.split.person,
-                          description: parsed.title,
-                          amount: parsed.split.amount,
-                          direction: parsed.split.direction,
-                        });
-                      }
-                    }}
+                    onExecuteParsed={handleSmartExecute}
                   />
 
                   <FlipCardDeck
