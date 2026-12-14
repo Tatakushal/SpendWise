@@ -298,7 +298,7 @@ export default function MoneyLentPanel({
                   <input
                     type="number"
                     min="0"
-                    step="0.1"
+                    step="any"
                     value={interestRate}
                     onChange={(e) => setInterestRate(e.target.value)}
                     className="w-full rounded-xl border-2 border-[#111111] bg-white px-2.5 py-2 text-xs font-extrabold"

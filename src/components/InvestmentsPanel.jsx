@@ -415,7 +415,7 @@ export default function InvestmentsPanel({
                 type="number"
                 min="0"
                 max="40"
-                step="0.1"
+                step="any"
                 value={expectedReturn}
                 onChange={(e) => setExpectedReturn(e.target.value)}
                 className="w-full rounded-xl border-2 border-[#111111] bg-white px-2.5 py-2 text-xs font-extrabold"

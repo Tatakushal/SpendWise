@@ -217,7 +217,7 @@ export default function BillsDebtsPanel({
                 type="number"
                 min="0"
                 max="60"
-                step="0.1"
+                step="any"
                 placeholder="APR %"
                 value={debtApr}
                 onChange={(e) => setDebtApr(e.target.value)}

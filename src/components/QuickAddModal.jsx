@@ -680,7 +680,7 @@ export default function QuickAddModal({
                       type="number"
                       inputMode="decimal"
                       min="0"
-                      step="0.1"
+                      step="any"
                       value={loanRate}
                       onChange={(e) => setLoanRate(e.target.value)}
                       className="w-full rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-2.5 py-2 text-xs font-extrabold"

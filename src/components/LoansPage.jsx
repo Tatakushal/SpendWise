@@ -266,7 +266,7 @@ export default function LoansPage({
                   type="number"
                   min="0"
                   max="60"
-                  step="0.1"
+                  step="any"
                   value={apr}
                   onChange={(e) => setApr(e.target.value)}
                   className="w-full rounded-xl border border-[#111111] bg-[#FFF9E6] px-3 py-2 text-xs font-bold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF]"
