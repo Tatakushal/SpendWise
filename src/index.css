@@ -26,6 +26,12 @@
     font-style: normal;
   }
 
+  select,
+  select option {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 500;
+  }
+
   ::selection {
     background-color: #ffd84d;
     color: #111111;
