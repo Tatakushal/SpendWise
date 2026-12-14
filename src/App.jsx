@@ -67,15 +67,15 @@ import BudgetPanel from './components/BudgetPanel';
 import GoalsPanel from './components/GoalsPanel';
 import BillsDebtsPanel from './components/BillsDebtsPanel';
 import HabitsPanel from './components/HabitsPanel';
-import AuthModal from './components/AuthModal';
-import OnboardingWizard from './components/OnboardingWizard';
-import LandingPage from './components/LandingPage';
 import NotFoundPage from './components/NotFoundPage';
-import QuickAddModal from './components/QuickAddModal';
 import SmartCoachBar from './components/SmartCoachBar';
-import CommandPalette from './components/CommandPalette';
 
-// Code-split secondary tabs & modals for faster initial load
+// Code-split LandingPage & modals so signed-in dashboard users never download them
+const LandingPage = lazy(() => import('./components/LandingPage'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const OnboardingWizard = lazy(() => import('./components/OnboardingWizard'));
+const QuickAddModal = lazy(() => import('./components/QuickAddModal'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const LoansPage = lazy(() => import('./components/LoansPage'));
 const SettingsPage = lazy(() => import('./components/SettingsPage'));
 const LifeProfileModal = lazy(() => import('./components/LifeProfileModal'));
@@ -757,7 +757,13 @@ export default function App() {
       );
     }
     return (
-      <>
+      <Suspense
+        fallback={
+          <div className="min-h-[100dvh] bg-[#FFFDF5] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
+          </div>
+        }
+      >
         <LandingPage
           onStartDemo={handleStartDemo}
           onOpenDashboard={() => navigateTo('dashboard')}
@@ -797,7 +803,7 @@ export default function App() {
           onSkip={handleSkipOnboarding}
           onClose={handleCloseOnboarding}
         />
-      </>
+      </Suspense>
     );
   }
 
@@ -1958,21 +1964,20 @@ export default function App() {
         </motion.button>
       </div>
 
-      {/* Micro-Celebration Toast */}
-      <CommandPalette
-        isOpen={cmdOpen}
-        onClose={() => setCmdOpen(false)}
-        state={state}
-        navTabs={NAV_TABS}
-        currencySymbol={settings.currencySymbol}
-        onNavigateTab={(tabId) => setActiveTab(tabId)}
-        onOpenQuickAdd={(q) => setQuickAddTab(q)}
-        onOpenImport={() => setImportModalOpen(true)}
-        onToggleTheme={() => setDarkInk((v) => !v)}
-        onTogglePrivacy={togglePrivacy}
-      />
-
+      {/* Micro-Celebration Toast & Lazy Modals */}
       <Suspense fallback={null}>
+        <CommandPalette
+          isOpen={cmdOpen}
+          onClose={() => setCmdOpen(false)}
+          state={state}
+          navTabs={NAV_TABS}
+          currencySymbol={settings.currencySymbol}
+          onNavigateTab={(tabId) => setActiveTab(tabId)}
+          onOpenQuickAdd={(q) => setQuickAddTab(q)}
+          onOpenImport={() => setImportModalOpen(true)}
+          onToggleTheme={() => setDarkInk((v) => !v)}
+          onTogglePrivacy={togglePrivacy}
+        />
         <ReceiptScannerModal
           isOpen={scannerOpen}
           currencySymbol={settings.currencySymbol}

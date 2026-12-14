@@ -48,6 +48,24 @@ rules_version = '2';
 //   - Strictly owner-only (users/{userId} is private financial data / PII).
 //   - Client uses onSnapshot() and setDoc(..., { merge: true }) on users/{user.uid}.
 //
+// Subcollection: users/{userId}/transactions
+// Document ID: {txId} (transaction ID)
+// Fields:
+//   - id: string (required, immutable, 1-120 chars) - Transaction identifier
+//   - title: string (required, 1-120 chars) - Transaction title/description
+//   - amount: number (required, >= 0 && <= 1000000000) - Transaction amount
+//   - bucket: string (required, enum: 'income', 'need', 'want', 'savings') - Budget bucket
+//   - category: string (optional, 0-80 chars) - Spending/income category
+//   - date: string (required, 1-30 chars) - Transaction date string
+//   - type: string (optional, enum: 'income', 'expense', 'transfer') - Transaction type
+//   - accountId: string or null (optional, max 120 chars if string) - Linked account ID
+//   - note: string (optional, 0-300 chars) - Optional user note
+//   - createdAt: timestamp or string (optional, string 1-40 chars) - Creation time
+//
+// Access Pattern:
+//   - Strictly owner-only (isOwner(userId)) for read, create, update, and delete.
+//   - Scales transactions beyond the 1 MB single-document limit while keeping parent `transactions` optional for migration.
+//
 // Collection: reviews
 // Document ID: {reviewId} (auto-generated Firestore document ID)
 // Fields:
@@ -297,6 +315,46 @@ service cloud.firestore {
         isRecent(data.updatedAt);
     }
 
+    function isValidTransaction(data) {
+      return hasRequiredFields([
+          'id',
+          'title',
+          'amount',
+          'bucket',
+          'date'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id',
+          'title',
+          'amount',
+          'bucket',
+          'category',
+          'date',
+          'type',
+          'accountId',
+          'note',
+          'createdAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 120 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.amount is number && data.amount >= 0 && data.amount <= 1000000000 &&
+        data.bucket in ['income', 'need', 'want', 'savings'] &&
+        isValidOptionalMapString(data, 'category', 0, 80) &&
+        data.date is string && data.date.size() >= 1 && data.date.size() <= 30 &&
+        (!('type' in data) || data.type in ['income', 'expense', 'transfer']) &&
+        (
+          !('accountId' in data) ||
+          data.accountId == null ||
+          (data.accountId is string && data.accountId.size() <= 120)
+        ) &&
+        isValidOptionalMapString(data, 'note', 0, 300) &&
+        (
+          !('createdAt' in data) ||
+          data.createdAt is timestamp ||
+          (data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 40)
+        );
+    }
+
     function isValidReview(data) {
       return hasRequiredFields([
           'uid',
@@ -366,6 +424,14 @@ service cloud.firestore {
       allow create: if isOwner(userId) && uidUnchanged() && isValidUserDashboard(request.resource.data);
       allow update: if isOwner(userId) && uidNotModified() && isValidUserDashboard(request.resource.data);
       allow delete: if isOwner(userId);
+
+      // Scalable per-user transactions subcollection (strictly owner-only)
+      match /transactions/{txId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransaction(request.resource.data);
+        allow update: if isOwner(userId) && areImmutableFieldsUnchanged(['id']) && isValidTransaction(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
     }
 
     // Public community testimonials for the SpendWise landing page (no PII)

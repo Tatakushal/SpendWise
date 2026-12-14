@@ -1,5 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  doc,
+  collection,
+  onSnapshot,
+  setDoc,
+  writeBatch,
+  serverTimestamp,
+} from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import { createDemoState, createBlankState } from '../data/demoData';
 import { PERSONAS } from '../data/personas';
@@ -85,15 +92,48 @@ export function useDashboardData(user) {
   const [syncStatus, setSyncStatus] = useState('local'); // 'local' | 'syncing' | 'synced' | 'error'
   const stateRef = useRef(state);
   stateRef.current = state;
+  const subcollectionReadyRef = useRef(false);
+  const subcollectionTxsRef = useRef(null);
+  const migratedLegacyRef = useRef(false);
 
   const isCloudMode = Boolean(isFirebaseConfigured && db && user?.uid && !user?.isLocalAccount);
 
-  // Clean payload for Firestore (Firestore rejects `undefined` values anywhere in nested objects)
-  const buildCloudPayload = useCallback((raw) => {
+  const sanitizeTxForSubcollection = useCallback((tx) => {
+    const clean = {
+      id: String(tx.id || `tx-${Date.now()}`).slice(0, 120),
+      title: sanitizeText(tx.title, 120) || 'Entry',
+      amount: sanitizeAmount(tx.amount),
+      bucket: ['income', 'need', 'want', 'savings'].includes(tx.bucket) ? tx.bucket : 'need',
+      category: sanitizeText(tx.category || 'General', 80),
+      date: sanitizeText(tx.date || new Date().toISOString().slice(0, 10), 30),
+    };
+    if (tx.type && ['income', 'expense', 'transfer'].includes(tx.type)) {
+      clean.type = tx.type;
+    }
+    if (tx.accountId && typeof tx.accountId === 'string') {
+      clean.accountId = tx.accountId.slice(0, 120);
+    }
+    if (tx.note && typeof tx.note === 'string') {
+      clean.note = sanitizeText(tx.note, 300);
+    }
+    return clean;
+  }, []);
+
+  const sortTransactionsDesc = useCallback((list) => {
+    return [...list].sort((a, b) => {
+      const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+      if (dateCmp !== 0) return dateCmp;
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+  }, []);
+
+  // Clean payload for Firestore parent doc (transactions live in users/{uid}/transactions/{txId})
+  const buildCloudPayload = useCallback((raw, includeLegacyTransactions = false) => {
     const clean = JSON.parse(
       JSON.stringify({
         settings: raw.settings || {},
-        transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+        transactions:
+          includeLegacyTransactions && Array.isArray(raw.transactions) ? raw.transactions : [],
         goals: Array.isArray(raw.goals) ? raw.goals : [],
         bills: Array.isArray(raw.bills) ? raw.bills : [],
         debts: Array.isArray(raw.debts) ? raw.debts : [],
@@ -113,8 +153,51 @@ export function useDashboardData(user) {
     };
   }, []);
 
+  const syncTransactionDiffToSubcollection = useCallback(
+    async (uid, prevTxs = [], nextTxs = []) => {
+      if (!db || !uid) return false;
+      const prevMap = new Map(prevTxs.map((t) => [t.id, t]));
+      const nextMap = new Map(nextTxs.map((t) => [t.id, t]));
+      const toUpsert = [];
+      const toDelete = [];
+
+      for (const [id, tx] of nextMap.entries()) {
+        const old = prevMap.get(id);
+        if (!old || JSON.stringify(old) !== JSON.stringify(tx)) {
+          toUpsert.push(sanitizeTxForSubcollection(tx));
+        }
+      }
+      for (const id of prevMap.keys()) {
+        if (!nextMap.has(id)) toDelete.push(id);
+      }
+
+      if (toUpsert.length === 0 && toDelete.length === 0) return true;
+
+      // Chunk writes in groups of 400 (Firestore batch limit is 500)
+      const ops = [
+        ...toUpsert.map((tx) => ({ kind: 'set', tx })),
+        ...toDelete.map((id) => ({ kind: 'del', id })),
+      ];
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = writeBatch(db);
+        const slice = ops.slice(i, i + 400);
+        for (const op of slice) {
+          const ref = doc(db, 'users', uid, 'transactions', op.kind === 'set' ? op.tx.id : op.id);
+          if (op.kind === 'set') batch.set(ref, { ...op.tx, createdAt: serverTimestamp() });
+          else batch.delete(ref);
+        }
+        await batch.commit();
+      }
+      return true;
+    },
+    [sanitizeTxForSubcollection]
+  );
+
   // Load cached state immediately when switching accounts so frame 0 matches last synced data
   useEffect(() => {
+    subcollectionReadyRef.current = false;
+    subcollectionTxsRef.current = null;
+    migratedLegacyRef.current = false;
     setState(loadStorageState(user?.uid, user?.displayName || user?.email?.split('@')[0]));
   }, [user?.uid]);
 
@@ -135,6 +218,24 @@ export function useDashboardData(user) {
 
     setSyncStatus('syncing');
     const userDocRef = doc(db, 'users', user.uid);
+    const txColRef = collection(db, 'users', user.uid, 'transactions');
+
+    const unsubTxs = onSnapshot(
+      txColRef,
+      (snap) => {
+        subcollectionReadyRef.current = true;
+        const rows = sortTransactionsDesc(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        subcollectionTxsRef.current = rows;
+        setState((prev) => ({
+          ...prev,
+          transactions: rows.length > 0 || migratedLegacyRef.current ? rows : prev.transactions,
+        }));
+      },
+      () => {
+        // Subcollection rules not published yet — gracefully keep legacy parent-doc mode
+        subcollectionReadyRef.current = false;
+      }
+    );
 
     const unsubscribe = onSnapshot(
       userDocRef,
@@ -145,6 +246,31 @@ export function useDashboardData(user) {
             'salaried',
             user.displayName || user.email?.split('@')[0] || 'Member'
           );
+          const legacyTxs = Array.isArray(data.transactions) ? data.transactions : [];
+          const subTxs = subcollectionTxsRef.current;
+
+          // Auto-migrate legacy single-doc transactions into users/{uid}/transactions subcollection
+          if (
+            subcollectionReadyRef.current &&
+            !migratedLegacyRef.current &&
+            legacyTxs.length > 0 &&
+            Array.isArray(subTxs) &&
+            subTxs.length === 0
+          ) {
+            migratedLegacyRef.current = true;
+            try {
+              await syncTransactionDiffToSubcollection(user.uid, [], legacyTxs);
+              await setDoc(userDocRef, { transactions: [], updatedAt: serverTimestamp() }, { merge: true });
+            } catch {
+              migratedLegacyRef.current = false;
+            }
+          }
+
+          const effectiveTxs =
+            subcollectionReadyRef.current && Array.isArray(subTxs) && (subTxs.length > 0 || legacyTxs.length === 0)
+              ? subTxs
+              : legacyTxs;
+
           const hydrated = {
             settings: {
               ...fallback.settings,
@@ -158,7 +284,7 @@ export function useDashboardData(user) {
                 ...(data.settings?.visibleModules || {}),
               },
             },
-            transactions: Array.isArray(data.transactions) ? data.transactions : [],
+            transactions: effectiveTxs,
             goals: Array.isArray(data.goals) ? data.goals : [],
             bills: Array.isArray(data.bills) ? data.bills : [],
             debts: Array.isArray(data.debts) ? data.debts : [],
@@ -180,7 +306,7 @@ export function useDashboardData(user) {
             user.displayName || user.email?.split('@')[0] || 'Member'
           );
           try {
-            await setDoc(userDocRef, buildCloudPayload(initial));
+            await setDoc(userDocRef, buildCloudPayload(initial, false));
             setState(initial);
             setSyncStatus('synced');
           } catch {
@@ -193,23 +319,49 @@ export function useDashboardData(user) {
       }
     );
 
-    return () => unsubscribe();
-  }, [isCloudMode, user?.uid, user?.displayName, user?.email, buildCloudPayload]);
+    return () => {
+      unsubscribe();
+      unsubTxs();
+    };
+  }, [
+    isCloudMode,
+    user?.uid,
+    user?.displayName,
+    user?.email,
+    buildCloudPayload,
+    sortTransactionsDesc,
+    syncTransactionDiffToSubcollection,
+  ]);
 
   const commitState = useCallback(
     (updater) => {
-      const next = typeof updater === 'function' ? updater(stateRef.current) : updater;
+      const prev = stateRef.current;
+      const next = typeof updater === 'function' ? updater(prev) : updater;
       stateRef.current = next;
       setState(next);
       if (isCloudMode && db && user?.uid) {
         setSyncStatus('syncing');
         const userDocRef = doc(db, 'users', user.uid);
-        setDoc(userDocRef, buildCloudPayload(next), { merge: true })
-          .then(() => setSyncStatus('synced'))
-          .catch(() => setSyncStatus('error'));
+        (async () => {
+          try {
+            let usedSubcollection = false;
+            if (subcollectionReadyRef.current) {
+              try {
+                await syncTransactionDiffToSubcollection(user.uid, prev.transactions, next.transactions);
+                usedSubcollection = true;
+              } catch {
+                subcollectionReadyRef.current = false;
+              }
+            }
+            await setDoc(userDocRef, buildCloudPayload(next, !usedSubcollection), { merge: true });
+            setSyncStatus('synced');
+          } catch {
+            setSyncStatus('error');
+          }
+        })();
       }
     },
-    [isCloudMode, user?.uid, buildCloudPayload]
+    [isCloudMode, user?.uid, buildCloudPayload, syncTransactionDiffToSubcollection]
   );
 
   // Helper: sync income inflows (+) and expense outflows (-) with chosen or Main Liquid Account

@@ -19,7 +19,7 @@ import {
 } from 'firebase/auth';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import { isNativeApp } from '../lib/nativeBridge';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, collection, getDocs, writeBatch, deleteDoc } from 'firebase/firestore';
 import {
   isWebAuthnSupported,
   registerHardwarePasskey,
@@ -401,8 +401,20 @@ export function useAuth() {
         if (!db || !uid) return;
         try {
           await Promise.race([
-            deleteDoc(doc(db, 'users', uid)),
-            new Promise((resolve) => setTimeout(resolve, 3500)),
+            (async () => {
+              try {
+                const txSnap = await getDocs(collection(db, 'users', uid, 'transactions'));
+                if (!txSnap.empty) {
+                  for (let i = 0; i < txSnap.docs.length; i += 400) {
+                    const batch = writeBatch(db);
+                    txSnap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+                    await batch.commit();
+                  }
+                }
+              } catch {}
+              await deleteDoc(doc(db, 'users', uid));
+            })(),
+            new Promise((resolve) => setTimeout(resolve, 4000)),
           ]);
         } catch {}
       };
