@@ -203,9 +203,6 @@ export default function LoansPage({
               <Calculator className="w-5 h-5 text-[#111111]" />
               Add a New Loan / Personal Loan
             </h2>
-            <p className="text-xs text-[#444444] mt-0.5">
-              Choose loan type, principal amount, interest rate (APR), and tenure — we calculate your exact EMI & Good/Bad verdict automatically.
-            </p>
           </div>
 
           <form onSubmit={handleAddLoan} className="space-y-4">
@@ -381,7 +378,7 @@ export default function LoansPage({
                 No loans added yet
               </h3>
               <p className="text-xs text-[#444444] max-w-md mx-auto">
-                Add a Personal Loan, Education Loan, Home EMI, or Credit Card on the left to see its Good/Bad Loan remark and log every payment you make.
+                No active loans yet.
               </p>
             </SpotlightCard>
           ) : (
@@ -563,7 +560,7 @@ export default function LoansPage({
                           <div className="mt-3 divide-y divide-[#111111] rounded-xl bg-[#FFF9E6] border border-[#111111] px-3.5">
                             {payments.length === 0 ? (
                               <p className="py-3 text-center text-xs text-[#555555]">
-                                No payments logged yet. Click <strong>Log Payment</strong> above whenever you pay an EMI or make an extra prepayment.
+                                No payments logged yet.
                               </p>
                             ) : (
                               payments.map((p) => (

@@ -186,9 +186,6 @@ export default function SettingsPage({
               <Globe className="w-4 h-4 text-[#111111]" />
               Display Currency
             </h3>
-            <p className="text-xs text-[#444444] mt-0.5">
-              Choose the currency symbol shown across your cards, budgets, loans, and emergency fund.
-            </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {CURRENCIES.map((c) => {
@@ -220,9 +217,6 @@ export default function SettingsPage({
                 ? 'Approx. Average Monthly Income'
                 : 'Monthly Take-Home Income'}
             </h4>
-            <p className="text-xs text-[#444444] mt-0.5">
-              Used for budget guides & starting Emergency Fund estimate — never affects your Habit Score.
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-xl bg-[#FFF3B0] border-2 border-[#111111] px-3 py-2 text-xs font-extrabold text-[#111111]">
@@ -336,9 +330,6 @@ export default function SettingsPage({
           <h3 className="font-display text-base font-bold text-[#111111]">
             Workspace Data Management
           </h3>
-          <p className="text-xs text-[#444444] mt-0.5">
-            Switch between a blank fresh workspace and sample demo data, or export a JSON backup anytime.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -406,9 +397,6 @@ export default function SettingsPage({
             <h3 className="mt-1.5 font-display text-base font-bold text-[#111111]">
               Biometric & 4-Digit PIN App Lock
             </h3>
-            <p className="text-xs text-[#444444] mt-0.5">
-              Lock SpendWise automatically when switching apps on your phone, tablet, or desktop.
-            </p>
           </div>
           {appLockConfig?.enabled && (
             <div className="flex items-center gap-2">
@@ -490,7 +478,7 @@ export default function SettingsPage({
                 Permanently Delete Account
               </h3>
               <p className="text-xs text-[#444444] mt-0.5">
-                Deletes your SpendWise login ({user.email}) and wipes your cloud & local workspace data permanently. Export a JSON backup above first if you want a copy.
+                Permanently deletes {user.email} and all synced data.
               </p>
             </div>
             {!showDeleteConfirm && (

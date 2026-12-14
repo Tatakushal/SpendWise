@@ -169,9 +169,6 @@ export default function AnalyticsPanel({
             <h2 className="mt-2 font-display text-2xl font-extrabold text-[#111111]">
               Visual Analytics & Cashflow Insights
             </h2>
-            <p className="text-xs text-[#444444] mt-0.5 font-medium">
-              Live charts, biggest Want leak detection, and 1-click CSV / PDF statement export.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -278,9 +275,7 @@ export default function AnalyticsPanel({
                 <BarChart3 className="w-4 h-4 text-[#4F6BFF]" />
                 Monthly Cashflow Comparison
               </h3>
-              <p className="text-xs text-[#555555]">
-                Side-by-side Income vs. Spending bars grouped by month.
-              </p>
+              <p className="text-xs text-[#555555]" />
             </div>
             <div className="flex items-center gap-3 text-[11px] font-bold">
               <span className="inline-flex items-center gap-1">
@@ -346,7 +341,7 @@ export default function AnalyticsPanel({
               <PieChart className="w-4 h-4 text-[#FF6B35]" />
               Where Your Money Went
             </h3>
-            <p className="text-xs text-[#555555]">Top spending categories by share.</p>
+            <p className="text-xs text-[#555555]" />
           </div>
 
           {analytics.donutSegments.length === 0 ? (

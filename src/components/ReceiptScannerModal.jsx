@@ -171,9 +171,6 @@ export default function ReceiptScannerModal({
               <h2 className="mt-1.5 font-display text-xl font-extrabold text-[#111111]">
                 Snap or Upload a Receipt
               </h2>
-              <p className="text-xs text-[#444444] font-medium">
-                Runs 100% locally in your browser/app — your bill photos are never uploaded to any server.
-              </p>
             </div>
             <button
               type="button"
@@ -246,8 +243,8 @@ export default function ReceiptScannerModal({
 
           {/* Review & Confirm Form */}
           <form onSubmit={handleSave} className="space-y-3.5">
-            <div className="rounded-xl bg-[#FFF9E6] border border-[#E5E5E0] px-3 py-2 text-[11px] text-[#555555]">
-              On-device OCR can misread crumpled or low-light receipts — quickly review the merchant name and amount before saving.
+            <div className="rounded-xl bg-[#FFF9E6] border border-[#E5E5E0] px-3 py-1.5 text-[11px] font-medium text-[#555555]">
+              On-device OCR · verify merchant & amount before saving.
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

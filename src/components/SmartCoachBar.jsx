@@ -499,9 +499,6 @@ export default function SmartCoachBar({
             <Wand2 className="w-3 h-3 text-[#FFD84D]" />
             Smart Quick Entry
           </span>
-          <span className="text-xs font-bold text-[#444444] hidden sm:inline">
-            Typo-tolerant · Expenses, Income, Splits, Goals & Habits
-          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -578,8 +575,8 @@ export default function SmartCoachBar({
               }}
               placeholder={
                 listening
-                  ? 'Listening... say "spent 450 on Swiggy split 225 with Rohan"'
-                  : 'Type or speak (typos OK!): "swigyy 450 splt 225 wth rohan", "recived 8k pockt mony"'
+                  ? 'Listening...'
+                  : 'Type or speak: "swiggy 450", "got 8k", "add goal laptop 50k"'
               }
               className="w-full rounded-2xl border-2 border-[#111111] bg-[#FFFDF5] focus:bg-white pl-10 pr-12 py-2.5 text-xs sm:text-sm font-semibold text-[#111111] placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF] transition"
             />
@@ -714,20 +711,7 @@ export default function SmartCoachBar({
                 </>
               )}
             </motion.div>
-          ) : (
-            <motion.div
-              key="tip"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="rounded-2xl bg-[#FFF9E6] border border-[#111111]/25 px-3.5 py-2 flex items-center gap-2 text-xs font-semibold text-[#333333]"
-            >
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFD84D] border border-[#111111] px-2 py-0.5 text-[10px] font-extrabold text-[#111111] shrink-0">
-                <Sparkles className="w-3 h-3" />
-                Coach
-              </span>
-              <span className="truncate">{coachTip}</span>
-            </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>
       </div>
     </motion.div>

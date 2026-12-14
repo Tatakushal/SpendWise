@@ -1150,11 +1150,6 @@ export default function App() {
                             : 'Good Evening'}
                           , {user?.displayName || settings.profileName || 'Explorer'}
                         </h2>
-                        <p className="text-xs sm:text-sm text-[#444444] mt-0.5 font-medium">
-                          {state.transactions.length === 0 && (state.assets || []).length === 0
-                            ? 'Your fresh workspace starts cleanly at ₹0 — tap any colorful quick action below or type naturally.'
-                            : `Tracking ${state.transactions.length} entries · ${(state.assets || []).length} accounts · ${(state.sips || []).length} investments · ${state.debts.length} loan${state.debts.length === 1 ? '' : 's'}.`}
-                        </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">

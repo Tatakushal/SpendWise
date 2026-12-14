@@ -273,11 +273,8 @@ export default function MobileOverview({
         </div>
 
         {recentTxs.length === 0 ? (
-          <div className="rounded-xl bg-[#FFF9E6] border border-dashed border-[#111111]/35 px-3 py-2.5 text-center space-y-0.5">
-            <div className="text-[11px] font-extrabold text-[#111111]">Fresh ₹0 Workspace</div>
-            <p className="text-[10px] text-[#555555]">
-              Tap <strong>Income</strong>, <strong>Expense</strong>, or the <strong>Mic</strong> above to log your first entry.
-            </p>
+          <div className="rounded-xl bg-[#FFF9E6] border border-dashed border-[#111111]/35 px-3 py-2.5 text-center">
+            <div className="text-[11px] font-extrabold text-[#111111]">No entries yet</div>
           </div>
         ) : (
           <div className="divide-y divide-[#111111]/10">
