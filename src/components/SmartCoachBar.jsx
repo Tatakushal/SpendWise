@@ -433,18 +433,18 @@ export default function SmartCoachBar({
                 setBucketOverride(null);
                 setSwapTransfer(false);
               }}
-              placeholder={listening ? 'Listening...' : 'Type or speak: "swiggy 450", "got 5k"'}
-              className="w-full rounded-xl border-[1.5px] border-[#111111] bg-white shadow-[2px_2px_0px_#111111] pl-8 pr-9 py-2 text-xs font-semibold text-[#111111] placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF]"
+              placeholder={listening ? 'Listening...' : 'Quick log: "swiggy 450", "got 5k"'}
+              className="w-full rounded-xl border border-[#E5E5E0] bg-white pl-8 pr-9 py-2 text-xs font-medium text-[#111111] placeholder:text-[#888888] focus:outline-none focus:border-[#111111]"
             />
             {speechSupported && (
               <button
                 type="button"
                 onClick={toggleVoice}
                 aria-label={listening ? 'Stop voice input' : 'Start voice input'}
-                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg border border-[#111111] flex items-center justify-center transition cursor-pointer ${
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center transition cursor-pointer ${
                   listening
                     ? 'bg-[#FF4D6D] text-white animate-pulse'
-                    : 'bg-[#FFD84D] text-[#111111]'
+                    : 'bg-[#FAF9F5] text-[#555555] hover:text-[#111111]'
                 }`}
               >
                 {listening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
@@ -455,7 +455,7 @@ export default function SmartCoachBar({
             type="submit"
             disabled={!parsed}
             aria-label="Log smart entry"
-            className="w-9 h-9 rounded-xl bg-[#00D67D] text-[#111111] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center shrink-0 disabled:opacity-40 cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-[#111111] text-white flex items-center justify-center shrink-0 disabled:opacity-30 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
           </button>
