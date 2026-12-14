@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import AnimatedNumber from './AnimatedNumber';
 import SmartCoachBar from './SmartCoachBar';
+import AchievementsStrip from './AchievementsStrip';
 import { generateSmartInsights } from '../utils/smartInsights';
 import { shareOrDownloadScoreCard } from '../utils/shareScoreCard';
 import { triggerHaptic } from '../lib/nativeBridge';
@@ -194,6 +195,14 @@ export default function MobileOverview({
         netWorthData={netWorthData}
         currencySymbol={sym}
         onExecuteParsed={onExecuteSmart}
+      />
+
+      {/* 3.5 Interactive Money Milestones & Badges */}
+      <AchievementsStrip
+        compact
+        state={state}
+        scoreData={scoreData}
+        netWorthData={netWorthData}
       />
 
       {/* 4. Horizontally Swipeable Smart Money Coach Insights */}

@@ -12,7 +12,7 @@ const PARTICLES = [
 
 export default function CelebrationToast({ toast }) {
   return (
-    <div className="pointer-events-none fixed top-20 right-6 z-50">
+    <div className="pointer-events-none fixed top-14 inset-x-3 sm:inset-x-auto sm:top-20 sm:right-6 z-50 flex justify-center sm:justify-end">
       <AnimatePresence mode="wait">
         {toast && (
           <motion.div

@@ -51,6 +51,8 @@ import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
 import { generateSmartInsights } from './utils/smartInsights';
 import InsightsStrip from './components/InsightsStrip';
+import AchievementsStrip from './components/AchievementsStrip';
+import { launchConfetti } from './utils/celebration';
 import MobileOverview from './components/MobileOverview';
 import { CURRENCIES } from './data/demoData';
 import { PERSONAS } from './data/personas';
@@ -292,6 +294,11 @@ export default function App() {
   const fireToast = (title, subtitle = '', icon = 'check') => {
     const id = Date.now();
     setToast({ id, title, subtitle, icon });
+    if (icon === 'spark') {
+      launchConfetti({ count: 30, sound: true });
+    } else {
+      triggerHaptic('light');
+    }
     setTimeout(() => {
       setToast((curr) => (curr?.id === id ? null : curr));
     }, 2600);
@@ -1278,6 +1285,13 @@ export default function App() {
                     onOpenQuickAdd={(q) => setQuickAddTab(q)}
                   />
 
+                  {/* Gamified Money Milestones & Badges */}
+                  <AchievementsStrip
+                    state={state}
+                    scoreData={scoreData}
+                    netWorthData={netWorthData}
+                  />
+
                   <SmartCoachBar
                     assets={state.assets || []}
                     scoreData={scoreData}
@@ -1404,6 +1418,13 @@ export default function App() {
                     insights={generateSmartInsights(state, scoreData, netWorthData)}
                     onNavigateTab={(tabId) => handleSelectTab(tabId)}
                     onOpenQuickAdd={(q) => setQuickAddTab(q)}
+                  />
+
+                  {/* Gamified Money Milestones & Badges */}
+                  <AchievementsStrip
+                    state={state}
+                    scoreData={scoreData}
+                    netWorthData={netWorthData}
                   />
 
                   <SmartCoachBar
