@@ -40,6 +40,7 @@ import { useDashboardData } from './hooks/useDashboardData';
 import { usePrivacy } from './context/PrivacyContext';
 import { initAnalytics, trackPageView, trackEvent } from './lib/analytics';
 import {
+  isNativeApp,
   syncStatusBar,
   hideSplashScreen,
   registerNativeLifecycle,
@@ -464,6 +465,15 @@ export default function App() {
   const [onboardingFreshMode, setOnboardingFreshMode] = useState(false);
   const [onboardingSeedProfile, setOnboardingSeedProfile] = useState(null);
   const [onboardingCurrency, setOnboardingCurrency] = useState(null);
+
+  // On phones & native Android/iOS app, signed-in users skip the landing page straight to Dashboard
+  useEffect(() => {
+    if (!user || onboardingOpen || view !== 'landing') return;
+    const isPhoneOrNative = isNativeApp() || (typeof window !== 'undefined' && window.innerWidth < 768);
+    if (isPhoneOrNative) {
+      navigateTo('dashboard');
+    }
+  }, [user, onboardingOpen, view]);
 
   const scoreData = useMemo(() => calculateFinanceScore(state), [state]);
   const netWorthData = useMemo(() => calculateNetWorthScore(state), [state]);
