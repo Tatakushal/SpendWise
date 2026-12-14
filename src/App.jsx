@@ -175,6 +175,7 @@ export default function App() {
     forceSyncNow,
     isCloudMode,
     addTransaction,
+    updateTransaction,
     deleteTransaction,
     addTransactionsBatch,
     transferBetweenAccounts,
@@ -303,9 +304,22 @@ export default function App() {
   }, []);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
-  const fireToast = (title, subtitle = '', icon = 'check') => {
+  const fireToast = (title, subtitle = '', icon = 'check', extra = null) => {
     const id = Date.now();
-    setToast({ id, title, subtitle, icon });
+    const duration = extra?.duration || (extra?.actionLabel ? 5000 : 2600);
+    setToast({
+      id,
+      title,
+      subtitle,
+      icon,
+      actionLabel: extra?.actionLabel || null,
+      onAction: extra?.onAction
+        ? () => {
+            extra.onAction();
+            setToast(null);
+          }
+        : null,
+    });
     if (icon === 'spark') {
       launchConfetti({ count: 30, sound: true });
     } else {
@@ -313,7 +327,7 @@ export default function App() {
     }
     setTimeout(() => {
       setToast((curr) => (curr?.id === id ? null : curr));
-    }, 2600);
+    }, duration);
   };
 
   // Celebratory action wrappers
@@ -325,6 +339,28 @@ export default function App() {
       `${tx.title} (${settings.currencySymbol}${Number(tx.amount).toLocaleString()})`,
       tx.bucket === 'income' || tx.bucket === 'savings' ? 'spark' : 'check'
     );
+  };
+
+  const handleUpdateTx = (id, updates) => {
+    updateTransaction(id, updates);
+    fireToast('Entry Updated!', `${updates.title} (${settings.currencySymbol}${Number(updates.amount).toLocaleString()})`, 'check');
+  };
+
+  const handleDeleteTx = (id) => {
+    const deleted = (state.transactions || []).find((t) => t.id === id);
+    deleteTransaction(id);
+    if (deleted) {
+      fireToast(
+        'Entry Deleted',
+        `${deleted.title} (${settings.currencySymbol}${Number(deleted.amount).toLocaleString()})`,
+        'check',
+        {
+          actionLabel: 'Undo',
+          duration: 5000,
+          onAction: () => addTransaction(deleted),
+        }
+      );
+    }
   };
 
   const handleContributeGoal = (id, delta) => {
@@ -1159,6 +1195,26 @@ export default function App() {
                               year: 'numeric',
                             })}
                           </span>
+                          {(() => {
+                            const nowD = new Date();
+                            const ym = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}`;
+                            const dLeft = Math.max(1, new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate() - nowD.getDate() + 1);
+                            const incThisMo = (state.transactions || [])
+                              .filter((t) => (t.bucket === 'income' || t.type === 'income') && String(t.date || '').startsWith(ym))
+                              .reduce((s, t) => s + Math.max(0, Number(t.amount) || 0), 0);
+                            const base = Number(settings.monthlyIncome) || incThisMo;
+                            if (base <= 0) return null;
+                            const wantPct = Number(scoreData?.benchmark?.targets?.want) || 25;
+                            const spent = (state.transactions || [])
+                              .filter((t) => t.bucket === 'want' && String(t.date || '').startsWith(ym))
+                              .reduce((s, t) => s + Math.max(0, Number(t.amount) || 0), 0);
+                            const safeDay = Math.max(0, Math.round(((base * wantPct) / 100 - spent) / dLeft));
+                            return (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#DBEAFE] border border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111111] tabular-nums">
+                                Safe Today: {settings.currencySymbol}{safeDay.toLocaleString('en-IN')}/day
+                              </span>
+                            );
+                          })()}
                         </div>
                         <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1.5 tracking-tight">
                           {new Date().getHours() < 12
@@ -1397,7 +1453,8 @@ export default function App() {
                     benchmark={scoreData.benchmark}
                     currencySymbol={settings.currencySymbol}
                     onAddTransaction={handleAddTx}
-                    onDeleteTransaction={deleteTransaction}
+                    onUpdateTransaction={handleUpdateTx}
+                    onDeleteTransaction={handleDeleteTx}
                   />
                   <EnvelopesPanel
                     envelopes={state.envelopes || []}

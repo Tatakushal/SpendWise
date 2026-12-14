@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Wallet, Filter, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Plus, Trash2, Wallet, Filter, ArrowDownLeft, ArrowUpRight, Search, Pencil, Check, X } from 'lucide-react';
 import { PERSONAS } from '../data/personas';
 import SpotlightCard from './SpotlightCard';
 import AnimatedNumber from './AnimatedNumber';
@@ -28,6 +28,7 @@ export default function BudgetPanel({
   benchmark,
   currencySymbol,
   onAddTransaction,
+  onUpdateTransaction,
   onDeleteTransaction,
 }) {
   const persona = PERSONAS[benchmark.persona.id] || PERSONAS.salaried;
@@ -37,6 +38,10 @@ export default function BudgetPanel({
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [filter, setFilter] = useState('all');
+  const [monthFilter, setMonthFilter] = useState('all'); // 'all' | 'this' | 'last'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState({ title: '', amount: '', bucket: 'need' });
 
   const getCategoryList = (b) => {
     if (b === 'income') return INCOME_CATEGORIES[persona.id] || INCOME_CATEGORIES.custom;
@@ -74,7 +79,41 @@ export default function BudgetPanel({
 
   const netCashFlow = totalIncomeLogged - ratios.totalTracked;
 
-  const filtered = filter === 'all' ? transactions : transactions.filter((t) => t.bucket === filter);
+  const now = new Date();
+  const thisYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const lastDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastYm = `${lastDate.getFullYear()}-${String(lastDate.getMonth() + 1).padStart(2, '0')}`;
+
+  const filtered = transactions.filter((t) => {
+    if (filter !== 'all' && t.bucket !== filter) return false;
+    if (monthFilter === 'this' && !String(t.date || '').startsWith(thisYm)) return false;
+    if (monthFilter === 'last' && !String(t.date || '').startsWith(lastYm)) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const hay = `${t.title || ''} ${t.category || ''} ${t.bucket || ''} ${t.date || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const startEdit = (tx) => {
+    setEditingId(tx.id);
+    setEditDraft({
+      title: tx.title || '',
+      amount: String(tx.amount || ''),
+      bucket: tx.bucket || 'need',
+    });
+  };
+
+  const saveEdit = (id) => {
+    if (!editDraft.title.trim() || !editDraft.amount || Number(editDraft.amount) <= 0) return;
+    onUpdateTransaction?.(id, {
+      title: editDraft.title.trim(),
+      amount: Number(editDraft.amount),
+      bucket: editDraft.bucket,
+    });
+    setEditingId(null);
+  };
 
   const buckets = [
     {
@@ -276,19 +315,53 @@ export default function BudgetPanel({
         </div>
       </form>
 
-      {/* Filter & Recent Activity */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      {/* Filter, Month Switcher, Search & Recent Activity */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[#444444] flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5" />
             Recent Activity ({filtered.length})
           </span>
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'all', label: 'All Time' },
+              { id: 'this', label: 'This Mo' },
+              { id: 'last', label: 'Last Mo' },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMonthFilter(m.id)}
+                className={`px-2 py-0.5 rounded-lg text-[10.5px] font-extrabold border transition cursor-pointer ${
+                  monthFilter === m.id
+                    ? 'bg-[#FFD84D] text-[#111111] border-[#111111]'
+                    : 'bg-white text-[#555555] border-[#111111]/20 hover:border-[#111111]'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="relative flex-1 min-w-[160px]">
+            <Search className="w-3.5 h-3.5 text-[#666666] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search merchant or category..."
+              className="w-full rounded-xl border border-[#111111]/35 focus:border-[#111111] bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-[#111111] focus:outline-none"
+            />
+          </div>
           <div className="flex gap-1">
             {['all', 'income', 'need', 'want', 'savings'].map((f) => (
               <button
                 key={f}
+                type="button"
                 onClick={() => setFilter(f)}
-                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold capitalize transition cursor-pointer ${
+                className={`px-2 py-1 rounded-lg text-[10.5px] font-bold capitalize transition cursor-pointer ${
                   filter === f
                     ? 'bg-[#111111] text-white'
                     : 'text-[#444444] hover:bg-[#FFF3B0]'
@@ -300,16 +373,17 @@ export default function BudgetPanel({
           </div>
         </div>
 
-        <div className="divide-y divide-[#111111] max-h-72 overflow-y-auto pr-1">
+        <div className="divide-y divide-[#111111]/15 max-h-80 overflow-y-auto pr-1">
           {filtered.length === 0 ? (
             <p className="py-6 text-center text-xs text-[#555555]">
-              No entries yet. Log your first income or expense above!
+              No matching entries found.
             </p>
           ) : (
             <AnimatePresence initial={false}>
               {filtered.map((tx) => {
                 const meta = BUCKET_META[tx.bucket] || BUCKET_META.need;
                 const isIncome = tx.bucket === 'income';
+                const isEditing = editingId === tx.id;
                 return (
                   <motion.div
                     key={tx.id}
@@ -318,37 +392,97 @@ export default function BudgetPanel({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 14, height: 0 }}
                     transition={{ duration: 0.22 }}
-                    className="py-2.5 flex items-center justify-between gap-3 group"
+                    className="py-2.5 flex items-center justify-between gap-2 group"
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-[#111111] truncate">
-                          {tx.title}
-                        </span>
-                        <span
-                          className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${meta.badge}`}
+                    {isEditing ? (
+                      <div className="w-full flex flex-wrap items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editDraft.title}
+                          onChange={(e) => setEditDraft((d) => ({ ...d, title: e.target.value }))}
+                          className="flex-1 min-w-[110px] rounded-lg border-2 border-[#111111] bg-white px-2 py-1 text-xs font-bold"
+                        />
+                        <input
+                          type="number"
+                          step="any"
+                          min="1"
+                          value={editDraft.amount}
+                          onChange={(e) => setEditDraft((d) => ({ ...d, amount: e.target.value }))}
+                          className="w-20 rounded-lg border-2 border-[#111111] bg-white px-2 py-1 text-xs font-extrabold"
+                        />
+                        <select
+                          value={editDraft.bucket}
+                          onChange={(e) => setEditDraft((d) => ({ ...d, bucket: e.target.value }))}
+                          className="rounded-lg border-2 border-[#111111] bg-[#FFF9E6] px-1.5 py-1 text-xs font-bold"
                         >
-                          {meta.label}
-                        </span>
+                          <option value="need">Need</option>
+                          <option value="want">Want</option>
+                          <option value="savings">Save</option>
+                          <option value="income">Income</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => saveEdit(tx.id)}
+                          aria-label="Save edit"
+                          className="p-1.5 rounded-lg bg-[#00D67D] border border-[#111111] text-[#111111] cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          aria-label="Cancel edit"
+                          className="p-1.5 rounded-lg bg-white border border-[#111111] text-[#111111] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                      <div className="text-[11px] text-[#555555]">
-                        {tx.category} · {tx.date}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className={`text-sm font-bold ${isIncome ? 'text-[#111111]' : 'text-[#111111]'}`}>
-                        {isIncome ? '+' : '-'}
-                        {currencySymbol}
-                        {Number(tx.amount).toLocaleString()}
-                      </span>
-                      <button
-                        onClick={() => onDeleteTransaction(tx.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-[#555555] hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
-                        title="Delete entry"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    ) : (
+                      <>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-[#111111] truncate">
+                              {tx.title}
+                            </span>
+                            <span
+                              className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${meta.badge}`}
+                            >
+                              {meta.label}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#555555]">
+                            {tx.category} · {tx.date}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className={`text-sm font-bold tabular-nums ${isIncome ? 'text-[#00A862]' : 'text-[#111111]'}`}>
+                            {isIncome ? '+' : '-'}
+                            {currencySymbol}
+                            {Number(tx.amount).toLocaleString()}
+                          </span>
+                          {onUpdateTransaction && (
+                            <button
+                              type="button"
+                              onClick={() => startEdit(tx)}
+                              className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded-md text-[#555555] hover:text-[#4F6BFF] hover:bg-[#DBEAFE] transition cursor-pointer"
+                              title="Edit entry"
+                              aria-label="Edit entry"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => onDeleteTransaction(tx.id)}
+                            className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded-md text-[#555555] hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+                            title="Delete entry"
+                            aria-label="Delete entry"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </motion.div>
                 );
               })}

@@ -63,6 +63,22 @@ export default function MobileOverview({
       ? scoreData.grade
       : scoreData.grade?.label || 'On Track';
 
+  // Safe-to-Spend Today = remaining monthly Wants budget / days left in month
+  const now = new Date();
+  const thisYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+  const loggedIncomeThisMo = (state.transactions || [])
+    .filter((t) => (t.bucket === 'income' || t.type === 'income') && String(t.date || '').startsWith(thisYm))
+    .reduce((s, t) => s + Math.max(0, Number(t.amount) || 0), 0);
+  const monthlyBase = Number(settings.monthlyIncome) || loggedIncomeThisMo;
+  const wantsPct = Number(scoreData?.benchmark?.targets?.want) || 25;
+  const wantsSpentThisMo = (state.transactions || [])
+    .filter((t) => t.bucket === 'want' && String(t.date || '').startsWith(thisYm))
+    .reduce((s, t) => s + Math.max(0, Number(t.amount) || 0), 0);
+  const safeToday =
+    monthlyBase > 0 ? Math.max(0, Math.round(((monthlyBase * wantsPct) / 100 - wantsSpentThisMo) / daysLeft)) : 0;
+
   return (
     <div className="md:hidden space-y-3">
       {/* 1. Native Mobile Cobalt Balance & Habit Hero Card */}
@@ -141,7 +157,7 @@ export default function MobileOverview({
           </button>
         </div>
 
-        {/* Bottom Strip: Net Worth + Grade + Share Card */}
+        {/* Bottom Strip: Net Worth + Safe Today + Share Card */}
         <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/20 text-[10px] font-extrabold">
           <div className="flex items-center gap-2.5 truncate">
             <span className="text-white/90 tabular-nums">
@@ -149,7 +165,13 @@ export default function MobileOverview({
               {sym}
               <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
             </span>
-            <span className="text-[#FFD84D] truncate">{gradeLabel}</span>
+            {safeToday > 0 ? (
+              <span className="text-[#FFD84D] tabular-nums truncate">
+                Safe/day: {sym}{safeToday.toLocaleString('en-IN')}
+              </span>
+            ) : (
+              <span className="text-[#FFD84D] truncate">{gradeLabel}</span>
+            )}
           </div>
           <button
             type="button"

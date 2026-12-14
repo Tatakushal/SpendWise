@@ -530,6 +530,43 @@ export function useDashboardData(user) {
     });
   };
 
+  const updateTransaction = (id, updates) => {
+    commitState((prev) => {
+      const target = prev.transactions.find((t) => t.id === id);
+      if (!target) return prev;
+      const oldAmt = Number(target.amount) || 0;
+      const oldDelta =
+        target.bucket === 'income'
+          ? oldAmt
+          : target.bucket === 'need' || target.bucket === 'want'
+          ? -oldAmt
+          : 0;
+
+      const nextTx = {
+        ...target,
+        title: sanitizeText(updates.title ?? target.title, 100) || target.title,
+        amount: sanitizeAmount(updates.amount ?? target.amount),
+        bucket: ['income', 'need', 'want', 'savings'].includes(updates.bucket) ? updates.bucket : target.bucket,
+        category: sanitizeText(updates.category ?? target.category, 60) || target.category,
+        date: sanitizeText(updates.date ?? target.date, 20) || target.date,
+      };
+      const newAmt = Number(nextTx.amount) || 0;
+      const newDelta =
+        nextTx.bucket === 'income'
+          ? newAmt
+          : nextTx.bucket === 'need' || nextTx.bucket === 'want'
+          ? -newAmt
+          : 0;
+      const netDelta = newDelta - oldDelta;
+
+      return {
+        ...prev,
+        transactions: prev.transactions.map((t) => (t.id === id ? nextTx : t)),
+        assets: applyDeltaToMainAccount(prev.assets || [], netDelta, nextTx.accountId || null),
+      };
+    });
+  };
+
   // Transfer money cleanly between two Bank/Cash/Investment accounts (auto-creates Liquid Cash if needed)
   const transferBetweenAccounts = ({ fromId, toId, amount, note = '', date }) => {
     const amt = Math.max(0, Number(amount) || 0);
@@ -1365,6 +1402,7 @@ export function useDashboardData(user) {
     forceSyncNow,
     isCloudMode,
     addTransaction,
+    updateTransaction,
     deleteTransaction,
     addTransactionsBatch,
     transferBetweenAccounts,

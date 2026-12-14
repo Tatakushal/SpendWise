@@ -21,7 +21,7 @@ export default function CelebrationToast({ toast }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-            className="relative flex items-center gap-2.5 rounded-2xl bg-[#111111] text-white border-2 border-[#111111] px-4 py-3 shadow-[5px_5px_0px_#00D67D]"
+            className="pointer-events-auto relative flex items-center gap-2.5 rounded-2xl bg-[#111111] text-white border-2 border-[#111111] px-4 py-3 shadow-[5px_5px_0px_#00D67D]"
           >
             {/* Burst particles */}
             {PARTICLES.map((p, i) => (
@@ -52,6 +52,15 @@ export default function CelebrationToast({ toast }) {
                 <div className="text-[11px] text-[#E5E7EB] font-medium">{toast.subtitle}</div>
               )}
             </div>
+            {toast.actionLabel && toast.onAction && (
+              <button
+                type="button"
+                onClick={toast.onAction}
+                className="ml-2 rounded-lg bg-[#FFD84D] hover:bg-[#00D67D] text-[#111111] border border-[#111111] px-2.5 py-1 text-[11px] font-extrabold shrink-0 transition cursor-pointer"
+              >
+                {toast.actionLabel}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
