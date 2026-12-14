@@ -675,24 +675,25 @@ export default function OnboardingWizard({
             </div>
           </div>
 
-          {/* RIGHT: JET-INK NEO-BRUTALIST LIVE PARAMETER PREVIEW (Desktop/Tablet only so phones stay zero-scroll!) */}
-          <div className="hidden lg:flex lg:col-span-5 bg-[#111111] text-white p-6 sm:p-7 border-l-2 border-[#111111] flex-col justify-between gap-4 relative overflow-hidden">
-            {/* Subtle yellow dot grid */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-12"
-              style={{
-                backgroundImage: 'radial-gradient(#FFD84D 1px, transparent 1px)',
-                backgroundSize: '20px 20px',
-              }}
-            />
+          {/* RIGHT: INTERACTIVE LIVE BLUEPRINT PREVIEW (Desktop/Tablet only so phones stay zero-scroll!) */}
+          <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#0E111B] via-[#13182B] to-[#0B0E17] text-white p-6 flex-col justify-between gap-4 relative overflow-hidden">
+            {/* Soft ambient depth glows */}
+            <div className="pointer-events-none absolute -top-20 -right-16 w-60 h-60 rounded-full bg-[#4F6BFF]/25 blur-3xl" />
+            <div className="pointer-events-none absolute bottom-10 -left-16 w-56 h-56 rounded-full bg-[#00D67D]/18 blur-3xl" />
 
             <div className="relative z-10 space-y-4">
+              {/* Top Live Pill + Persona Tag */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00D67D] border-2 border-[#111111] px-3 py-0.5 text-[11px] font-extrabold text-[#111111]">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Live Parameter Preview
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 text-[10.5px] font-bold text-white">
+                  <span className="relative flex h-2 w-2">
+                    <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00D67D]" />
+                  </span>
+                  Live Blueprint
                 </span>
-                <span className="text-[11px] font-bold text-[#FFD84D]">Updates on every click</span>
+                <span className="rounded-full bg-[#FFD84D]/15 border border-[#FFD84D]/35 px-2.5 py-0.5 text-[10.5px] font-bold text-[#FFD84D]">
+                  {benchmark.persona.label} Plan
+                </span>
               </div>
 
               {/* Dynamic Reaction Note */}
@@ -700,172 +701,216 @@ export default function OnboardingWizard({
                 key={lastChangedNote}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl bg-[#1D1D1D] border-2 border-[#FFD84D]/50 p-3 text-xs font-medium text-white/95 leading-relaxed"
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/12 px-3.5 py-2.5 flex items-start gap-2 text-xs text-white/90 leading-relaxed"
               >
-                {lastChangedNote}
+                <Sparkles className="w-3.5 h-3.5 text-[#FFD84D] shrink-0 mt-0.5" />
+                <span>{lastChangedNote}</span>
               </motion.div>
 
-              {/* Live Morphed Fair Split Bar */}
-              <div className="rounded-2xl bg-[#1A1A1A] border-2 border-white/15 p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-extrabold text-white flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5 text-[#FFD84D]" />
-                    Your Fair Spending Target
-                  </span>
-                  <span className="font-display font-extrabold text-[#00D67D]">
-                    {benchmark.targets.need}% / {benchmark.targets.want}% / {benchmark.targets.savings}%
-                  </span>
-                </div>
+              {/* HERO VISUAL: Animated Live 3-Segment SVG Donut + Breakdown */}
+              {(() => {
+                const r = 42;
+                const c = 2 * Math.PI * r;
+                const needPct = benchmark.targets.need;
+                const wantPct = benchmark.targets.want;
+                const savePct = benchmark.targets.savings;
+                const needLen = (needPct / 100) * c;
+                const wantLen = (wantPct / 100) * c;
+                const saveLen = (savePct / 100) * c;
+                return (
+                  <div className="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/12 p-4 flex items-center gap-4">
+                    <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90 drop-shadow-[0_0_12px_rgba(79,107,255,0.28)]">
+                        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="10" />
+                        <motion.circle
+                          cx="50"
+                          cy="50"
+                          r={r}
+                          fill="none"
+                          stroke="#00D67D"
+                          strokeWidth="10"
+                          strokeLinecap="butt"
+                          animate={{ strokeDasharray: `${needLen} ${c}`, strokeDashoffset: 0 }}
+                          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                        />
+                        <motion.circle
+                          cx="50"
+                          cy="50"
+                          r={r}
+                          fill="none"
+                          stroke="#FFD84D"
+                          strokeWidth="10"
+                          strokeLinecap="butt"
+                          animate={{ strokeDasharray: `${wantLen} ${c}`, strokeDashoffset: -needLen }}
+                          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                        />
+                        <motion.circle
+                          cx="50"
+                          cy="50"
+                          r={r}
+                          fill="none"
+                          stroke="#4F6BFF"
+                          strokeWidth="10"
+                          strokeLinecap="butt"
+                          animate={{ strokeDasharray: `${saveLen} ${c}`, strokeDashoffset: -(needLen + wantLen) }}
+                          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-white/55">
+                          Monthly
+                        </span>
+                        <span className="font-display text-xs font-extrabold text-white tabular-nums leading-tight mt-0.5">
+                          {numericIncome > 0
+                            ? `${currencyObj.symbol}${formatNum(numericIncome)}`
+                            : `${needPct}/${wantPct}/${savePct}`}
+                        </span>
+                      </div>
+                    </div>
 
-                <div className="h-3.5 w-full rounded-full bg-white/10 border border-white/20 overflow-hidden flex">
-                  <motion.div
-                    animate={{ width: `${benchmark.targets.need}%` }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                    className="h-full bg-[#00D67D]"
-                  />
-                  <motion.div
-                    animate={{ width: `${benchmark.targets.want}%` }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                    className="h-full bg-[#FFD84D]"
-                  />
-                  <motion.div
-                    animate={{ width: `${benchmark.targets.savings}%` }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                    className="h-full bg-[#4F6BFF]"
-                  />
-                </div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="text-[11px] font-bold text-white/80 flex items-center gap-1.5">
+                        <Scale className="w-3.5 h-3.5 text-[#FFD84D]" />
+                        Fair Split Target
+                      </div>
+                      {[
+                        { label: 'Needs', pct: needPct, dot: 'bg-[#00D67D]', text: 'text-[#00D67D]' },
+                        { label: 'Wants', pct: wantPct, dot: 'bg-[#FFD84D]', text: 'text-[#FFD84D]' },
+                        { label: 'Save', pct: savePct, dot: 'bg-[#4F6BFF]', text: 'text-[#93A8FF]' },
+                      ].map((row) => (
+                        <div key={row.label} className="flex items-center justify-between gap-2 text-xs">
+                          <span className="flex items-center gap-1.5 text-white/85 font-medium">
+                            <span className={`w-2 h-2 rounded-full ${row.dot}`} />
+                            {row.label}
+                            <span className={`text-[10px] font-bold ${row.text}`}>{row.pct}%</span>
+                          </span>
+                          {numericIncome > 0 && (
+                            <span className="font-display font-bold text-white tabular-nums">
+                              {currencyObj.symbol}{formatNum((numericIncome * row.pct) / 100)}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
-                <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-                  <div className="rounded-lg bg-[#00D67D]/15 border border-[#00D67D]/40 px-2 py-1 text-[#00D67D]">
-                    Needs {benchmark.targets.need}%
-                    {numericIncome > 0 && (
-                      <div className="text-white font-extrabold">
-                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.need) / 100)}
+              {/* Visual Animated Score Weight Bars */}
+              <div className="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/12 p-3.5 space-y-2.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-white/55">
+                  How Your 0–100 Score Is Weighted
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                  {[
+                    { label: 'Spending Balance', val: benchmark.weights.balance, bar: 'bg-[#00D67D]', color: 'text-[#00D67D]' },
+                    { label: 'Goal Consistency', val: benchmark.weights.goals, bar: 'bg-[#FFD84D]', color: 'text-[#FFD84D]' },
+                    { label: 'Bills & Subs', val: benchmark.weights.bills, bar: 'bg-[#C4B5FD]', color: 'text-[#C4B5FD]' },
+                    { label: 'Mindful Habits', val: benchmark.weights.habits, bar: 'bg-[#FF6B35]', color: 'text-[#FF8C61]' },
+                  ].map((w) => (
+                    <div key={w.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-white/80 font-medium truncate">{w.label}</span>
+                        <strong className={`font-display font-bold tabular-nums ${w.color}`}>
+                          <AnimatedNumber value={w.val} />
+                        </strong>
                       </div>
-                    )}
-                  </div>
-                  <div className="rounded-lg bg-[#FFD84D]/15 border border-[#FFD84D]/40 px-2 py-1 text-[#FFD84D]">
-                    Wants {benchmark.targets.want}%
-                    {numericIncome > 0 && (
-                      <div className="text-white font-extrabold">
-                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.want) / 100)}
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <motion.div
+                          animate={{ width: `${Math.min(100, (w.val / 40) * 100)}%` }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+                          className={`h-full rounded-full ${w.bar}`}
+                        />
                       </div>
-                    )}
-                  </div>
-                  <div className="rounded-lg bg-[#4F6BFF]/20 border border-[#4F6BFF]/50 px-2 py-1 text-[#93A8FF]">
-                    Save {benchmark.targets.savings}%
-                    {numericIncome > 0 && (
-                      <div className="text-white font-extrabold">
-                        {currencyObj.symbol}{formatNum((numericIncome * benchmark.targets.savings) / 100)}
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* 4 Pillar Weight Badges */}
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { label: 'Spending Balance', val: benchmark.weights.balance, color: 'text-[#00D67D]' },
-                  { label: 'Goal Consistency', val: benchmark.weights.goals, color: 'text-[#FFD84D]' },
-                  { label: 'Bills & Subs', val: benchmark.weights.bills, color: 'text-[#C4B5FD]' },
-                  { label: 'Mindful Habits', val: benchmark.weights.habits, color: 'text-[#FF6B35]' },
-                ].map((w) => (
-                  <div
-                    key={w.label}
-                    className="rounded-xl bg-[#1A1A1A] border border-white/15 px-3 py-2 flex items-center justify-between text-xs"
-                  >
-                    <span className="text-white/80 font-medium">{w.label}</span>
-                    <strong className={`font-display font-extrabold ${w.color}`}>
-                      <AnimatedNumber value={w.val} /> pts
-                    </strong>
+              {/* Emergency Shield & Tailored Categories */}
+              <div className="rounded-2xl bg-gradient-to-br from-[#00D67D]/12 to-[#4F6BFF]/10 border border-[#00D67D]/25 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-[#00D67D]/20 border border-[#00D67D]/40 flex items-center justify-center">
+                      <ShieldCheck className="w-4 h-4 text-[#00D67D]" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-white">Emergency Runway</div>
+                      <div className="text-[10.5px] text-white/65">
+                        {currencyObj.symbol}{formatNum(netWorth.emergencyFund.monthlySurvivalCost)}/mo essentials
+                      </div>
+                    </div>
                   </div>
-                ))}
-              </div>
-
-              {/* Exact Emergency Fund & Categories */}
-              <div className="rounded-2xl bg-[#1A1A1A] border-2 border-white/15 p-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-extrabold text-white flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#00D67D]" />
-                    Exact Emergency Fund Need
-                  </span>
-                  <span className="font-display font-extrabold text-[#FFD84D]">
-                    {netWorth.emergencyFund.recommendedMonths} mo ({currencyObj.symbol}
-                    {formatNum(netWorth.emergencyFund.targetAmount)})
-                  </span>
+                  <div className="text-right">
+                    <div className="font-display text-sm font-extrabold text-[#FFD84D] tabular-nums">
+                      {currencyObj.symbol}{formatNum(netWorth.emergencyFund.targetAmount)}
+                    </div>
+                    <div className="text-[10px] font-semibold text-[#00D67D]">
+                      {netWorth.emergencyFund.recommendedMonths} months buffer
+                    </div>
+                  </div>
                 </div>
-                <p className="text-[11px] text-white/70">
-                  Based on {currencyObj.symbol}
-                  {formatNum(netWorth.emergencyFund.monthlySurvivalCost)}/mo survival cost
-                  {netWorth.emergencyFund.mandatoryEmiTotal > 0 ? ' (essentials + EMIs)' : ' (essentials)'}
-                </p>
 
-                <div className="pt-2 border-t border-white/10">
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 mb-1.5 flex items-center gap-1">
-                    <Tag className="w-3 h-3 text-[#FFD84D]" />
-                    Tailored Categories Unlocked
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      ...benchmark.persona.categories.need.slice(0, 3),
-                      ...benchmark.persona.categories.savings.slice(0, 2),
-                    ].map((cat) => (
-                      <span
-                        key={cat}
-                        className="rounded-lg bg-[#00D67D]/15 border border-[#00D67D]/40 px-2 py-0.5 text-[10px] font-bold text-[#00D67D]"
-                      >
-                        {cat}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10">
+                  {[
+                    ...benchmark.persona.categories.need.slice(0, 3),
+                    ...benchmark.persona.categories.savings.slice(0, 2),
+                  ].map((cat) => (
+                    <span
+                      key={cat}
+                      className="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white/90"
+                    >
+                      {cat}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* FOOTER STATUS: FRESH WORKSPACE VS SAMPLE DEMO */}
-            <div className="relative z-10 rounded-2xl bg-[#FFD84D] text-[#111111] border-2 border-[#111111] p-3.5 flex items-center justify-between gap-3">
+            {/* FOOTER STATUS: SLEEK GRADIENT READY CARD */}
+            <div className="relative z-10 rounded-2xl bg-gradient-to-r from-[#00D67D] to-[#34D399] text-[#0B0E17] p-3.5 flex items-center justify-between gap-3 shadow-[0_8px_24px_rgba(0,214,125,0.25)]">
               {freshMode ? (
                 <>
                   <div>
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B0E17]/70">
                       Fresh Account Ready
                     </div>
-                    <div className="text-xs font-extrabold text-[#111111]">
-                      Starts strictly at {currencyObj.symbol}0 — zero fake data
+                    <div className="text-xs font-extrabold text-[#0B0E17]">
+                      Starts cleanly at {currencyObj.symbol}0 — zero fake data
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-right shrink-0">
-                    <div>
-                      <div className="text-[10px] font-bold text-[#111111]/70">Habit</div>
-                      <div className="font-display text-base font-extrabold text-[#111111]">0/100</div>
+                  <div className="flex items-center gap-2.5 text-right shrink-0">
+                    <div className="rounded-xl bg-[#0B0E17]/10 px-2.5 py-1">
+                      <div className="text-[9px] font-bold text-[#0B0E17]/70">Habit</div>
+                      <div className="font-display text-sm font-extrabold text-[#0B0E17]">0/100</div>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold text-[#111111]/70">Net Worth</div>
-                      <div className="font-display text-base font-extrabold text-[#111111]">0/100</div>
+                    <div className="rounded-xl bg-[#0B0E17]/10 px-2.5 py-1">
+                      <div className="text-[9px] font-bold text-[#0B0E17]/70">Net Worth</div>
+                      <div className="font-display text-sm font-extrabold text-[#0B0E17]">0/100</div>
                     </div>
                   </div>
                 </>
               ) : (
                 <>
                   <div>
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B0E17]/70">
                       Sample {benchmark.persona.label} Demo
                     </div>
-                    <div className="text-xs font-extrabold text-[#111111]">
+                    <div className="text-xs font-extrabold text-[#0B0E17]">
                       Live Demo Preview Ready
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-right shrink-0">
-                    <div>
-                      <div className="text-[10px] font-bold text-[#111111]/70">Habit</div>
-                      <div className="font-display text-base font-extrabold text-[#111111]">
+                  <div className="flex items-center gap-2.5 text-right shrink-0">
+                    <div className="rounded-xl bg-[#0B0E17]/10 px-2.5 py-1">
+                      <div className="text-[9px] font-bold text-[#0B0E17]/70">Habit</div>
+                      <div className="font-display text-sm font-extrabold text-[#0B0E17]">
                         {financeScore.total}/100
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold text-[#111111]/70">Net Worth</div>
-                      <div className="font-display text-base font-extrabold text-[#111111]">
+                    <div className="rounded-xl bg-[#0B0E17]/10 px-2.5 py-1">
+                      <div className="text-[9px] font-bold text-[#0B0E17]/70">Net Worth</div>
+                      <div className="font-display text-sm font-extrabold text-[#0B0E17]">
                         {netWorth.score}/100
                       </div>
                     </div>
