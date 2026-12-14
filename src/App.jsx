@@ -242,6 +242,7 @@ export default function App() {
   }, [darkInk]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('native-app', isNativeApp());
     hideSplashScreen();
     let cleanup = () => {};
     registerNativeLifecycle({
@@ -899,8 +900,8 @@ export default function App() {
       {/* Widescreen Main Workspace */}
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Top Command Header — Clean Page Title + Live KPIs */}
-        <header className="sticky top-0 z-20 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
-          <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <header className="sticky top-0 z-20 border-b-[1.5px] sm:border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-11 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
             {/* Active Page Title + Mobile Drawer Button + Life Stage Pill */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
@@ -910,7 +911,7 @@ export default function App() {
                   setMobileNavOpen(true);
                 }}
                 aria-label="Open navigation menu"
-                className="lg:hidden w-9 h-9 rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
+                className="lg:hidden w-8 h-8 rounded-lg border-[1.5px] border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -945,21 +946,21 @@ export default function App() {
                 type="button"
                 onClick={togglePrivacy}
                 title={privacyMode ? 'Show ₹ Balances' : 'Privacy Mode — Hide ₹ Balances'}
-                className={`w-9 h-9 rounded-xl border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center transition cursor-pointer ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] flex items-center justify-center transition cursor-pointer ${
                   privacyMode
                     ? 'bg-[#FF6B35] text-white'
                     : 'bg-white hover:bg-[#D1FAE5] text-[#111111]'
                 }`}
               >
-                {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {privacyMode ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
               <button
                 type="button"
                 onClick={() => setDarkInk((v) => !v)}
                 title={darkInk ? 'Switch to Fintech Pop Light' : 'Switch to Midnight Ink Dark'}
-                className="w-9 h-9 rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
               >
-                {darkInk ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {darkInk ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
               <div className="hidden lg:flex items-center gap-2 rounded-xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs">
                 <span className="font-bold text-[#111111]/75">Habit</span>
@@ -980,7 +981,7 @@ export default function App() {
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={() => setQuickAddTab('expense')}
-                className="inline-flex items-center gap-1 rounded-xl border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] px-2 sm:px-3 h-8 sm:h-auto sm:py-1.5 text-xs font-extrabold transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-[#FFD84D]" />
                 <span className="hidden sm:inline">Quick Add</span>
@@ -998,7 +999,7 @@ export default function App() {
         </header>
 
         {/* Workspace Canvas */}
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:py-6 space-y-6">
+        <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-3 pb-20 md:py-6 space-y-4 md:space-y-6">
           <AnimatePresence>
             {activeTransitionBanner && (
               <motion.div
@@ -1783,7 +1784,7 @@ export default function App() {
       {/* Phone Bottom Tab Bar (< md) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md px-2 pt-1.5 safe-bottom-bar"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[1.5px] border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md px-2 pt-1 safe-bottom-bar"
       >
         <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
           {[
@@ -1804,9 +1805,9 @@ export default function App() {
                     setQuickAddTab('expense');
                   }}
                   aria-label="Quick Add"
-                  className="mx-auto -mt-5 w-12 h-12 rounded-2xl bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
+                  className="mx-auto -mt-3.5 w-10 h-10 rounded-xl bg-[#00D67D] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
                 >
-                  <Plus className="w-6 h-6" />
+                  <Plus className="w-5 h-5" />
                 </button>
               );
             }
@@ -1820,11 +1821,11 @@ export default function App() {
                   if (item.id === '__more__') setMobileNavOpen(true);
                   else handleSelectTab(item.id);
                 }}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-extrabold transition cursor-pointer ${
-                  active ? 'bg-[#FFD84D] border-2 border-[#111111] text-[#111111]' : 'text-[#555555]'
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[9.5px] font-extrabold transition cursor-pointer ${
+                  active ? 'bg-[#FFD84D] border-[1.5px] border-[#111111] text-[#111111]' : 'text-[#555555]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>
               </button>
             );

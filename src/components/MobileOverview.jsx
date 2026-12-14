@@ -62,25 +62,25 @@ export default function MobileOverview({
       : scoreData.grade?.label || 'On Track';
 
   return (
-    <div className="md:hidden space-y-4">
+    <div className="md:hidden space-y-3">
       {/* 1. Native Mobile Cobalt Balance & Habit Hero Card */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="rounded-3xl bg-[#4F6BFF] text-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-4 space-y-4"
+        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+        className="rounded-2xl bg-[#4F6BFF] text-white border-[1.5px] border-[#111111] shadow-[3px_3px_0px_#111111] p-3 space-y-2.5"
       >
         {/* Top Greeting + Sync + Mode Row */}
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FFD84D]">
-              <span className="relative flex h-2 w-2">
+            <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#FFD84D]">
+              <span className="relative flex h-1.5 w-1.5">
                 <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00D67D]" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#00D67D]" />
               </span>
-              {isCloudMode ? 'Live Cloud Sync' : 'Local Mode'}
+              {isCloudMode ? 'Cloud Sync' : 'Local Mode'}
             </div>
-            <h2 className="font-display text-lg font-extrabold text-white truncate">
+            <h2 className="font-display text-sm font-extrabold text-white truncate leading-tight mt-0.5">
               {greeting}, {displayName}
             </h2>
           </div>
@@ -90,26 +90,26 @@ export default function MobileOverview({
               triggerHaptic('light');
               onOpenProfileModal();
             }}
-            className="rounded-xl bg-[#FFD84D] text-[#111111] border-2 border-[#111111] px-2.5 py-1 text-[10px] font-extrabold shrink-0 cursor-pointer"
+            className="rounded-lg bg-[#FFD84D] text-[#111111] border-[1.5px] border-[#111111] px-2 py-0.5 text-[9.5px] font-extrabold shrink-0 cursor-pointer"
           >
             {activePersona.label.split(' ')[0]} · Edit
           </button>
         </div>
 
-        {/* Main Liquid Cash & Net Worth Focus */}
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* Main Liquid Cash & Habit Score Focus */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => {
               triggerHaptic('light');
               onSelectTab('networth');
             }}
-            className="rounded-2xl bg-[#111111] border-2 border-[#111111] p-3 text-left cursor-pointer"
+            className="rounded-xl bg-[#111111] border-[1.5px] border-[#111111] px-2.5 py-2 text-left cursor-pointer"
           >
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-white/65">
-              Liquid Bank & Cash
+            <div className="text-[9px] font-extrabold uppercase tracking-wider text-white/65">
+              Liquid Cash
             </div>
-            <div className="font-display text-xl font-extrabold text-[#00D67D] tabular-nums mt-0.5 truncate">
+            <div className="font-display text-base font-extrabold text-[#00D67D] tabular-nums leading-tight mt-0.5 truncate">
               {sym}
               <AnimatedNumber value={Math.round(netWorthData.liquidAssets || 0)} />
             </div>
@@ -121,27 +121,27 @@ export default function MobileOverview({
               triggerHaptic('light');
               onSelectTab('analytics');
             }}
-            className="rounded-2xl bg-white text-[#111111] border-2 border-[#111111] p-3 text-left cursor-pointer"
+            className="rounded-xl bg-white text-[#111111] border-[1.5px] border-[#111111] px-2.5 py-2 text-left cursor-pointer"
           >
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">
+            <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#555555]">
               Habit Score
             </div>
-            <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5 flex items-baseline gap-1">
+            <div className="font-display text-base font-extrabold text-[#111111] tabular-nums leading-tight mt-0.5 flex items-baseline gap-0.5">
               <AnimatedNumber value={scoreData.total} />
-              <span className="text-xs font-bold text-[#555555]">/100</span>
+              <span className="text-[10px] font-bold text-[#555555]">/100</span>
             </div>
           </button>
         </div>
 
-        {/* Bottom Strip: Net Worth + Runway + Share Card */}
-        <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/20 text-[11px] font-extrabold">
-          <div className="flex items-center gap-3 truncate">
-            <span className="text-white/85 tabular-nums">
+        {/* Bottom Strip: Net Worth + Grade + Share Card */}
+        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/20 text-[10px] font-extrabold">
+          <div className="flex items-center gap-2.5 truncate">
+            <span className="text-white/90 tabular-nums">
               Net: {netWorthData.netWorth < 0 ? '-' : ''}
               {sym}
               <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
             </span>
-            <span className="text-[#FFD84D]">{gradeLabel}</span>
+            <span className="text-[#FFD84D] truncate">{gradeLabel}</span>
           </div>
           <button
             type="button"
@@ -149,16 +149,16 @@ export default function MobileOverview({
               triggerHaptic('medium');
               shareOrDownloadScoreCard({ scoreData, profileName: displayName });
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#00D67D] text-[#111111] border border-[#111111] px-2 py-1 text-[10px] font-extrabold shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md bg-[#00D67D] text-[#111111] border border-[#111111] px-2 py-0.5 text-[9.5px] font-extrabold shrink-0 cursor-pointer"
           >
-            <Share2 className="w-3 h-3" />
+            <Share2 className="w-2.5 h-2.5" />
             Share
           </button>
         </div>
       </motion.div>
 
       {/* 2. 4-Button Native Mobile Action Dock */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-1.5">
         {[
           { label: 'Expense', icon: Minus, bg: 'bg-[#FFE5D9]', action: () => onOpenQuickAdd('expense') },
           { label: 'Income', icon: Plus, bg: 'bg-[#D1FAE5]', action: () => onOpenQuickAdd('income') },
@@ -175,19 +175,20 @@ export default function MobileOverview({
                 triggerHaptic('light');
                 btn.action();
               }}
-              className={`rounded-2xl ${btn.bg} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] py-3 px-1 flex flex-col items-center justify-center gap-1.5 text-[#111111] cursor-pointer`}
+              className={`rounded-xl ${btn.bg} border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] py-2 px-1 flex flex-col items-center justify-center gap-1 text-[#111111] cursor-pointer`}
             >
-              <div className="w-8 h-8 rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center">
-                <Icon className="w-4 h-4 text-[#111111]" />
+              <div className="w-6 h-6 rounded-lg bg-white border-[1.5px] border-[#111111] flex items-center justify-center">
+                <Icon className="w-3.5 h-3.5 text-[#111111]" />
               </div>
-              <span className="text-[10px] font-extrabold leading-none">{btn.label}</span>
+              <span className="text-[9.5px] font-extrabold leading-none">{btn.label}</span>
             </motion.button>
           );
         })}
       </div>
 
-      {/* 3. Voice + Typo-Tolerant Smart Quick Entry */}
+      {/* 3. Compact Voice + Typo-Tolerant Smart Quick Entry */}
       <SmartCoachBar
+        compact
         assets={state.assets || []}
         scoreData={scoreData}
         netWorthData={netWorthData}
@@ -197,27 +198,27 @@ export default function MobileOverview({
 
       {/* 4. Horizontally Swipeable Smart Money Coach Insights */}
       {insights.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5">
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">
+            <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold uppercase tracking-wider text-[#555555]">
               <Sparkles className="w-3 h-3 text-[#4F6BFF]" />
               Smart Coach · Swipe
             </span>
           </div>
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
             {insights.map((item) => (
               <div
                 key={item.id}
-                className={`snap-start shrink-0 w-[82vw] max-w-[300px] rounded-2xl ${TONE_BG[item.tone] || 'bg-[#FFF9E6]'} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3.5 flex flex-col justify-between gap-2.5`}
+                className={`snap-start shrink-0 w-[74vw] max-w-[255px] rounded-xl ${TONE_BG[item.tone] || 'bg-[#FFF9E6]'} border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] p-2.5 flex flex-col justify-between gap-2`}
               >
                 <div className="space-y-1">
-                  <span className="inline-block rounded-full bg-white border border-[#111111] px-2 py-0.5 text-[9px] font-extrabold uppercase text-[#111111]">
+                  <span className="inline-block rounded-full bg-white border border-[#111111] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase text-[#111111]">
                     {item.badge}
                   </span>
-                  <div className="font-display text-sm font-extrabold text-[#111111] leading-snug">
+                  <div className="font-display text-xs font-extrabold text-[#111111] leading-snug">
                     {item.title}
                   </div>
-                  <p className="text-[11px] font-medium text-[#222222] leading-relaxed">
+                  <p className="text-[10.5px] font-medium text-[#222222] leading-snug line-clamp-2">
                     {item.body}
                   </p>
                 </div>
@@ -228,10 +229,10 @@ export default function MobileOverview({
                     if (item.actionType === 'quick') onOpenQuickAdd(item.actionTarget);
                     else onSelectTab(item.actionTarget);
                   }}
-                  className="self-start inline-flex items-center gap-1 rounded-xl bg-[#111111] text-white px-3 py-1.5 text-[10px] font-extrabold cursor-pointer"
+                  className="self-start inline-flex items-center gap-1 rounded-lg bg-[#111111] text-white px-2.5 py-1 text-[9.5px] font-extrabold cursor-pointer"
                 >
                   {item.ctaLabel}
-                  <ArrowUpRight className="w-3 h-3 text-[#FFD84D]" />
+                  <ArrowUpRight className="w-2.5 h-2.5 text-[#FFD84D]" />
                 </button>
               </div>
             ))}
@@ -240,26 +241,26 @@ export default function MobileOverview({
       )}
 
       {/* 5. Recent Activity Feed (Clean Mobile Statement) */}
-      <div className="rounded-3xl bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-4 space-y-3">
+      <div className="rounded-2xl bg-white border-[1.5px] border-[#111111] shadow-[2.5px_2.5px_0px_#111111] p-3 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-sm font-extrabold text-[#111111]">Recent Activity</h3>
+          <h3 className="font-display text-xs font-extrabold text-[#111111]">Recent Activity</h3>
           <button
             type="button"
             onClick={() => {
               triggerHaptic('light');
               onSelectTab('budget');
             }}
-            className="text-[11px] font-extrabold text-[#4F6BFF] cursor-pointer"
+            className="text-[10px] font-extrabold text-[#4F6BFF] cursor-pointer"
           >
             See All →
           </button>
         </div>
 
         {recentTxs.length === 0 ? (
-          <div className="rounded-2xl bg-[#FFF9E6] border-2 border-dashed border-[#111111]/35 p-4 text-center space-y-1">
-            <div className="text-xs font-extrabold text-[#111111]">Fresh ₹0 Workspace</div>
-            <p className="text-[11px] text-[#555555]">
-              Tap <strong>+ Income</strong>, <strong>+ Expense</strong>, or the <strong>Mic</strong> above to log your first entry!
+          <div className="rounded-xl bg-[#FFF9E6] border border-dashed border-[#111111]/35 px-3 py-2.5 text-center space-y-0.5">
+            <div className="text-[11px] font-extrabold text-[#111111]">Fresh ₹0 Workspace</div>
+            <p className="text-[10px] text-[#555555]">
+              Tap <strong>Income</strong>, <strong>Expense</strong>, or the <strong>Mic</strong> above to log your first entry.
             </p>
           </div>
         ) : (
@@ -267,15 +268,15 @@ export default function MobileOverview({
             {recentTxs.map((tx) => {
               const isInc = tx.bucket === 'income' || tx.type === 'income';
               return (
-                <div key={tx.id} className="py-2.5 flex items-center justify-between gap-2">
+                <div key={tx.id} className="py-1.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#111111] truncate">{tx.title}</div>
-                    <div className="text-[10px] font-bold text-[#555555] truncate">
+                    <div className="text-[11.5px] font-extrabold text-[#111111] truncate">{tx.title}</div>
+                    <div className="text-[9.5px] font-bold text-[#555555] truncate">
                       {tx.category || tx.bucket} · {tx.date}
                     </div>
                   </div>
                   <span
-                    className={`font-display text-sm font-extrabold tabular-nums shrink-0 ${
+                    className={`font-display text-xs font-extrabold tabular-nums shrink-0 ${
                       isInc ? 'text-[#00A862]' : 'text-[#111111]'
                     }`}
                   >
@@ -291,11 +292,11 @@ export default function MobileOverview({
       </div>
 
       {/* 6. Quick Explore Tools Grid (2x4 App Launcher) */}
-      <div className="space-y-2">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555] px-0.5">
+      <div className="space-y-1.5">
+        <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#555555] px-0.5">
           All Money Tools
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           {[
             { id: 'networth', label: 'Banks & Net Worth', sub: `${(state.assets || []).length} accounts`, icon: Landmark, bg: 'bg-[#FFF3B0]' },
             { id: 'analytics', label: 'Analytics & PDF', sub: 'Charts & Report', icon: BarChart3, bg: 'bg-[#D1FAE5]' },
@@ -316,14 +317,14 @@ export default function MobileOverview({
                   triggerHaptic('light');
                   onSelectTab(tool.id);
                 }}
-                className={`rounded-2xl ${tool.bg} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 text-left flex items-center gap-2.5 cursor-pointer`}
+                className={`rounded-xl ${tool.bg} border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] p-2 text-left flex items-center gap-2 cursor-pointer`}
               >
-                <div className="w-9 h-9 rounded-xl bg-white border-2 border-[#111111] flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4 text-[#111111]" />
+                <div className="w-7 h-7 rounded-lg bg-white border-[1.5px] border-[#111111] flex items-center justify-center shrink-0">
+                  <Icon className="w-3.5 h-3.5 text-[#111111]" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#111111] truncate">{tool.label}</div>
-                  <div className="text-[10px] font-bold text-[#444444] truncate">{tool.sub}</div>
+                  <div className="text-[11px] font-extrabold text-[#111111] truncate leading-tight">{tool.label}</div>
+                  <div className="text-[9px] font-bold text-[#444444] truncate mt-0.5">{tool.sub}</div>
                 </div>
               </motion.button>
             );

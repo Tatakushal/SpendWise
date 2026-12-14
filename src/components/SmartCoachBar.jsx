@@ -325,6 +325,7 @@ export default function SmartCoachBar({
   netWorthData,
   currencySymbol = '₹',
   onExecuteParsed,
+  compact = false,
 }) {
   const [query, setQuery] = useState('');
   const [showGuide, setShowGuide] = useState(false);
@@ -417,6 +418,72 @@ export default function SmartCoachBar({
     setBucketOverride(null);
     setSwapTransfer(false);
   };
+
+  if (compact) {
+    return (
+      <div className="space-y-1.5">
+        <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
+          <div className="relative flex-1 min-w-0">
+            <Zap className="w-3.5 h-3.5 text-[#4F6BFF] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setBucketOverride(null);
+                setSwapTransfer(false);
+              }}
+              placeholder={listening ? 'Listening...' : 'Type or speak: "swiggy 450", "got 5k"'}
+              className="w-full rounded-xl border-[1.5px] border-[#111111] bg-white shadow-[2px_2px_0px_#111111] pl-8 pr-9 py-2 text-xs font-semibold text-[#111111] placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#4F6BFF]"
+            />
+            {speechSupported && (
+              <button
+                type="button"
+                onClick={toggleVoice}
+                aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg border border-[#111111] flex items-center justify-center transition cursor-pointer ${
+                  listening
+                    ? 'bg-[#FF4D6D] text-white animate-pulse'
+                    : 'bg-[#FFD84D] text-[#111111]'
+                }`}
+              >
+                {listening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={!parsed}
+            aria-label="Log smart entry"
+            className="w-9 h-9 rounded-xl bg-[#00D67D] text-[#111111] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center shrink-0 disabled:opacity-40 cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </button>
+        </form>
+
+        {voiceError && (
+          <div className="text-[10px] font-bold text-[#FF4D6D] px-1">{voiceError}</div>
+        )}
+
+        {parsed && (
+          <div className="rounded-xl bg-[#D1FAE5] border-[1.5px] border-[#111111] px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#111111]">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#00875A] shrink-0" />
+            <span className="truncate">
+              {parsed.kind === 'transaction'
+                ? `${parsed.title} · ${currencySymbol}${parsed.amount.toLocaleString()} (${parsed.bucket.toUpperCase()})`
+                : parsed.kind === 'transfer'
+                ? `Transfer ${currencySymbol}${parsed.amount.toLocaleString()}: ${parsed.fromLabel} → ${parsed.toLabel}`
+                : parsed.kind === 'goal'
+                ? `Goal: ${parsed.title} (${currencySymbol}${parsed.amount.toLocaleString()})`
+                : parsed.kind === 'habit'
+                ? `Habit: ${parsed.title}`
+                : `${parsed.title || parsed.person || 'Ready'} · ${currencySymbol}${(parsed.amount || parsed.principal || 0).toLocaleString()}`}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <motion.div

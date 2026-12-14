@@ -435,17 +435,15 @@ html.dark-ink .ambient-dot-grid {
 
 /* Mobile & Tablet Native Safe-Area Insets (iPhone Notch, Dynamic Island, Android Status/Camera Bar) */
 .safe-top-bar {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-@media (max-width: 1023px) {
-  .safe-top-bar {
-    padding-top: max(2.25rem, calc(env(safe-area-inset-top) + 0.75rem));
-  }
+html.native-app .safe-top-bar {
+  padding-top: max(2rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
 }
 
 .safe-bottom-bar {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
 }
 
 .safe-area-pad {
@@ -462,18 +460,34 @@ html.dark-ink .ambient-dot-grid {
   }
 }
 
-@media (max-width: 639px) {
+/* Native-Proportioned Mobile Scale (< 768px) */
+@media (max-width: 767px) {
+  html {
+    font-size: 14px;
+  }
+
   .glass-panel {
-    box-shadow: 3px 3px 0px #111111;
+    border-width: 1.5px;
+    box-shadow: 2.5px 2.5px 0px #111111;
   }
 
   .glass-subpanel {
+    border-width: 1.5px;
     box-shadow: 2px 2px 0px #111111;
   }
 
-  input,
-  select,
-  textarea {
-    font-size: 16px;
+  .neo-shadow {
+    border-width: 1.5px;
+    box-shadow: 2.5px 2.5px 0px #111111;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
