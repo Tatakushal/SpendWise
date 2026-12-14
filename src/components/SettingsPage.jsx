@@ -21,6 +21,7 @@ import {
 import { CURRENCIES } from '../data/demoData';
 import { generateSaltHex, derivePasswordHash } from '../utils/security';
 import { isWebAuthnSupported } from '../lib/webauthn';
+import { readReminderConfig, configureDailyExpenseReminder } from '../lib/nativeBridge';
 import SpotlightCard from './SpotlightCard';
 import DayOfMonthPicker from './DayOfMonthPicker';
 
@@ -54,6 +55,8 @@ export default function SettingsPage({
   const [pinInput, setPinInput] = useState('');
   const [biometricOpt, setBiometricOpt] = useState(Boolean(appLockConfig?.biometricEnabled));
   const [pinMsg, setPinMsg] = useState('');
+  const [reminderCfg, setReminderCfg] = useState(() => readReminderConfig());
+  const [reminderMsg, setReminderMsg] = useState('');
   const [backupMsg, setBackupMsg] = useState('');
   const [verifyMsg, setVerifyMsg] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -493,6 +496,58 @@ export default function SettingsPage({
             {pinMsg}
           </div>
         )}
+
+        {/* Daily Expense Reminder Toggle */}
+        <div className="pt-4 border-t-2 border-[#111111]/15 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="font-display text-sm font-extrabold text-[#111111]">
+              Daily Expense Reminder
+            </h4>
+            <p className="text-[11px] font-medium text-[#555555]">
+              Gentle daily nudge to log spending & protect your Habit Score.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={reminderCfg.hour}
+              onChange={async (e) => {
+                const nextHour = Number(e.target.value);
+                const next = { ...reminderCfg, hour: nextHour };
+                setReminderCfg(next);
+                if (next.enabled) {
+                  const res = await configureDailyExpenseReminder(next);
+                  setReminderMsg(res.message);
+                }
+              }}
+              className="rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-2.5 py-1.5 text-xs font-bold text-[#111111]"
+            >
+              <option value={20}>8:00 PM</option>
+              <option value={21}>9:00 PM</option>
+              <option value={22}>10:00 PM</option>
+            </select>
+            <button
+              type="button"
+              onClick={async () => {
+                const next = { ...reminderCfg, enabled: !reminderCfg.enabled };
+                setReminderCfg(next);
+                const res = await configureDailyExpenseReminder(next);
+                setReminderMsg(res.message);
+              }}
+              className={`rounded-xl border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                reminderCfg.enabled
+                  ? 'bg-[#00D67D] text-[#111111]'
+                  : 'bg-white hover:bg-[#FFD84D] text-[#111111]'
+              }`}
+            >
+              {reminderCfg.enabled ? 'On' : 'Enable'}
+            </button>
+          </div>
+          {reminderMsg && (
+            <div className="w-full text-[11px] font-bold text-[#111111] bg-[#FFF3B0] border border-[#111111] rounded-xl px-3 py-1.5">
+              {reminderMsg}
+            </div>
+          )}
+        </div>
       </SpotlightCard>
 
       {/* 6. Danger Zone: Permanently Delete Account */}

@@ -38,6 +38,24 @@ const POPULAR_BANKS = [
   'Other Bank',
 ];
 
+const PRESETS_KEY = 'spendwise_quick_presets_v1';
+const CUSTOM_CATS_KEY = 'spendwise_custom_categories_v1';
+const DEFAULT_PRESETS = [
+  { id: 'p-chai', title: 'Chai / Coffee', amount: 30, bucket: 'want', category: 'Dining & Hangouts' },
+  { id: 'p-metro', title: 'Metro / Auto', amount: 50, bucket: 'need', category: 'Transport' },
+  { id: 'p-lunch', title: 'Lunch / Mess', amount: 150, bucket: 'need', category: 'Food & Groceries' },
+  { id: 'p-groc', title: 'Groceries', amount: 300, bucket: 'need', category: 'Food & Groceries' },
+];
+
+function readJsonStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const INCOME_CATEGORIES = [
   'Salary / Paycheck',
   'Pocket Money / Allowance',
@@ -76,6 +94,10 @@ export default function QuickAddModal({
   const [txCategory, setTxCategory] = useState('');
   const [txAccountId, setTxAccountId] = useState('');
   const [txDate, setTxDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [presets, setPresets] = useState(() => readJsonStore(PRESETS_KEY, DEFAULT_PRESETS));
+  const [customCats, setCustomCats] = useState(() => readJsonStore(CUSTOM_CATS_KEY, []));
+  const [addingCustomCat, setAddingCustomCat] = useState(false);
+  const [newCatInput, setNewCatInput] = useState('');
 
   // Transfer state
   const [fromAccId, setFromAccId] = useState(() => assets[0]?.id || '');
@@ -106,9 +128,41 @@ export default function QuickAddModal({
   const effectiveBucket = tab === 'income' ? 'income' : expenseBucket;
 
   const txCategories = useMemo(() => {
-    if (effectiveBucket === 'income') return INCOME_CATEGORIES;
-    return benchmark?.persona?.categories?.[effectiveBucket] || ['General'];
-  }, [effectiveBucket, benchmark]);
+    const base =
+      effectiveBucket === 'income'
+        ? INCOME_CATEGORIES
+        : benchmark?.persona?.categories?.[effectiveBucket] || ['General'];
+    return [...new Set([...base, ...customCats])];
+  }, [effectiveBucket, benchmark, customCats]);
+
+  const handleSavePreset = () => {
+    if (!txTitle.trim() || !txAmount || Number(txAmount) <= 0) return;
+    const item = {
+      id: `p-${Date.now()}`,
+      title: txTitle.trim().slice(0, 32),
+      amount: Number(txAmount),
+      bucket: effectiveBucket === 'income' ? 'need' : effectiveBucket,
+      category: activeTxCategory,
+    };
+    const next = [item, ...presets.filter((p) => p.title.toLowerCase() !== item.title.toLowerCase())].slice(0, 8);
+    setPresets(next);
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const handleAddCustomCategory = () => {
+    const clean = newCatInput.trim().slice(0, 32);
+    if (!clean) return;
+    const next = [...new Set([...customCats, clean])];
+    setCustomCats(next);
+    setTxCategory(clean);
+    setNewCatInput('');
+    setAddingCustomCat(false);
+    try {
+      localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(next));
+    } catch {}
+  };
 
   const activeTxCategory = txCategories.includes(txCategory) ? txCategory : txCategories[0];
 
@@ -278,10 +332,30 @@ export default function QuickAddModal({
                 className="space-y-3"
               >
                 {tab === 'expense' && (
-                  <div>
-                    <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
-                      Expense Type *
-                    </label>
+                  <div className="space-y-2">
+                    {/* 1-Tap Favorite Presets */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                      {presets.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            setTxTitle(p.title);
+                            setTxAmount(String(p.amount));
+                            setExpenseBucket(p.bucket || 'need');
+                            if (p.category) setTxCategory(p.category);
+                          }}
+                          className="shrink-0 rounded-full bg-[#FFF9E6] hover:bg-[#FFD84D] border border-[#111111] px-2.5 py-1 text-[10px] font-extrabold text-[#111111] transition cursor-pointer"
+                        >
+                          {p.title} · {currencySymbol}{p.amount}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
+                        Expense Type *
+                      </label>
                     <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {[
                         { id: 'need', label: 'Need', full: 'Need (Essential)', active: 'bg-[#111111] text-white' },
@@ -303,6 +377,7 @@ export default function QuickAddModal({
                         </button>
                       ))}
                     </div>
+                  </div>
                   </div>
                 )}
 
@@ -339,18 +414,46 @@ export default function QuickAddModal({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
-                      {tab === 'income' ? 'Income Source' : 'Category'}
-                    </label>
-                    <select
-                      value={activeTxCategory}
-                      onChange={(e) => setTxCategory(e.target.value)}
-                      className="w-full rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-3 py-2 text-xs font-bold"
-                    >
-                      {txCategories.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">
+                        {tab === 'income' ? 'Income Source' : 'Category'}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setAddingCustomCat((v) => !v)}
+                        className="text-[10px] font-extrabold text-[#4F6BFF] hover:underline cursor-pointer"
+                      >
+                        {addingCustomCat ? 'Cancel' : '+ Custom'}
+                      </button>
+                    </div>
+                    {addingCustomCat ? (
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          value={newCatInput}
+                          onChange={(e) => setNewCatInput(e.target.value)}
+                          placeholder="e.g. Gym, Pet Care"
+                          className="flex-1 min-w-0 rounded-xl border-2 border-[#111111] bg-white px-2.5 py-1.5 text-xs font-bold"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddCustomCategory}
+                          className="rounded-xl bg-[#00D67D] border-2 border-[#111111] px-2.5 py-1.5 text-[11px] font-extrabold text-[#111111] cursor-pointer"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    ) : (
+                      <select
+                        value={activeTxCategory}
+                        onChange={(e) => setTxCategory(e.target.value)}
+                        className="w-full rounded-xl border-2 border-[#111111] bg-[#FFF9E6] px-3 py-2 text-xs font-bold"
+                      >
+                        {txCategories.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
@@ -384,19 +487,31 @@ export default function QuickAddModal({
                   </div>
                 )}
 
-                <button
-                  type="submit"
-                  className={`w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#111111] shadow-[3px_3px_0px_#111111] py-2.5 text-sm font-extrabold transition cursor-pointer ${
-                    tab === 'income'
-                      ? 'bg-[#00D67D] hover:bg-[#FFD84D] text-[#111111]'
-                      : 'bg-[#FF6B35] hover:bg-[#111111] text-white'
-                  }`}
-                >
-                  <Plus className="w-4 h-4" />
-                  {tab === 'income'
-                    ? 'Add Income to Selected Account'
-                    : `Log ${expenseBucket === 'need' ? 'Need' : expenseBucket === 'want' ? 'Want' : 'Savings'} Entry`}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 border-[#111111] shadow-[3px_3px_0px_#111111] py-2.5 text-sm font-extrabold transition cursor-pointer ${
+                      tab === 'income'
+                        ? 'bg-[#00D67D] hover:bg-[#FFD84D] text-[#111111]'
+                        : 'bg-[#FF6B35] hover:bg-[#111111] text-white'
+                    }`}
+                  >
+                    <Plus className="w-4 h-4" />
+                    {tab === 'income'
+                      ? 'Add Income'
+                      : `Log ${expenseBucket === 'need' ? 'Need' : expenseBucket === 'want' ? 'Want' : 'Savings'}`}
+                  </button>
+                  {tab === 'expense' && txTitle.trim() && Number(txAmount) > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleSavePreset}
+                      title="Save as 1-tap preset"
+                      className="rounded-xl border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[3px_3px_0px_#111111] px-3 py-2.5 text-xs font-extrabold text-[#111111] shrink-0 cursor-pointer"
+                    >
+                      Save Preset
+                    </button>
+                  )}
+                </div>
               </motion.form>
             )}
 

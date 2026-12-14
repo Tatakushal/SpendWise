@@ -15,6 +15,7 @@ import {
 import SpotlightCard from './SpotlightCard';
 import AnimatedNumber from './AnimatedNumber';
 import { openMonthlyReportCard } from '../utils/monthlyReport';
+import { shareOrDownloadWrappedCard } from '../utils/shareWrappedCard';
 
 const CAT_COLORS = [
   '#00D67D',
@@ -193,6 +194,23 @@ export default function AnalyticsPanel({
             >
               <FileDown className="w-3.5 h-3.5" />
               Download CSV
+            </motion.button>
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              type="button"
+              onClick={() =>
+                shareOrDownloadWrappedCard({
+                  state,
+                  scoreData,
+                  netWorthData,
+                  profileName: state?.settings?.profileName || 'SpendWise',
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Monthly Wrapped
             </motion.button>
             <motion.button
               whileHover={{ y: -2 }}
