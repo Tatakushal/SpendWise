@@ -218,42 +218,43 @@ export default function OnboardingWizard({
   const selectablePersonas = Object.values(PERSONAS).filter((p) => p.id !== 'custom');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/75 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-stretch lg:items-center justify-center bg-[#111111]/75 backdrop-blur-sm p-0 lg:p-5 overflow-hidden lg:overflow-y-auto">
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="w-full max-w-5xl rounded-3xl bg-[#FFFDF5] text-[#111111] border-2 border-[#111111] shadow-[8px_8px_0px_#111111] overflow-hidden my-auto"
+        className="w-full max-w-5xl h-[100dvh] lg:h-auto rounded-none lg:rounded-3xl bg-[#FFFDF5] text-[#111111] lg:border-2 border-[#111111] lg:shadow-[8px_8px_0px_#111111] overflow-hidden flex flex-col lg:my-auto"
       >
         {/* TOP NEO-BRUTALIST HEADER BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b-2 border-[#111111] bg-[#FFD84D]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#FFFFFF] flex items-center justify-center text-[#FFD84D]">
-              <Sparkles className="w-5 h-5" />
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b-2 border-[#111111] bg-[#FFD84D] safe-top-bar shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#FFFFFF] flex items-center justify-center text-[#FFD84D] shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="font-display text-sm sm:text-base font-extrabold text-[#111111]">
-                {freshMode ? 'Personalize Your Fresh SpendWise Workspace' : 'Interactive SpendWise Demo Setup'}
+            <div className="min-w-0">
+              <div className="font-display text-xs sm:text-base font-extrabold text-[#111111] truncate">
+                {freshMode ? 'Personalize SpendWise' : 'SpendWise Demo Setup'}
               </div>
-              <div className="text-xs font-semibold text-[#111111]/80">
-                Step {safeStep + 1} of {activeSteps.length} · Watch your fair Finance & Emergency Fund formula morph live
+              <div className="text-[10px] sm:text-xs font-semibold text-[#111111]/80 truncate">
+                Step {safeStep + 1} of {activeSteps.length}
+                <span className="hidden sm:inline"> · Watch your fair formula morph live</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1">
               {activeSteps.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setStep(idx)}
-                  className={`h-2.5 rounded-full border-2 border-[#111111] transition-all cursor-pointer ${
+                  className={`h-2 sm:h-2.5 rounded-full border-2 border-[#111111] transition-all cursor-pointer ${
                     idx === safeStep
-                      ? 'w-8 bg-[#4F6BFF]'
+                      ? 'w-6 sm:w-8 bg-[#4F6BFF]'
                       : idx < safeStep
-                      ? 'w-3 bg-[#00D67D]'
-                      : 'w-3 bg-white'
+                      ? 'w-2.5 sm:w-3 bg-[#00D67D]'
+                      : 'w-2.5 sm:w-3 bg-white'
                   }`}
                   aria-label={`Go to step ${idx + 1}`}
                 />
@@ -262,18 +263,29 @@ export default function OnboardingWizard({
             <button
               type="button"
               onClick={onSkip}
-              className="inline-flex items-center gap-1 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-[#111111] transition cursor-pointer"
             >
-              {freshMode ? 'Skip' : 'Skip demo'}
+              Skip
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
+        {/* MOBILE-ONLY COMPACT LIVE SPLIT PILL (replaces tall bottom preview card on phones) */}
+        <div className="lg:hidden px-4 py-2 bg-[#111111] text-white flex items-center justify-between gap-2 text-[10px] font-extrabold shrink-0">
+          <span className="text-[#FFD84D] truncate">
+            {benchmark.persona.label}: {benchmark.targets.need}% Need · {benchmark.targets.want}% Want · {benchmark.targets.savings}% Save
+          </span>
+          <span className="rounded-md bg-[#00D67D] text-[#111111] px-2 py-0.5 shrink-0">
+            {netWorth.emergencyFund.targetMonths}mo Safety
+          </span>
+        </div>
+
         {/* MAIN SPLIT STUDIO */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT: INTERACTIVE QUESTION DECK */}
-          <div className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-6 bg-[#FFFDF5]">
+          <div className="lg:col-span-7 flex flex-col justify-between min-h-0 bg-[#FFFDF5]">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStep.id}
@@ -281,13 +293,13 @@ export default function OnboardingWizard({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -18 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="space-y-5"
+                className="space-y-4 sm:space-y-5"
               >
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
+                  <span className="hidden sm:inline-flex items-center rounded-full bg-[#00D67D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
                     Question {safeStep + 1} of {activeSteps.length}
                   </span>
-                  <h2 className="mt-2.5 font-display text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                  <h2 className="sm:mt-2.5 font-display text-xl sm:text-3xl font-extrabold text-[#111111] tracking-tight leading-tight">
                     {currentStep.title}
                   </h2>
                   <p className="mt-1 text-xs sm:text-sm font-medium text-[#444444]">
@@ -295,9 +307,9 @@ export default function OnboardingWizard({
                   </p>
                 </div>
 
-                {/* STEP 1: 2x3 ZERO-SCROLL NEO-BRUTALIST PERSONA GRID */}
+                {/* STEP 1: 2x3 ZERO-SCROLL NEO-BRUTALIST PERSONA GRID (2 cols on phone too!) */}
                 {currentStep.id === 'profession' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     {selectablePersonas.map((p) => {
                       const active = profile.profession === p.id;
                       const visual = PERSONA_VISUALS[p.id] || PERSONA_VISUALS.student;
@@ -309,22 +321,22 @@ export default function OnboardingWizard({
                           whileHover={{ y: -3, scale: 1.01 }}
                           whileTap={{ scale: 0.97 }}
                           onClick={() => selectProfession(p.id)}
-                          className={`text-left rounded-2xl border-2 border-[#111111] p-3.5 transition flex flex-col justify-between gap-2.5 cursor-pointer ${
+                          className={`text-left rounded-2xl border-2 border-[#111111] p-3 sm:p-3.5 transition flex flex-col justify-between gap-2 cursor-pointer ${
                             active
-                              ? `${visual.accent} ${visual.text} shadow-[4px_4px_0px_#111111]`
+                              ? `${visual.accent} ${visual.text} shadow-[3px_3px_0px_#111111] sm:shadow-[4px_4px_0px_#111111]`
                               : 'bg-white text-[#111111] hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#111111]'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-1.5">
                             <div
-                              className={`w-8 h-8 rounded-xl border-2 border-[#111111] flex items-center justify-center shrink-0 ${
+                              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 border-[#111111] flex items-center justify-center shrink-0 ${
                                 active ? 'bg-white text-[#111111]' : 'bg-[#FFF3B0] text-[#111111]'
                               }`}
                             >
-                              <Icon className="w-4 h-4" />
+                              <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             </div>
                             <span
-                              className={`rounded-full border-2 border-[#111111] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                              className={`hidden sm:inline-block rounded-full border-2 border-[#111111] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
                                 active ? 'bg-[#111111] text-[#FFD84D]' : 'bg-[#FFF9E6] text-[#111111]'
                               }`}
                             >
@@ -332,11 +344,11 @@ export default function OnboardingWizard({
                             </span>
                           </div>
                           <div>
-                            <div className="font-display text-sm font-extrabold leading-snug">
+                            <div className="font-display text-xs sm:text-sm font-extrabold leading-snug">
                               {p.label}
                             </div>
                             <div
-                              className={`text-[11px] mt-0.5 leading-snug ${
+                              className={`text-[10px] sm:text-[11px] mt-0.5 leading-snug line-clamp-2 ${
                                 active ? 'opacity-90 font-medium' : 'text-[#555555]'
                               }`}
                             >
@@ -623,9 +635,10 @@ export default function OnboardingWizard({
                 )}
               </motion.div>
             </AnimatePresence>
+            </div>
 
-            {/* FOOTER NAVIGATION */}
-            <div className="pt-4 border-t-2 border-[#111111]/15 flex items-center justify-between gap-3">
+            {/* STICKY FOOTER NAVIGATION (Thumb-zone on phones) */}
+            <div className="px-4 sm:px-6 lg:px-7 py-3.5 border-t-2 border-[#111111] bg-white lg:bg-transparent flex items-center justify-between gap-3 shrink-0 safe-bottom-bar">
               <button
                 type="button"
                 disabled={safeStep === 0}
@@ -642,9 +655,9 @@ export default function OnboardingWizard({
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => setStep((s) => Math.min(activeSteps.length - 1, s + 1))}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-2.5 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#4F6BFF] hover:bg-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer"
                 >
-                  Next Question
+                  Next
                   <ArrowRight className="w-4 h-4" />
                 </motion.button>
               ) : (
@@ -653,17 +666,17 @@ export default function OnboardingWizard({
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={handleFinish}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] px-6 py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#00D67D] hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] transition cursor-pointer"
                 >
-                  {freshMode ? 'Launch My Fresh Workspace' : 'Launch My Live Demo'}
+                  {freshMode ? 'Launch Workspace' : 'Launch Demo'}
                   <ArrowRight className="w-4 h-4" />
                 </motion.button>
               )}
             </div>
           </div>
 
-          {/* RIGHT: JET-INK NEO-BRUTALIST LIVE PARAMETER PREVIEW */}
-          <div className="lg:col-span-5 bg-[#111111] text-white p-6 sm:p-7 border-t-2 lg:border-t-0 lg:border-l-2 border-[#111111] flex flex-col justify-between gap-4 relative overflow-hidden">
+          {/* RIGHT: JET-INK NEO-BRUTALIST LIVE PARAMETER PREVIEW (Desktop/Tablet only so phones stay zero-scroll!) */}
+          <div className="hidden lg:flex lg:col-span-5 bg-[#111111] text-white p-6 sm:p-7 border-l-2 border-[#111111] flex-col justify-between gap-4 relative overflow-hidden">
             {/* Subtle yellow dot grid */}
             <div
               className="pointer-events-none absolute inset-0 opacity-12"
