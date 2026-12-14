@@ -444,16 +444,7 @@ export default function App() {
       'Income-agnostic Habit Finance Score (0–100) that morphs around your life stage. Track budgets, Net Worth, Emergency Fund, Loans, FDs & SIPs.';
     let pagePath = '/';
 
-    if (isAppLocked && appLockConfig?.enabled) {
-    return (
-      <AppLockScreen
-        config={appLockConfig}
-        onUnlock={() => setIsAppLocked(false)}
-      />
-    );
-  }
-
-  if (view === 'notfound') {
+    if (view === 'notfound') {
       pageTitle = '404 Page Not Found — SpendWise';
       pageDesc = 'The requested SpendWise page could not be found. Return to the Home page or Dashboard.';
       pagePath = '/404';
@@ -1066,7 +1057,10 @@ export default function App() {
                               <span className="text-xs font-bold opacity-70">/100</span>
                             </>
                           ),
-                          sub: scoreData.grade || 'Adaptive Rating',
+                          sub:
+                            typeof scoreData.grade === 'string'
+                              ? scoreData.grade
+                              : scoreData.grade?.label || 'Adaptive Rating',
                         },
                         {
                           label: 'Liquid Cash & Bank',
