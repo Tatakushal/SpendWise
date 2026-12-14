@@ -70,7 +70,7 @@ export default function AchievementsStrip({ state, scoreData, netWorthData, comp
         </div>
       </div>
 
-      <div className="flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <div className="flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
         {badges.map((b) => {
           const isSelected = selectedId === b.id;
           return (
@@ -85,11 +85,13 @@ export default function AchievementsStrip({ state, scoreData, netWorthData, comp
                   launchConfetti({ count: 24, sound: false });
                 }
               }}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#111111] px-2.5 py-1.5 text-[10.5px] font-extrabold transition cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-1.5 text-[10.5px] font-extrabold transition cursor-pointer ${
                 b.unlocked
-                  ? `${b.bg} text-[#111111] shadow-[2px_2px_0px_#111111]`
-                  : 'bg-[#FFFDF5] text-[#777777] opacity-75 border-dashed'
-              } ${isSelected ? 'ring-2 ring-[#4F6BFF]' : ''}`}
+                  ? `${b.bg} border-[#111111] text-[#111111] shadow-[2px_2px_0px_#111111]`
+                  : isSelected
+                  ? 'bg-[#DBEAFE] border-[#4F6BFF] text-[#111111]'
+                  : 'bg-[#FFFDF5] border-[#111111]/55 text-[#777777] border-dashed hover:border-[#111111]'
+              } ${isSelected && b.unlocked ? 'outline-2 outline-[#4F6BFF] outline-offset-1' : ''}`}
             >
               <span className="text-xs leading-none" aria-hidden="true">
                 {b.unlocked ? b.emoji : <Lock className="w-3 h-3 text-[#777777]" />}
