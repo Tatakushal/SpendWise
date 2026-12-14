@@ -111,23 +111,18 @@ const NAV_SECTIONS = [
     title: 'Core',
     items: [
       { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-      { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
-      { id: 'calendar', label: 'Financial Calendar', icon: CalendarDays },
-      { id: 'budget', label: 'Spending & Budget', icon: Wallet },
+      { id: 'budget', label: 'Budget', icon: Wallet },
+      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     ],
   },
   {
-    title: 'Wealth & People',
+    title: 'Wealth',
     items: [
-      { id: 'networth', label: 'Net Worth & Emergency', icon: Landmark },
-      { id: 'investments', label: 'Investments & SIPs', icon: TrendingUp },
-      { id: 'wealthlab', label: 'FIRE & Live FX Lab', icon: Flame },
-      { id: 'loans', label: 'Loans & EMIs', icon: Banknote },
-      { id: 'splits', label: 'Splits & Money Lent', icon: Users },
-      { id: 'spaces', label: 'Shared Spaces', icon: Users },
-      { id: 'goals', label: 'Goals & Habits', icon: Target },
-      { id: 'bills', label: 'Bills & Recurring', icon: Receipt },
-      { id: 'subscriptions', label: 'Subscriptions Burn', icon: Repeat },
+      { id: 'networth', label: 'Net Worth', icon: Landmark },
+      { id: 'loans', label: 'Loans', icon: Banknote },
+      { id: 'bills', label: 'Bills & Subs', icon: Receipt },
+      { id: 'goals', label: 'Goals', icon: Target },
+      { id: 'splits', label: 'Splits', icon: Users },
     ],
   },
   {
@@ -135,6 +130,21 @@ const NAV_SECTIONS = [
     items: [{ id: 'settings', label: 'Settings', icon: Settings }],
   },
 ];
+
+const ALL_ROUTE_TABS = [
+  'overview', 'budget', 'analytics', 'calendar',
+  'networth', 'investments', 'wealthlab',
+  'loans', 'bills', 'subscriptions',
+  'goals', 'splits', 'spaces', 'settings',
+];
+
+const TAB_PARENT = {
+  calendar: 'analytics',
+  investments: 'networth',
+  wealthlab: 'networth',
+  subscriptions: 'bills',
+  spaces: 'splits',
+};
 
 const NAV_TABS = NAV_SECTIONS.flatMap((s) => s.items);
 
@@ -444,7 +454,7 @@ export default function App() {
   const parseRoute = () => {
     const pathname = window.location.pathname || '/';
     const hash = window.location.hash || '';
-    const validTabIds = NAV_TABS.map((t) => t.id);
+    const validTabIds = ALL_ROUTE_TABS;
     const validLandingAnchors = ['', '#', '#/', '#proof', '#bento', '#workspace', '#why-fair', '#personas', '#devices', '#stories', '#faq', '#contact'];
     const isGithubPagesRoot =
       window.location.hostname.endsWith('github.io') && /^\/[^/]+\/?$/.test(pathname);
@@ -859,7 +869,7 @@ export default function App() {
                 </div>
                 {section.items.map((tab) => {
                   const Icon = tab.icon;
-                  const active = activeTab === tab.id;
+                  const active = activeTab === tab.id || TAB_PARENT[activeTab] === tab.id;
                   const badgeCount =
                     tab.id === 'loans'
                       ? state.debts.length + (state.lentLoans || []).length
@@ -974,7 +984,7 @@ export default function App() {
                 <Menu className="w-4 h-4" />
               </button>
               <h1 className="font-display text-sm sm:text-lg font-extrabold text-[#111111] truncate">
-                {NAV_TABS.find((t) => t.id === activeTab)?.label || 'Overview'}
+                {NAV_TABS.find((t) => t.id === (TAB_PARENT[activeTab] || activeTab))?.label || 'Overview'}
               </h1>
               <button
                 type="button"
@@ -1401,68 +1411,76 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'investments' && (
+              {(activeTab === 'networth' || activeTab === 'investments' || activeTab === 'wealthlab') && (
                 <div className="space-y-6">
-                  <InvestmentsPanel
-                    sips={state.sips || []}
-                    currencySymbol={settings.currencySymbol}
-                    onAddSip={(s) => {
-                      addSip(s);
-                      fireToast('Investment Added!', s.name, 'spark');
-                    }}
-                    onLogSipContribution={(id) => {
-                      logSipContribution(id);
-                      fireToast('Deposit Logged!', 'Added to portfolio & synced with Main Account', 'spark');
-                    }}
-                    onDeleteSip={deleteSip}
-                  />
-                  {['salaried', 'freelancer', 'family', 'custom'].includes(activeProfession) && (
-                    <TaxPlannerPanel state={state} currencySymbol={settings.currencySymbol} />
+                  <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9E6] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-1.5">
+                    {[
+                      { id: 'networth', label: 'Accounts & Runway' },
+                      { id: 'investments', label: 'Investments & SIPs' },
+                      { id: 'wealthlab', label: 'FIRE & Live FX' },
+                    ].map((sub) => (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => handleSelectTab(sub.id)}
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                          activeTab === sub.id
+                            ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]'
+                            : 'text-[#444444] hover:text-[#111111]'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeTab === 'networth' && (
+                    <>
+                      <FlipCardDeck
+                        state={state}
+                        scoreData={scoreData}
+                        netWorthData={netWorthData}
+                        currencySymbol={settings.currencySymbol}
+                      />
+                      <NetWorthPanel
+                        assets={state.assets || []}
+                        netWorthData={netWorthData}
+                        currencySymbol={settings.currencySymbol}
+                        onAddAsset={handleAddAsset}
+                        onDeleteAsset={deleteAsset}
+                      />
+                    </>
                   )}
-                </div>
-              )}
 
-              {activeTab === 'calendar' && (
-                <CalendarPanel state={state} currencySymbol={settings.currencySymbol} />
-              )}
+                  {activeTab === 'investments' && (
+                    <>
+                      <InvestmentsPanel
+                        sips={state.sips || []}
+                        currencySymbol={settings.currencySymbol}
+                        onAddSip={(s) => {
+                          addSip(s);
+                          fireToast('Investment Added!', s.name, 'spark');
+                        }}
+                        onLogSipContribution={(id) => {
+                          logSipContribution(id);
+                          fireToast('Deposit Logged!', 'Added to portfolio & synced with Main Account', 'spark');
+                        }}
+                        onDeleteSip={deleteSip}
+                      />
+                      {['salaried', 'freelancer', 'family', 'custom'].includes(activeProfession) && (
+                        <TaxPlannerPanel state={state} currencySymbol={settings.currencySymbol} />
+                      )}
+                    </>
+                  )}
 
-              {activeTab === 'networth' && (
-                <div className="space-y-6">
-                  {/* Smart Money Coach Live Insights */}
-                  <InsightsStrip
-                    insights={generateSmartInsights(state, scoreData, netWorthData)}
-                    onNavigateTab={(tabId) => handleSelectTab(tabId)}
-                    onOpenQuickAdd={(q) => setQuickAddTab(q)}
-                  />
-
-                  {/* Gamified Money Milestones & Badges */}
-                  <AchievementsStrip
-                    state={state}
-                    scoreData={scoreData}
-                    netWorthData={netWorthData}
-                  />
-
-                  <SmartCoachBar
-                    assets={state.assets || []}
-                    scoreData={scoreData}
-                    netWorthData={netWorthData}
-                    currencySymbol={settings.currencySymbol}
-                    onExecuteParsed={handleSmartExecute}
-                  />
-
-                  <FlipCardDeck
-                    state={state}
-                    scoreData={scoreData}
-                    netWorthData={netWorthData}
-                    currencySymbol={settings.currencySymbol}
-                  />
-                  <NetWorthPanel
-                    assets={state.assets || []}
-                    netWorthData={netWorthData}
-                    currencySymbol={settings.currencySymbol}
-                    onAddAsset={handleAddAsset}
-                    onDeleteAsset={deleteAsset}
-                  />
+                  {activeTab === 'wealthlab' && (
+                    <WealthLabPanel
+                      state={state}
+                      netWorthData={netWorthData}
+                      currencySymbol={settings.currencySymbol}
+                      onAddTransaction={handleAddTx}
+                    />
+                  )}
                 </div>
               )}
 
@@ -1552,138 +1570,172 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'analytics' && (
-                <AnalyticsPanel
-                  state={state}
-                  scoreData={scoreData}
-                  netWorthData={netWorthData}
-                  currencySymbol={settings.currencySymbol}
-                  onOpenImport={() => setImportModalOpen(true)}
-                />
-              )}
-
-              {activeTab === 'splits' && (
+              {(activeTab === 'analytics' || activeTab === 'calendar') && (
                 <div className="space-y-6">
-                  <MoneyLentPanel
-                    lentLoans={state.lentLoans || []}
-                    currencySymbol={settings.currencySymbol}
-                    onAddLentLoan={(l) => {
-                      addLentLoan(l);
-                      fireToast(
-                        'Lent Loan Tracked!',
-                        `${l.borrower} · ${settings.currencySymbol}${Number(l.principal).toLocaleString()} @ ${l.interestRate}%`,
-                        'check'
-                      );
-                    }}
-                    onRecordLentPayment={(loanId, payment) => {
-                      recordLentPayment(loanId, payment);
-                      fireToast(
-                        'Repayment Received!',
-                        `+${settings.currencySymbol}${Number(payment.amount).toLocaleString()} added to Main Account`,
-                        'spark'
-                      );
-                    }}
-                    onDeleteLentPayment={deleteLentPayment}
-                    onDeleteLentLoan={deleteLentLoan}
-                  />
-                  <SplitsPanel
-                    splits={state.splits || []}
-                    currencySymbol={settings.currencySymbol}
-                    onAddSplit={(s) => {
-                      addSplit(s);
-                      fireToast('Split Added!', `${s.person} · ${settings.currencySymbol}${s.amount}`, 'check');
-                    }}
-                    onToggleSplitSettled={(id, syncCash) => {
-                      toggleSplitSettled(id, syncCash);
-                      fireToast('Split Settled!', 'Synced straight into your Main Account', 'spark');
-                    }}
-                    onDeleteSplit={deleteSplit}
-                  />
+                  <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9E6] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-1.5">
+                    {[
+                      { id: 'analytics', label: 'Charts & PDF' },
+                      { id: 'calendar', label: 'Financial Calendar' },
+                    ].map((sub) => (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => handleSelectTab(sub.id)}
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                          activeTab === sub.id
+                            ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]'
+                            : 'text-[#444444] hover:text-[#111111]'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                  {activeTab === 'analytics' ? (
+                    <AnalyticsPanel
+                      state={state}
+                      scoreData={scoreData}
+                      netWorthData={netWorthData}
+                      currencySymbol={settings.currencySymbol}
+                      onOpenImport={() => setImportModalOpen(true)}
+                    />
+                  ) : (
+                    <CalendarPanel state={state} currencySymbol={settings.currencySymbol} />
+                  )}
                 </div>
               )}
 
-              {activeTab === 'bills' && (
+              {(activeTab === 'splits' || activeTab === 'spaces') && (
                 <div className="space-y-6">
-                  <CreditCardsPanel
-                    creditCards={state.creditCards || []}
-                    currencySymbol={settings.currencySymbol}
-                    onAddCard={(c) => {
-                      addCreditCard(c);
-                      fireToast('Credit Card Added!', c.name, 'check');
-                    }}
-                    onAddSpend={(id, amt) => {
-                      addCreditCardSpend(id, amt);
-                      fireToast('Card Spend Logged!', `+${settings.currencySymbol}${amt.toLocaleString()}`, 'check');
-                    }}
-                    onPayBill={(id) => {
-                      payCreditCardBill(id);
-                      fireToast('Credit Card Bill Paid!', 'Deducted from Bank & utilization reset to 0%', 'spark');
-                    }}
-                    onDeleteCard={deleteCreditCard}
-                  />
-                  <RecurringPanel
-                    recurring={state.recurring || []}
-                    currencySymbol={settings.currencySymbol}
-                    onAddRecurring={(r) => {
-                      addRecurring(r);
-                      fireToast('Recurring Rule Added!', `${r.title} (Day ${r.dayOfMonth})`, 'check');
-                    }}
-                    onToggleRecurring={toggleRecurring}
-                    onDeleteRecurring={deleteRecurring}
-                    onRunDueNow={() => {
-                      const count = runRecurringDue();
-                      if (count > 0) {
-                        fireToast('Auto-Logged Due Entries!', `${count} recurring item${count > 1 ? 's' : ''} synced`, 'spark');
-                      }
-                    }}
-                  />
-                  <BillsDebtsPanel
-                    bills={state.bills}
-                    debts={state.debts}
-                    benchmark={scoreData.benchmark}
-                    currencySymbol={settings.currencySymbol}
-                    onAddBill={addBill}
-                    onToggleBill={handleToggleBill}
-                    onDeleteBill={deleteBill}
-                    onAddDebt={addDebt}
-                    onToggleDebtPaid={toggleDebtPaid}
-                    onDeleteDebt={deleteDebt}
-                  />
+                  <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9E6] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-1.5">
+                    {[
+                      { id: 'splits', label: '1-to-1 Splits' },
+                      { id: 'spaces', label: 'Shared Spaces' },
+                    ].map((sub) => (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => handleSelectTab(sub.id)}
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                          activeTab === sub.id
+                            ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]'
+                            : 'text-[#444444] hover:text-[#111111]'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                  {activeTab === 'splits' ? (
+                    <SplitsPanel
+                      splits={state.splits || []}
+                      currencySymbol={settings.currencySymbol}
+                      onAddSplit={(s) => {
+                        addSplit(s);
+                        fireToast('Split Added!', `${s.person} · ${settings.currencySymbol}${s.amount}`, 'check');
+                      }}
+                      onToggleSplitSettled={(id, syncCash) => {
+                        toggleSplitSettled(id, syncCash);
+                        fireToast('Split Settled!', 'Synced straight into your Main Account', 'spark');
+                      }}
+                      onDeleteSplit={deleteSplit}
+                    />
+                  ) : (
+                    <SharedSpacesPanel
+                      user={user}
+                      currencySymbol={settings.currencySymbol}
+                      onToast={fireToast}
+                    />
+                  )}
                 </div>
               )}
 
-              {activeTab === 'spaces' && (
-                <SharedSpacesPanel
-                  user={user}
-                  currencySymbol={settings.currencySymbol}
-                  onToast={fireToast}
-                />
-              )}
-
-              {activeTab === 'subscriptions' && (
-                <SubscriptionsPanel
-                  user={user}
-                  currencySymbol={settings.currencySymbol}
-                  onLogSubscription={(sub) => {
-                    handleAddTx({
-                      title: `${sub.name} Subscription`,
-                      amount: sub.amount,
-                      type: 'expense',
-                      bucket: 'want',
-                      category: 'Subscriptions',
-                      date: new Date().toISOString().slice(0, 10),
-                    });
-                  }}
-                />
-              )}
-
-              {activeTab === 'wealthlab' && (
-                <WealthLabPanel
-                  state={state}
-                  netWorthData={netWorthData}
-                  currencySymbol={settings.currencySymbol}
-                  onAddTransaction={handleAddTx}
-                />
+              {(activeTab === 'bills' || activeTab === 'subscriptions') && (
+                <div className="space-y-6">
+                  <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9E6] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-1.5">
+                    {[
+                      { id: 'bills', label: 'Bills, Cards & Recurring' },
+                      { id: 'subscriptions', label: 'Subscriptions Burn' },
+                    ].map((sub) => (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => handleSelectTab(sub.id)}
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                          activeTab === sub.id
+                            ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]'
+                            : 'text-[#444444] hover:text-[#111111]'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                  {activeTab === 'bills' ? (
+                    <>
+                      <CreditCardsPanel
+                        creditCards={state.creditCards || []}
+                        currencySymbol={settings.currencySymbol}
+                        onAddCard={(c) => {
+                          addCreditCard(c);
+                          fireToast('Credit Card Added!', c.name, 'check');
+                        }}
+                        onAddSpend={(id, amt) => {
+                          addCreditCardSpend(id, amt);
+                          fireToast('Card Spend Logged!', `+${settings.currencySymbol}${amt.toLocaleString()}`, 'check');
+                        }}
+                        onPayBill={(id) => {
+                          payCreditCardBill(id);
+                          fireToast('Credit Card Bill Paid!', 'Deducted from Bank & utilization reset to 0%', 'spark');
+                        }}
+                        onDeleteCard={deleteCreditCard}
+                      />
+                      <RecurringPanel
+                        recurring={state.recurring || []}
+                        currencySymbol={settings.currencySymbol}
+                        onAddRecurring={(r) => {
+                          addRecurring(r);
+                          fireToast('Recurring Rule Added!', `${r.title} (Day ${r.dayOfMonth})`, 'check');
+                        }}
+                        onToggleRecurring={toggleRecurring}
+                        onDeleteRecurring={deleteRecurring}
+                        onRunDueNow={() => {
+                          const count = runRecurringDue();
+                          if (count > 0) {
+                            fireToast('Auto-Logged Due Entries!', `${count} recurring item${count > 1 ? 's' : ''} synced`, 'spark');
+                          }
+                        }}
+                      />
+                      <BillsDebtsPanel
+                        bills={state.bills}
+                        debts={state.debts}
+                        benchmark={scoreData.benchmark}
+                        currencySymbol={settings.currencySymbol}
+                        onAddBill={addBill}
+                        onToggleBill={handleToggleBill}
+                        onDeleteBill={deleteBill}
+                        onAddDebt={addDebt}
+                        onToggleDebtPaid={toggleDebtPaid}
+                        onDeleteDebt={deleteDebt}
+                      />
+                    </>
+                  ) : (
+                    <SubscriptionsPanel
+                      user={user}
+                      currencySymbol={settings.currencySymbol}
+                      onLogSubscription={(sub) => {
+                        handleAddTx({
+                          title: `${sub.name} Subscription`,
+                          amount: sub.amount,
+                          type: 'expense',
+                          bucket: 'want',
+                          category: 'Subscriptions',
+                          date: new Date().toISOString().slice(0, 10),
+                        });
+                      }}
+                    />
+                  )}
+                </div>
               )}
 
               {activeTab === 'settings' && (
