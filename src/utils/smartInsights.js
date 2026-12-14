@@ -118,6 +118,11 @@ export function generateSmartInsights(state, scoreData, netWorthData) {
   // 6. Emergency Fund / Surplus Suggestion
   const liquid = Number(netWorthData?.liquidAssets) || 0;
   const targetEf = Number(netWorthData?.emergencyFund?.targetAmount) || 0;
+  const targetMo =
+    netWorthData?.emergencyFund?.recommendedMonths ||
+    netWorthData?.emergencyFund?.targetMonths ||
+    netWorthData?.emergencyFund?.months ||
+    6;
   if (targetEf > 0 && liquid < targetEf && insights.length < 3) {
     const gap = targetEf - liquid;
     insights.push({
@@ -125,7 +130,7 @@ export function generateSmartInsights(state, scoreData, netWorthData) {
       tone: 'lilac',
       badge: 'SAFETY NET',
       title: `${fmt(gap)} left to hit full runway`,
-      body: `Building your Emergency Fund to ${netWorthData.emergencyFund.targetMonths} months shields you from surprise expenses.`,
+      body: `Building your Emergency Fund to ${targetMo} months shields you from surprise expenses.`,
       ctaLabel: 'Net Worth',
       actionType: 'tab',
       actionTarget: 'networth',
