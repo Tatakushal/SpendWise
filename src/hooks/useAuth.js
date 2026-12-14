@@ -10,12 +10,15 @@ import {
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   updateProfile,
   sendPasswordResetEmail,
   sendEmailVerification,
 } from 'firebase/auth';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
+import { isNativeApp } from '../lib/nativeBridge';
 import { doc, deleteDoc } from 'firebase/firestore';
 import {
   isWebAuthnSupported,
@@ -88,6 +91,9 @@ export function useAuth() {
       } catch {}
       setLoading(false);
     });
+
+    // Complete any pending native mobile Google redirect sign-in
+    getRedirectResult(auth).catch(() => {});
 
     return () => unsubscribe();
   }, []);
@@ -259,6 +265,10 @@ export function useAuth() {
     setAuthError('');
     setAuthErrorCode('');
     try {
+      if (isNativeApp()) {
+        await signInWithRedirect(auth, googleProvider);
+        return { user: null, isNewUser: false, redirected: true };
+      }
       const cred = await signInWithPopup(auth, googleProvider);
       const isNew = Boolean(getAdditionalUserInfo(cred)?.isNewUser);
       if (intent === 'login' && isNew) {
