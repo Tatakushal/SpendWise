@@ -794,41 +794,46 @@ export default function App() {
       <ScrollProgressBar />
       <AmbientBackground />
 
-      {/* Minimal Desktop Sidebar (hidden on phones/tablets) */}
-      <aside className="hidden lg:flex relative z-30 w-56 shrink-0 border-r border-[#E5E5E0] bg-white flex-col justify-between sticky top-0 h-screen">
-        <div className="p-4 space-y-6 overflow-y-auto">
+      {/* Neat Fintech Pop Desktop Sidebar (7 focused tabs) */}
+      <aside className="hidden lg:flex relative z-30 w-60 shrink-0 border-r-2 border-[#111111] bg-[#FFFDF5] flex-col justify-between sticky top-0 h-screen">
+        <div className="p-4 space-y-5 overflow-y-auto">
           {/* Brand */}
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => navigateTo('landing')}
               title="Back to Landing Page"
-              className="flex items-center gap-2 text-left cursor-pointer"
+              className="flex items-center gap-2.5 text-left cursor-pointer"
             >
               <img
                 src="./icon.svg"
                 alt="SpendWise logo"
-                className="w-8 h-8 rounded-lg shrink-0"
+                className="w-9 h-9 rounded-xl shadow-[2.5px_2.5px_0px_#111111] shrink-0"
               />
-              <span className="font-display text-sm font-bold tracking-tight text-[#111111]">
-                SpendWise
-              </span>
+              <div>
+                <div className="font-display text-sm font-extrabold tracking-tight text-[#111111]">
+                  SpendWise
+                </div>
+                <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#4F6BFF]">
+                  Fintech Pop
+                </div>
+              </div>
             </button>
 
             <button
               type="button"
               onClick={() => navigateTo('landing')}
               title="Landing Page"
-              className="p-1.5 rounded-lg text-[#666666] hover:text-[#111111] hover:bg-[#FAF9F5] transition cursor-pointer"
+              className="p-1.5 rounded-lg border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111] transition cursor-pointer"
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Minimal Navigation */}
+          {/* Focused 7-Tab Navigation */}
           <nav className="space-y-1">
             {NAV_SECTIONS.map((section) => (
-              <div key={section.title} className="space-y-0.5">
+              <div key={section.title} className="space-y-1">
                 {section.items.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -836,10 +841,10 @@ export default function App() {
                     <button
                       key={tab.id}
                       onClick={() => handleSelectTab(tab.id)}
-                      className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                      className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-extrabold transition cursor-pointer ${
                         active
-                          ? 'bg-[#111111] text-white'
-                          : 'text-[#555555] hover:text-[#111111] hover:bg-[#FAF9F5]'
+                          ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111]'
+                          : 'text-[#333333] hover:text-[#111111] hover:bg-[#FFF3B0] border-2 border-transparent'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -853,7 +858,7 @@ export default function App() {
         </div>
 
         {/* Bottom Account Details Card */}
-        <div className="p-3.5 border-t border-[#E5E5E0] bg-[#FAF9F5]">
+        <div className="p-3.5 border-t-2 border-[#111111] bg-[#FFF9E6]">
           {user ? (
             <div className="space-y-2.5">
               <div className="rounded-xl bg-white border-2 border-[#111111] p-2.5 shadow-[3px_3px_0px_#111111]">
@@ -905,9 +910,9 @@ export default function App() {
 
       {/* Widescreen Main Workspace */}
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
-        {/* Minimal Top Header */}
-        <header className="sticky top-0 z-20 border-b border-[#E5E5E0] bg-[#FAF9F5]/95 backdrop-blur-md safe-top-bar">
-          <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
+        {/* Neat Fintech Pop Top Header */}
+        <header className="sticky top-0 z-20 border-b-[1.5px] sm:border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
+          <div className="max-w-[1280px] mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -916,11 +921,11 @@ export default function App() {
                   setMobileNavOpen(true);
                 }}
                 aria-label="Open navigation menu"
-                className="lg:hidden w-8 h-8 rounded-lg border border-[#E5E5E0] bg-white flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
+                className="lg:hidden w-8 h-8 rounded-lg border-[1.5px] border-[#111111] bg-[#FFD84D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
-              <h1 className="font-display text-sm sm:text-base font-bold text-[#111111] truncate">
+              <h1 className="font-display text-sm sm:text-base font-extrabold text-[#111111] truncate">
                 {NAV_TABS.find((t) => t.id === activeTab)?.label || 'Overview'}
               </h1>
             </div>
@@ -930,17 +935,17 @@ export default function App() {
                 type="button"
                 onClick={() => setCmdOpen(true)}
                 title="Search (Ctrl+K)"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#E5E5E0] bg-white px-2.5 h-8 text-xs font-medium text-[#555555] hover:text-[#111111] transition cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] shadow-[2px_2px_0px_#111111] px-2.5 h-8 text-xs font-extrabold text-[#111111] transition cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-3.5 h-3.5 text-[#4F6BFF]" />
                 <span>Search</span>
               </button>
               <button
                 type="button"
                 onClick={togglePrivacy}
                 title={privacyMode ? 'Show Balances' : 'Hide Balances'}
-                className={`w-8 h-8 rounded-lg border border-[#E5E5E0] flex items-center justify-center transition cursor-pointer ${
-                  privacyMode ? 'bg-[#111111] text-white' : 'bg-white text-[#555555] hover:text-[#111111]'
+                className={`w-8 h-8 rounded-lg border-[1.5px] sm:border-2 border-[#111111] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center transition cursor-pointer ${
+                  privacyMode ? 'bg-[#FF6B35] text-white' : 'bg-white hover:bg-[#D1FAE5] text-[#111111]'
                 }`}
               >
                 {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -949,7 +954,7 @@ export default function App() {
                 type="button"
                 onClick={() => setDarkInk((v) => !v)}
                 title={darkInk ? 'Light mode' : 'Dark mode'}
-                className="w-8 h-8 rounded-lg border border-[#E5E5E0] bg-white flex items-center justify-center text-[#555555] hover:text-[#111111] transition cursor-pointer"
+                className="w-8 h-8 rounded-lg border-[1.5px] sm:border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
               >
                 {darkInk ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
@@ -957,9 +962,9 @@ export default function App() {
                 type="button"
                 aria-label="Quick Add"
                 onClick={() => setQuickAddTab('expense')}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#111111] hover:opacity-90 text-white px-2.5 h-8 text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border-[1.5px] sm:border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[1.5px_1.5px_0px_#111111] px-2.5 h-8 text-xs font-extrabold transition cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 text-[#FFD84D]" />
                 <span className="hidden sm:inline">Add</span>
               </button>
             </div>
@@ -1019,36 +1024,35 @@ export default function App() {
                     onExecuteSmart={handleSmartExecute}
                   />
 
-                  {/* Minimal Desktop Overview (>= md) */}
+                  {/* Neat Fintech Pop Desktop Overview (>= md) — Essential Info Only */}
                   <div className="hidden md:block space-y-5">
-                    <div className="rounded-2xl bg-white border border-[#E5E5E0] p-5 space-y-4">
+                    <div className="rounded-3xl bg-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-5 space-y-4">
                       <div className="flex items-center justify-between gap-4">
                         <div>
-                          <div className="flex items-center gap-2 text-xs text-[#666666]">
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                isCloudMode && syncStatus !== 'error' ? 'bg-[#00D67D]' : 'bg-[#FFD84D]'
-                              }`}
-                            />
-                            <span>
+                          <div className="flex items-center gap-2 text-[11px] font-extrabold">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[#111111]">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isCloudMode && syncStatus !== 'error' ? 'bg-[#00D67D]' : 'bg-[#FFD84D]'
+                                }`}
+                              />
                               {isCloudMode
                                 ? syncStatus === 'syncing'
                                   ? 'Syncing...'
                                   : syncStatus === 'error'
-                                  ? 'Sync issue'
+                                  ? 'Sync Issue'
                                   : 'App & Web Synced'
                                 : 'Local Mode'}
                             </span>
-                            <span>·</span>
                             <button
                               type="button"
                               onClick={() => setProfileModalOpen(true)}
-                              className="hover:text-[#111111] underline-offset-2 hover:underline cursor-pointer"
+                              className="rounded-full bg-[#FFD84D] border border-[#111111] px-2.5 py-0.5 text-[#111111] cursor-pointer"
                             >
-                              {activePersona.label}
+                              {activePersona.label} · Edit
                             </button>
                           </div>
-                          <h2 className="font-display text-2xl font-bold text-[#111111] mt-1">
+                          <h2 className="font-display text-2xl font-extrabold text-[#111111] mt-1.5">
                             {user?.displayName || settings.profileName || 'Welcome'}
                           </h2>
                         </div>
@@ -1057,21 +1061,21 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setQuickAddTab('expense')}
-                            className="rounded-xl bg-[#111111] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                            className="rounded-xl bg-[#FFE5D9] hover:bg-[#FF6B35] hover:text-white border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
                           >
                             + Expense
                           </button>
                           <button
                             type="button"
                             onClick={() => setQuickAddTab('income')}
-                            className="rounded-xl border border-[#E5E5E0] bg-white hover:bg-[#FAF9F5] px-3.5 py-2 text-xs font-semibold text-[#111111] cursor-pointer"
+                            className="rounded-xl bg-[#D1FAE5] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
                           >
                             + Income
                           </button>
                           <button
                             type="button"
                             onClick={() => setScannerOpen(true)}
-                            className="rounded-xl border border-[#E5E5E0] bg-white hover:bg-[#FAF9F5] px-3 py-2 text-xs font-semibold text-[#111111] inline-flex items-center gap-1.5 cursor-pointer"
+                            className="rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3 py-2 text-xs font-extrabold text-[#111111] inline-flex items-center gap-1.5 transition cursor-pointer"
                           >
                             <Camera className="w-3.5 h-3.5" />
                             Scan
@@ -1079,14 +1083,14 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#F0F0EC]">
+                      <div className="grid grid-cols-3 gap-3 pt-2 border-t-2 border-[#111111]/10">
                         <button
                           type="button"
                           onClick={() => handleSelectTab('networth')}
-                          className="text-left rounded-xl bg-[#FAF9F5] hover:bg-[#F3F2EC] p-3.5 transition cursor-pointer"
+                          className="text-left rounded-2xl bg-[#FFF3B0] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
                         >
-                          <div className="text-[11px] font-medium text-[#666666]">Liquid Cash</div>
-                          <div className="font-display text-xl font-bold text-[#111111] tabular-nums mt-0.5">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Liquid Cash</div>
+                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
                             {settings.currencySymbol}
                             <AnimatedNumber value={Math.round(netWorthData.liquidAssets || 0)} />
                           </div>
@@ -1094,10 +1098,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleSelectTab('networth')}
-                          className="text-left rounded-xl bg-[#FAF9F5] hover:bg-[#F3F2EC] p-3.5 transition cursor-pointer"
+                          className="text-left rounded-2xl bg-[#DBEAFE] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
                         >
-                          <div className="text-[11px] font-medium text-[#666666]">Net Worth</div>
-                          <div className="font-display text-xl font-bold text-[#111111] tabular-nums mt-0.5">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Net Worth</div>
+                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
                             {netWorthData.netWorth < 0 ? '-' : ''}
                             {settings.currencySymbol}
                             <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
@@ -1106,12 +1110,12 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleSelectTab('analytics')}
-                          className="text-left rounded-xl bg-[#FAF9F5] hover:bg-[#F3F2EC] p-3.5 transition cursor-pointer"
+                          className="text-left rounded-2xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
                         >
-                          <div className="text-[11px] font-medium text-[#666666]">Habit Score</div>
-                          <div className="font-display text-xl font-bold text-[#00A862] tabular-nums mt-0.5">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Habit Score</div>
+                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
                             <AnimatedNumber value={scoreData.total} />
-                            <span className="text-xs font-medium text-[#777777]">/100</span>
+                            <span className="text-xs font-bold text-[#111111]/60">/100</span>
                           </div>
                         </button>
                       </div>
@@ -1638,10 +1642,10 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Minimal Phone Bottom Tab Bar (< md) */}
+      {/* Neat Fintech Pop Phone Bottom Tab Bar (< md) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E5E0] bg-white/95 backdrop-blur-md px-2 pt-1.5 safe-bottom-bar"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[1.5px] border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md px-2 pt-1 safe-bottom-bar"
       >
         <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
           {[
@@ -1662,9 +1666,9 @@ export default function App() {
                     setQuickAddTab('expense');
                   }}
                   aria-label="Quick Add"
-                  className="mx-auto w-9 h-9 rounded-full bg-[#111111] flex items-center justify-center text-white cursor-pointer"
+                  className="mx-auto -mt-3 w-10 h-10 rounded-xl bg-[#00D67D] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-5 h-5" />
                 </button>
               );
             }
@@ -1678,11 +1682,11 @@ export default function App() {
                   if (item.id === '__more__') setMobileNavOpen(true);
                   else handleSelectTab(item.id);
                 }}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[9.5px] font-semibold transition cursor-pointer ${
-                  active ? 'text-[#111111]' : 'text-[#888888]'
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[9.5px] font-extrabold transition cursor-pointer ${
+                  active ? 'bg-[#FFD84D] border-[1.5px] border-[#111111] text-[#111111]' : 'text-[#555555]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'stroke-[2.25]' : ''}`} />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>
               </button>
             );
