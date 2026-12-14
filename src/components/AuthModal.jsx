@@ -134,7 +134,7 @@ export default function AuthModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="relative w-full max-w-4xl max-h-[94dvh] overflow-y-auto rounded-3xl bg-[#FFFDF5] text-[#111111] border-2 border-[#111111] shadow-[6px_6px_0px_#111111] sm:shadow-[8px_8px_0px_#111111] my-auto grid grid-cols-1 md:grid-cols-12"
+        className="relative w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#FFFDF5] text-[#111111] border-[1.5px] sm:border-2 border-[#111111] shadow-[4px_4px_0px_#111111] sm:shadow-[8px_8px_0px_#111111] my-auto grid grid-cols-1 md:grid-cols-12"
       >
         {/* Close Button */}
         <motion.button
@@ -146,7 +146,7 @@ export default function AuthModal({
             onClose();
           }}
           aria-label="Close modal"
-          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-white hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-white hover:bg-[#FFD84D] border-[1.5px] sm:border-2 border-[#111111] shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </motion.button>
@@ -255,7 +255,7 @@ export default function AuthModal({
         </div>
 
         {/* RIGHT FORM PANEL */}
-        <div className="md:col-span-7 p-6 sm:p-7 bg-white flex flex-col justify-center space-y-4">
+        <div className="md:col-span-7 p-4 sm:p-7 bg-white flex flex-col justify-center space-y-3 sm:space-y-4">
           {/* Animated Mode Switcher */}
           <div className="pr-10">
             <div className="inline-grid grid-cols-2 rounded-2xl bg-[#FFF9E6] border-2 border-[#111111] p-1 w-full max-w-xs">

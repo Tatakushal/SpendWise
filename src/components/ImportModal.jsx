@@ -157,31 +157,32 @@ export default function ImportModal({ isOpen, currencySymbol = '₹', onClose, o
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/70 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/70 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto"
     >
       <motion.div
         onClick={(e) => e.stopPropagation()}
-        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-2xl rounded-3xl bg-white text-[#111111] border-2 border-[#111111] shadow-[7px_7px_0px_#111111] overflow-hidden my-auto"
+        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-white text-[#111111] border-[1.5px] sm:border-2 border-[#111111] shadow-[4px_4px_0px_#111111] sm:shadow-[7px_7px_0px_#111111] my-auto"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-[#111111] bg-[#00D67D]">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#111111]" />
-            <h3 className="font-display text-base font-extrabold text-[#111111]">
-              Smart UPI SMS & CSV Statement Importer
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b-[1.5px] sm:border-b-2 border-[#111111] bg-[#00D67D]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#111111] shrink-0" />
+            <h3 className="font-display text-sm sm:text-base font-extrabold text-[#111111] truncate">
+              Smart UPI SMS & CSV Importer
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] flex items-center justify-center cursor-pointer"
+            aria-label="Close importer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white hover:bg-[#111111] hover:text-white border-[1.5px] sm:border-2 border-[#111111] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
           <div className="grid grid-cols-2 gap-2">
             {[
               { id: 'sms', label: 'Paste UPI / Bank SMS', icon: MessageSquareText },

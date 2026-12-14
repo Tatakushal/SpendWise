@@ -46,32 +46,33 @@ export default function LifeProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 14 }}
+        initial={{ opacity: 0, scale: 0.96, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="w-full max-w-2xl rounded-3xl bg-white text-[#111111] shadow-2xl border border-[#111111] overflow-hidden my-8"
+        className="w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white text-[#111111] shadow-2xl border border-[#111111] overflow-hidden my-auto"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#111111] bg-[#FFF9E6]">
-          <div>
-            <h3 className="font-display text-lg font-extrabold text-[#111111] flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#111111]" />
-              Morph SpendWise Around Your Life
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#111111] bg-[#FFF9E6]">
+          <div className="min-w-0">
+            <h3 className="font-display text-base sm:text-lg font-extrabold text-[#111111] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#111111] shrink-0" />
+              <span className="truncate">Morph SpendWise Around Your Life</span>
             </h3>
-            <p className="text-xs text-[#444444] mt-0.5">
+            <p className="text-[11px] sm:text-xs text-[#444444] mt-0.5">
               Your Finance Score, Emergency Fund, categories, and modules adapt automatically.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#555555] hover:bg-[#FFF3B0] hover:text-[#111111] cursor-pointer"
+            aria-label="Close life profile"
+            className="rounded-lg p-1.5 text-[#555555] hover:bg-[#FFF3B0] hover:text-[#111111] shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 max-h-[76dvh] overflow-y-auto">
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-[#444444] flex items-center gap-1.5 mb-2.5">
               <Briefcase className="w-3.5 h-3.5 text-[#111111]" />

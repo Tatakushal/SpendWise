@@ -215,31 +215,32 @@ export default function QuickAddModal({
     >
       <motion.div
         onClick={(e) => e.stopPropagation()}
-        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        initial={{ opacity: 0, scale: 0.96, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 14 }}
+        exit={{ opacity: 0, scale: 0.96, y: 14 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-white text-[#111111] border-2 border-[#111111] shadow-[5px_5px_0px_#111111] sm:shadow-[7px_7px_0px_#111111]"
+        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-white text-[#111111] border-[1.5px] sm:border-2 border-[#111111] shadow-[4px_4px_0px_#111111] sm:shadow-[7px_7px_0px_#111111]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#111111] bg-[#FFD84D]">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#111111]" />
-            <span className="font-display text-sm font-extrabold text-[#111111]">
-              Quick Add — Updates Dashboard Live
+        <div className="flex items-center justify-between px-3.5 py-2.5 sm:px-5 sm:py-3.5 border-b-[1.5px] sm:border-b-2 border-[#111111] bg-[#FFD84D]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-[#111111] shrink-0" />
+            <span className="font-display text-xs sm:text-sm font-extrabold text-[#111111] truncate">
+              Quick Add — Live Update
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] flex items-center justify-center transition cursor-pointer"
+            aria-label="Close quick add"
+            className="w-7 h-7 rounded-lg bg-white hover:bg-[#111111] hover:text-white border-[1.5px] sm:border-2 border-[#111111] flex items-center justify-center transition shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* 6 Compact Switchable Tabs */}
-        <div className="p-3 bg-[#FFF9E6] border-b-2 border-[#111111] grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        <div className="p-2.5 sm:p-3 bg-[#FFF9E6] border-b-[1.5px] sm:border-b-2 border-[#111111] grid grid-cols-3 sm:grid-cols-6 gap-1.5">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -248,13 +249,13 @@ export default function QuickAddModal({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex items-center justify-center gap-1 rounded-xl border-2 border-[#111111] py-2 px-1.5 text-[11px] font-extrabold transition cursor-pointer ${
+                className={`flex items-center justify-center gap-1 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] py-1.5 sm:py-2 px-1.5 text-[10.5px] sm:text-[11px] font-extrabold transition cursor-pointer ${
                   active
                     ? `${t.activeBg} shadow-[2px_2px_0px_#111111]`
                     : 'bg-white text-[#333333] hover:bg-[#FFF3B0]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                 <span className="truncate">{t.label}</span>
               </button>
             );
@@ -262,7 +263,7 @@ export default function QuickAddModal({
         </div>
 
         {/* Tab Forms */}
-        <div className="p-5">
+        <div className="p-3.5 sm:p-5">
           <AnimatePresence mode="wait">
             {(tab === 'income' || tab === 'expense') && (
               <motion.form
@@ -271,37 +272,38 @@ export default function QuickAddModal({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 onSubmit={handleTxSubmit}
-                className="space-y-3.5"
+                className="space-y-3"
               >
                 {tab === 'expense' && (
                   <div>
-                    <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1.5">
+                    <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
                       Expense Type *
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {[
-                        { id: 'need', label: 'Need (Essential)', active: 'bg-[#111111] text-white' },
-                        { id: 'want', label: 'Want (Lifestyle)', active: 'bg-[#FF6B35] text-white' },
-                        { id: 'savings', label: 'Save / Invest', active: 'bg-[#4F6BFF] text-white' },
+                        { id: 'need', label: 'Need', full: 'Need (Essential)', active: 'bg-[#111111] text-white' },
+                        { id: 'want', label: 'Want', full: 'Want (Lifestyle)', active: 'bg-[#FF6B35] text-white' },
+                        { id: 'savings', label: 'Save', full: 'Save / Invest', active: 'bg-[#4F6BFF] text-white' },
                       ].map((b) => (
                         <button
                           key={b.id}
                           type="button"
                           onClick={() => setExpenseBucket(b.id)}
-                          className={`rounded-xl border-2 border-[#111111] py-2 px-2 text-xs font-extrabold transition cursor-pointer ${
+                          className={`rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] py-1.5 sm:py-2 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold transition cursor-pointer ${
                             expenseBucket === b.id
                               ? `${b.active} shadow-[2px_2px_0px_#111111]`
                               : 'bg-[#FFF9E6] text-[#111111] hover:bg-[#FFD84D]'
                           }`}
                         >
-                          {b.label}
+                          <span className="sm:hidden">{b.label}</span>
+                          <span className="hidden sm:inline">{b.full}</span>
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                   <div>
                     <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
                       Description *
@@ -309,7 +311,6 @@ export default function QuickAddModal({
                     <input
                       type="text"
                       required
-                      autoFocus
                       placeholder={tab === 'income' ? 'e.g. Pocket Money / Salary / Gift' : 'e.g. Mess Food / Metro / Coffee'}
                       value={txTitle}
                       onChange={(e) => setTxTitle(e.target.value)}
@@ -596,7 +597,6 @@ export default function QuickAddModal({
                     <input
                       type="text"
                       required
-                      autoFocus
                       placeholder="e.g. Cash Wallet / UPI / Nifty SIP / Gold"
                       value={assetName}
                       onChange={(e) => setAssetName(e.target.value)}
@@ -631,7 +631,6 @@ export default function QuickAddModal({
                     <input
                       type="text"
                       required
-                      autoFocus
                       placeholder="e.g. Education Loan / Personal Loan"
                       value={loanName}
                       onChange={(e) => setLoanName(e.target.value)}
@@ -654,13 +653,14 @@ export default function QuickAddModal({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="col-span-2 sm:col-span-1">
                     <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555555] mb-1">
                       Balance ({currencySymbol}) *
                     </label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       required
                       min="1"
                       placeholder="50000"
@@ -675,6 +675,7 @@ export default function QuickAddModal({
                     </label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       min="0"
                       step="0.1"
                       value={loanRate}
@@ -688,6 +689,7 @@ export default function QuickAddModal({
                     </label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       min="0"
                       placeholder="2500"
                       value={loanEmi}
@@ -782,7 +784,6 @@ export default function QuickAddModal({
                     <input
                       type="text"
                       required
-                      autoFocus
                       placeholder="e.g. Log expenses before bed / Cook instead of ordering"
                       value={habitName}
                       onChange={(e) => setHabitName(e.target.value)}

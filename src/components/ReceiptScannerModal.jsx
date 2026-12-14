@@ -154,13 +154,13 @@ export default function ReceiptScannerModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/70 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/70 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          initial={{ opacity: 0, scale: 0.96, y: 18 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 12 }}
+          exit={{ opacity: 0, scale: 0.96, y: 12 }}
           transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-          className="relative w-full max-w-xl rounded-3xl bg-[#FFFDF5] border-2 border-[#111111] shadow-[8px_8px_0px_#111111] p-5 sm:p-6 space-y-5 my-auto"
+          className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#FFFDF5] border-[1.5px] sm:border-2 border-[#111111] shadow-[4px_4px_0px_#111111] sm:shadow-[8px_8px_0px_#111111] p-4 sm:p-6 space-y-4 sm:space-y-5 my-auto"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

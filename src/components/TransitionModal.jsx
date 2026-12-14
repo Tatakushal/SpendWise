@@ -68,14 +68,14 @@ export default function TransitionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 14 }}
+        initial={{ opacity: 0, scale: 0.96, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="w-full max-w-4xl rounded-3xl bg-white text-[#111111] shadow-2xl border border-[#111111] overflow-hidden my-6"
+        className="w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-white text-[#111111] shadow-2xl border border-[#111111] overflow-hidden my-auto"
       >
-        <div className="px-6 py-4 border-b border-[#111111] bg-[#FFF9E6] flex items-center justify-between gap-3">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-[#111111] bg-[#FFF9E6] flex items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-lg font-extrabold text-[#111111] flex items-center gap-2">
               <GitCompareArrows className="w-5 h-5 text-[#111111]" />
@@ -126,7 +126,7 @@ export default function TransitionModal({
             })}
           </div>
 
-          <div className="lg:col-span-7 p-6 space-y-5 bg-white">
+          <div className="lg:col-span-7 p-4 sm:p-6 space-y-4 sm:space-y-5 bg-white">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[11px] font-bold text-[#111111]">
                 <Sparkles className="w-3 h-3" />

@@ -277,13 +277,14 @@ export default function LoansPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-[11px] font-semibold text-[#444444] mb-1">
                   Tenure (Months)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="360"
                   value={tenure}
@@ -298,6 +299,7 @@ export default function LoansPage({
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="31"
                   value={dueDay}
@@ -306,12 +308,13 @@ export default function LoansPage({
                 />
               </div>
 
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-[11px] font-semibold text-[#444444] mb-1">
                   Custom EMI (Opt.)
                 </label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   min="1"
                   placeholder={`${emiPreview.emi}`}
                   value={customEmi}
