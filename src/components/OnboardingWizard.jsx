@@ -82,6 +82,7 @@ export default function OnboardingWizard({
   initialIncome,
   onComplete,
   onSkip,
+  onClose,
 }) {
   const startCurrency = initialCurrency || 'INR';
   const startProf = initialProfile?.profession || 'student';
@@ -217,9 +218,15 @@ export default function OnboardingWizard({
   const housingOptions = getHousingOptions(profile.profession);
   const selectablePersonas = Object.values(PERSONAS).filter((p) => p.id !== 'custom');
 
+  const handleDismiss = onClose || onSkip;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch lg:items-center justify-center bg-[#111111]/75 backdrop-blur-sm p-0 lg:p-5 overflow-hidden lg:overflow-y-auto">
+    <div
+      onClick={handleDismiss}
+      className="fixed inset-0 z-50 flex items-stretch lg:items-center justify-center bg-[#111111]/75 backdrop-blur-sm p-0 lg:p-5 overflow-hidden lg:overflow-y-auto"
+    >
       <motion.div
+        onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
@@ -266,7 +273,15 @@ export default function OnboardingWizard({
               className="inline-flex items-center gap-1 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-[#111111] transition cursor-pointer"
             >
               Skip
-              <X className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleDismiss}
+              aria-label="Go back and close onboarding"
+              title="Go back"
+              className="w-8 h-8 rounded-xl bg-white hover:bg-[#111111] hover:text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -641,12 +656,14 @@ export default function OnboardingWizard({
             <div className="px-4 sm:px-6 lg:px-7 py-3.5 border-t-2 border-[#111111] bg-white lg:bg-transparent flex items-center justify-between gap-3 shrink-0 safe-bottom-bar">
               <button
                 type="button"
-                disabled={safeStep === 0}
-                onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] px-4 py-2.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                onClick={() => {
+                  if (safeStep === 0) handleDismiss?.();
+                  else setStep((s) => Math.max(0, s - 1));
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] px-4 py-2.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] transition cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                Back
+                {safeStep === 0 ? 'Go Back' : 'Back'}
               </button>
 
               {safeStep < activeSteps.length - 1 ? (

@@ -674,7 +674,13 @@ export default function App() {
       // Ignore storage errors
     }
     setOnboardingOpen(false);
+    setOnboardingFreshMode(false);
     navigateTo('dashboard');
+  };
+
+  const handleCloseOnboarding = () => {
+    setOnboardingOpen(false);
+    setOnboardingFreshMode(false);
   };
 
   const handleApplyTransition = ({ transition, afterProfile, afterTargets, addPrepItems }) => {
@@ -784,6 +790,7 @@ export default function App() {
           initialCurrency={onboardingCurrency || settings.currency}
           onComplete={handleCompleteOnboarding}
           onSkip={handleSkipOnboarding}
+          onClose={handleCloseOnboarding}
         />
       </Suspense>
     );
