@@ -56,6 +56,8 @@ export default function SettingsPage({
   const [verifyMsg, setVerifyMsg] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [needsPasswordReauth, setNeedsPasswordReauth] = useState(false);
   const [deletingAcc, setDeletingAcc] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const webAuthnReady = isWebAuthnSupported();
@@ -497,6 +499,8 @@ export default function SettingsPage({
                 onClick={() => {
                   setDeleteError('');
                   setDeleteConfirmText('');
+                  setDeletePassword('');
+                  setNeedsPasswordReauth(false);
                   setShowDeleteConfirm(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF4D6D] hover:bg-[#111111] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-4 py-2 text-xs font-extrabold transition cursor-pointer"
@@ -520,15 +524,32 @@ export default function SettingsPage({
                   placeholder="Type DELETE to confirm"
                   className="flex-1 rounded-xl border-2 border-[#111111] bg-white px-3.5 py-2 text-xs font-extrabold text-[#111111]"
                 />
+                {needsPasswordReauth && (
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Enter account password"
+                    className="flex-1 rounded-xl border-2 border-[#111111] bg-white px-3.5 py-2 text-xs font-extrabold text-[#111111]"
+                  />
+                )}
                 <button
                   type="button"
-                  disabled={deletingAcc || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
+                  disabled={
+                    deletingAcc ||
+                    deleteConfirmText.trim().toUpperCase() !== 'DELETE' ||
+                    (needsPasswordReauth && !deletePassword.trim())
+                  }
                   onClick={async () => {
                     setDeleteError('');
                     setDeletingAcc(true);
                     try {
-                      await onDeleteAccount();
+                      await onDeleteAccount({ password: deletePassword });
                     } catch (err) {
+                      if (err?.code === 'requires-password') {
+                        setNeedsPasswordReauth(true);
+                      }
                       setDeleteError(err?.message || 'Could not delete account. Please sign out, sign back in, and retry.');
                     } finally {
                       setDeletingAcc(false);
@@ -537,13 +558,15 @@ export default function SettingsPage({
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF4D6D] hover:bg-[#111111] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-4 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-40"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  {deletingAcc ? 'Deleting...' : 'Confirm Permanent Delete'}
+                  {deletingAcc ? 'Deleting...' : needsPasswordReauth ? 'Verify & Delete' : 'Confirm Permanent Delete'}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setShowDeleteConfirm(false);
                     setDeleteConfirmText('');
+                    setDeletePassword('');
+                    setNeedsPasswordReauth(false);
                     setDeleteError('');
                   }}
                   className="rounded-xl bg-white border-2 border-[#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] cursor-pointer"

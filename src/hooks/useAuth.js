@@ -6,6 +6,9 @@ import {
   fetchSignInMethodsForEmail,
   getAdditionalUserInfo,
   deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -363,44 +366,108 @@ export function useAuth() {
     return true;
   };
 
-  const deleteAccount = async () => {
+  const deleteAccount = async ({ password = '' } = {}) => {
     setAuthError('');
     setAuthErrorCode('');
-    const uid = user?.uid;
+    const uid = auth?.currentUser?.uid || user?.uid;
 
     if (isFirebaseConfigured && auth?.currentUser) {
+      const currentUser = auth.currentUser;
+      const providerIds = (currentUser.providerData || []).map((p) => p.providerId);
+      const isPasswordUser = providerIds.includes('password');
+      const isGoogleUser = providerIds.includes('google.com');
+
+      const makeNeedsPasswordErr = () => {
+        const e = new Error('For security, enter your account password below to confirm permanent deletion.');
+        e.code = 'requires-password';
+        return e;
+      };
+
+      const wipeFirestoreBestEffort = async () => {
+        if (!db || !uid) return;
+        try {
+          await Promise.race([
+            deleteDoc(doc(db, 'users', uid)),
+            new Promise((resolve) => setTimeout(resolve, 3500)),
+          ]);
+        } catch {}
+      };
+
       try {
-        if (db && uid) {
-          try {
-            await deleteDoc(doc(db, 'users', uid));
-          } catch {}
+        // 1. If password was provided, re-authenticate immediately
+        if (password && isPasswordUser && currentUser.email) {
+          const cred = EmailAuthProvider.credential(currentUser.email, password);
+          await reauthenticateWithCredential(currentUser, cred);
+        } else {
+          // Check if login is older than 4 minutes so we re-auth BEFORE wiping Firestore
+          const lastSignInMs = currentUser.metadata?.lastSignInTime
+            ? Date.parse(currentUser.metadata.lastSignInTime)
+            : 0;
+          const isRecent = lastSignInMs > 0 && Date.now() - lastSignInMs < 4 * 60 * 1000;
+          if (!isRecent) {
+            if (isGoogleUser && googleProvider) {
+              await reauthenticateWithPopup(currentUser, googleProvider);
+            } else if (isPasswordUser) {
+              throw makeNeedsPasswordErr();
+            }
+          }
         }
-        await deleteUser(auth.currentUser);
+
+        // 2. Wipe Firestore cloud document, then permanently delete Auth user
+        await wipeFirestoreBestEffort();
+        await deleteUser(currentUser);
       } catch (err) {
+        if (err?.code === 'requires-password') {
+          setAuthError(err.message);
+          throw err;
+        }
         if (err?.code === 'auth/requires-recent-login') {
-          const msg = 'For security, please sign out and sign back in once, then click Delete Account again.';
+          if (isGoogleUser && googleProvider) {
+            try {
+              await reauthenticateWithPopup(currentUser, googleProvider);
+              await wipeFirestoreBestEffort();
+              await deleteUser(currentUser);
+            } catch (reauthErr) {
+              const msg = formatAuthError(reauthErr?.code) || 'Could not re-verify Google sign-in. Please sign out, sign back in, and retry.';
+              setAuthError(msg);
+              throw new Error(msg);
+            }
+          } else if (isPasswordUser) {
+            const needPw = makeNeedsPasswordErr();
+            setAuthError(needPw.message);
+            throw needPw;
+          } else {
+            const msg = 'For security, please sign out and sign back in once, then click Delete Account again.';
+            setAuthError(msg);
+            throw new Error(msg);
+          }
+        } else {
+          const msg = formatAuthError(err?.code) || err?.message || 'Could not delete account right now.';
           setAuthError(msg);
           throw new Error(msg);
         }
-        const msg = formatAuthError(err?.code) || 'Could not delete account right now.';
-        setAuthError(msg);
-        throw new Error(msg);
       }
-    } else if (user?.email) {
-      const accounts = readLocalAccounts();
-      delete accounts[sanitizeEmail(user.email)];
-      writeLocalAccounts(accounts);
+
+      setUser(null);
+    } else {
+      if (user?.email) {
+        const accounts = readLocalAccounts();
+        delete accounts[sanitizeEmail(user.email)];
+        writeLocalAccounts(accounts);
+      }
       localStorage.removeItem(LOCAL_SESSION_KEY);
       setUser(null);
     }
 
-    // Wipe user-scoped local caches & App Lock
+    // Wipe user-scoped local caches, onboarding flag & App Lock
     try {
       if (uid) {
         localStorage.removeItem(`spendwise_user_state_${uid}`);
         localStorage.removeItem(`spendwise_subscriptions_v1_${uid}`);
       }
+      localStorage.removeItem(LOCAL_SESSION_KEY);
       localStorage.removeItem('spendwise_app_lock_v1');
+      localStorage.removeItem('spendwise_onboarded_v1');
     } catch {}
     return true;
   };

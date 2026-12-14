@@ -1639,10 +1639,9 @@ export default function App() {
                     fireToast('Backup Restored!', 'Your entire SpendWise workspace is back.', 'spark');
                   }}
                   onResendVerification={resendVerificationEmail}
-                  onDeleteAccount={async () => {
-                    await deleteAccount();
+                  onDeleteAccount={async (options) => {
+                    await deleteAccount(options);
                     handleUpdateAppLock(null);
-                    startFreshWorkspace();
                     navigateTo('landing');
                     fireToast('Account Deleted', 'Your account and cloud data have been permanently removed.', 'check');
                   }}
