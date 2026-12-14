@@ -90,6 +90,7 @@ export function useDashboardData(user) {
     loadStorageState(user?.uid, user?.displayName || user?.email?.split('@')[0])
   );
   const [syncStatus, setSyncStatus] = useState('local'); // 'local' | 'syncing' | 'synced' | 'error'
+  const [syncError, setSyncError] = useState('');
   const stateRef = useRef(state);
   stateRef.current = state;
   const subcollectionReadyRef = useRef(false);
@@ -127,24 +128,62 @@ export function useDashboardData(user) {
     });
   }, []);
 
-  // Clean payload for Firestore parent doc (transactions live in users/{uid}/transactions/{txId})
+  // Clean payload strictly matching firestore.rules so PERMISSION_DENIED never occurs from stray keys/types
   const buildCloudPayload = useCallback((raw, includeLegacyTransactions = false) => {
+    const s = raw.settings || {};
+    const lp = s.lifeProfile || {};
+    const t = s.targets || {};
+    const vm = s.visibleModules || {};
+
+    const validProfessions = ['student', 'salaried', 'freelancer', 'family', 'jobless', 'retired', 'custom'];
+    const validStability = ['steady', 'unstable'];
+    const validHousing = ['rent', 'hostel', 'family_home'];
+    const validMarital = ['single', 'married'];
+
+    const cleanSettings = {
+      currency: String(s.currency || 'INR').slice(0, 10) || 'INR',
+      currencySymbol: String(s.currencySymbol || '₹').slice(0, 5) || '₹',
+      monthlyIncome: Math.min(1000000000, Math.max(0, Number(s.monthlyIncome) || 0)),
+      incomeDay: Math.min(31, Math.max(1, Math.round(Number(s.incomeDay) || 1))),
+      profileName: String(s.profileName || '').slice(0, 150),
+      lifeProfile: {
+        profession: validProfessions.includes(lp.profession) ? lp.profession : 'salaried',
+        incomeStability: validStability.includes(lp.incomeStability) ? lp.incomeStability : 'steady',
+        housing: validHousing.includes(lp.housing) ? lp.housing : 'rent',
+        maritalStatus: validMarital.includes(lp.maritalStatus) ? lp.maritalStatus : 'single',
+        dependents: Math.min(20, Math.max(0, Math.round(Number(lp.dependents) || 0))),
+        hasLoans: Boolean(lp.hasLoans),
+      },
+      targets: {
+        need: Math.min(100, Math.max(0, Number(t.need ?? 50) || 0)),
+        want: Math.min(100, Math.max(0, Number(t.want ?? 30) || 0)),
+        savings: Math.min(100, Math.max(0, Number(t.savings ?? 20) || 0)),
+      },
+      visibleModules: {
+        budget: vm.budget !== false,
+        goals: vm.goals !== false,
+        bills: vm.bills !== false,
+        habits: vm.habits !== false,
+        debts: Boolean(vm.debts),
+      },
+    };
+
     const clean = JSON.parse(
       JSON.stringify({
-        settings: raw.settings || {},
+        settings: cleanSettings,
         transactions:
-          includeLegacyTransactions && Array.isArray(raw.transactions) ? raw.transactions : [],
-        goals: Array.isArray(raw.goals) ? raw.goals : [],
-        bills: Array.isArray(raw.bills) ? raw.bills : [],
-        debts: Array.isArray(raw.debts) ? raw.debts : [],
-        assets: Array.isArray(raw.assets) ? raw.assets : [],
-        habits: Array.isArray(raw.habits) ? raw.habits : [],
-        splits: Array.isArray(raw.splits) ? raw.splits : [],
-        recurring: Array.isArray(raw.recurring) ? raw.recurring : [],
-        lentLoans: Array.isArray(raw.lentLoans) ? raw.lentLoans : [],
-        envelopes: Array.isArray(raw.envelopes) ? raw.envelopes : [],
-        sips: Array.isArray(raw.sips) ? raw.sips : [],
-        creditCards: Array.isArray(raw.creditCards) ? raw.creditCards : [],
+          includeLegacyTransactions && Array.isArray(raw.transactions) ? raw.transactions.slice(0, 2000) : [],
+        goals: Array.isArray(raw.goals) ? raw.goals.slice(0, 100) : [],
+        bills: Array.isArray(raw.bills) ? raw.bills.slice(0, 100) : [],
+        debts: Array.isArray(raw.debts) ? raw.debts.slice(0, 100) : [],
+        assets: Array.isArray(raw.assets) ? raw.assets.slice(0, 100) : [],
+        habits: Array.isArray(raw.habits) ? raw.habits.slice(0, 100) : [],
+        splits: Array.isArray(raw.splits) ? raw.splits.slice(0, 200) : [],
+        recurring: Array.isArray(raw.recurring) ? raw.recurring.slice(0, 100) : [],
+        lentLoans: Array.isArray(raw.lentLoans) ? raw.lentLoans.slice(0, 100) : [],
+        envelopes: Array.isArray(raw.envelopes) ? raw.envelopes.slice(0, 100) : [],
+        sips: Array.isArray(raw.sips) ? raw.sips.slice(0, 100) : [],
+        creditCards: Array.isArray(raw.creditCards) ? raw.creditCards.slice(0, 30) : [],
       })
     );
     return {
@@ -299,23 +338,47 @@ export function useDashboardData(user) {
           };
           setState(hydrated);
           setSyncStatus('synced');
+          setSyncError('');
         } else {
-          // Seed brand-new Cloud user with a completely FRESH empty workspace
-          const initial = createBlankState(
-            'salaried',
-            user.displayName || user.email?.split('@')[0] || 'Member'
-          );
+          // Brand-new Firestore doc: if user already entered local data before Firestore existed, upload it instead of wiping!
+          const currentLocal = stateRef.current;
+          const hasLocalData =
+            (currentLocal?.transactions?.length || 0) > 0 ||
+            (currentLocal?.assets?.length || 0) > 0 ||
+            (currentLocal?.debts?.length || 0) > 0 ||
+            (currentLocal?.goals?.length || 0) > 0 ||
+            (currentLocal?.bills?.length || 0) > 0 ||
+            Number(currentLocal?.settings?.monthlyIncome || 0) > 0;
+
+          const seed = hasLocalData
+            ? currentLocal
+            : createBlankState(
+                'salaried',
+                user.displayName || user.email?.split('@')[0] || 'Member'
+              );
           try {
-            await setDoc(userDocRef, buildCloudPayload(initial, false));
-            setState(initial);
+            let usedSub = false;
+            if (subcollectionReadyRef.current && (seed.transactions?.length || 0) > 0) {
+              try {
+                await syncTransactionDiffToSubcollection(user.uid, [], seed.transactions);
+                usedSub = true;
+              } catch {
+                subcollectionReadyRef.current = false;
+              }
+            }
+            await setDoc(userDocRef, buildCloudPayload(seed, !usedSub));
+            setState(seed);
             setSyncStatus('synced');
-          } catch {
+            setSyncError('');
+          } catch (err) {
             setSyncStatus('error');
+            setSyncError(err?.code || err?.message || 'Could not write to Firestore');
           }
         }
       },
-      () => {
+      (err) => {
         setSyncStatus('error');
+        setSyncError(err?.code || err?.message || 'Could not read Firestore');
       }
     );
 
@@ -355,14 +418,40 @@ export function useDashboardData(user) {
             }
             await setDoc(userDocRef, buildCloudPayload(next, !usedSubcollection), { merge: true });
             setSyncStatus('synced');
-          } catch {
+            setSyncError('');
+          } catch (err) {
             setSyncStatus('error');
+            setSyncError(err?.code || err?.message || 'Sync write failed');
           }
         })();
       }
     },
     [isCloudMode, user?.uid, buildCloudPayload, syncTransactionDiffToSubcollection]
   );
+
+  const forceSyncNow = useCallback(async () => {
+    if (!isCloudMode || !db || !user?.uid) return false;
+    setSyncStatus('syncing');
+    setSyncError('');
+    try {
+      const current = stateRef.current;
+      let usedSub = false;
+      try {
+        await syncTransactionDiffToSubcollection(user.uid, [], current.transactions || []);
+        usedSub = true;
+        subcollectionReadyRef.current = true;
+      } catch {
+        subcollectionReadyRef.current = false;
+      }
+      await setDoc(doc(db, 'users', user.uid), buildCloudPayload(current, !usedSub), { merge: true });
+      setSyncStatus('synced');
+      return true;
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncError(err?.code || err?.message || 'Could not sync right now');
+      return false;
+    }
+  }, [isCloudMode, user?.uid, buildCloudPayload, syncTransactionDiffToSubcollection]);
 
   // Helper: sync income inflows (+) and expense outflows (-) with chosen or Main Liquid Account
   const applyDeltaToMainAccount = (assets = [], delta = 0, accountId = null) => {
@@ -1272,6 +1361,8 @@ export function useDashboardData(user) {
   return {
     state,
     syncStatus,
+    syncError,
+    forceSyncNow,
     isCloudMode,
     addTransaction,
     deleteTransaction,

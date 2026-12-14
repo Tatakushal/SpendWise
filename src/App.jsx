@@ -171,6 +171,8 @@ export default function App() {
   const {
     state,
     syncStatus,
+    syncError,
+    forceSyncNow,
     isCloudMode,
     addTransaction,
     deleteTransaction,
@@ -1744,6 +1746,15 @@ export default function App() {
                   scoreData={scoreData}
                   user={user}
                   syncStatus={syncStatus}
+                  syncError={syncError}
+                  onForceSync={async () => {
+                    const ok = await forceSyncNow();
+                    fireToast(
+                      ok ? 'Cloud Synced!' : 'Sync Failed',
+                      ok ? 'Your App & Website data are now 100% in sync.' : 'Check Firebase Rules or internet connection.',
+                      ok ? 'spark' : 'check'
+                    );
+                  }}
                   isFirebaseConfigured={isFirebaseConfigured}
                   appLockConfig={appLockConfig}
                   onUpdateAppLock={handleUpdateAppLock}

@@ -4,6 +4,25 @@ import SpotlightCard from './SpotlightCard';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+function parseTxDate(dateStr) {
+  const s = String(dateStr || '').trim();
+  // YYYY-MM-DD (or ISO)
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) {
+    return { y: Number(iso[1]), m: Number(iso[2]) - 1, d: Number(iso[3]) };
+  }
+  // DD/MM/YYYY or DD-MM-YYYY
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  if (dmy) {
+    return { y: Number(dmy[3]), m: Number(dmy[2]) - 1, d: Number(dmy[1]) };
+  }
+  const dt = new Date(s);
+  if (!Number.isNaN(dt.getTime())) {
+    return { y: dt.getFullYear(), m: dt.getMonth(), d: dt.getDate() };
+  }
+  return null;
+}
+
 export default function CalendarPanel({ state, currencySymbol = '₹' }) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -16,52 +35,101 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
   });
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstWeekday = new Date(year, month, 1).getDay();
-  const ymStr = `${year}-${String(month + 1).padStart(2, '0')}`;
 
-  // Build day -> events map across Recurring Income/Bills, Lent Loans, Debts, SIPs & Logged Transactions
-  const eventsByDay = useMemo(() => {
+  // Build day -> events map across Settings Income, Recurring, Loans/EMIs, Lent Loans, Credit Cards, SIPs, Bills & Logged Transactions
+  const { eventsByDay, totals } = useMemo(() => {
     const map = {};
+    const summary = { income: 0, outflows: 0, sips: 0, count: 0 };
+
     const push = (day, ev) => {
       const d = Math.min(daysInMonth, Math.max(1, Number(day) || 1));
       if (!map[d]) map[d] = [];
       map[d].push(ev);
+      summary.count += 1;
+      const amt = Number(ev.amount) || 0;
+      if (ev.kind === 'income' || ev.kind === 'lent') summary.income += amt;
+      else if (ev.kind === 'sip') summary.sips += amt;
+      else summary.outflows += amt;
     };
 
-    (state.recurring || [])
-      .filter((r) => r.active)
-      .forEach((r) => {
-        push(r.dayOfMonth, {
-          title: r.title,
-          amount: r.amount,
-          kind: r.bucket === 'income' ? 'income' : 'expense',
-          tag: r.bucket === 'income' ? 'Credit' : 'Recurring',
+    const activeRecurring = (state.recurring || []).filter((r) => r.active !== false);
+    const hasRecurringIncome = activeRecurring.some((r) => r.bucket === 'income' && Number(r.amount) > 0);
+
+    // 1. Primary Monthly Income / Pocket Money from Settings (if not already in recurring)
+    const monthlyInc = Number(state.settings?.monthlyIncome) || 0;
+    const incomeDay = Number(state.settings?.incomeDay) || 1;
+    if (monthlyInc > 0 && !hasRecurringIncome) {
+      const isStudent = state.settings?.lifeProfile?.profession === 'student';
+      push(incomeDay, {
+        title: isStudent ? 'Monthly Pocket Money / Allowance' : 'Monthly Salary / Income',
+        amount: monthlyInc,
+        kind: 'income',
+        tag: 'Payday',
+      });
+    }
+
+    // 2. Recurring Income & Auto-Expenses
+    activeRecurring.forEach((r) => {
+      push(r.dayOfMonth || 1, {
+        title: r.title,
+        amount: r.amount,
+        kind: r.bucket === 'income' ? 'income' : r.bucket === 'savings' ? 'sip' : 'expense',
+        tag: r.bucket === 'income' ? 'Income' : 'Recurring',
+      });
+    });
+
+    // 3. Borrowed Loans & EMIs
+    (state.debts || [])
+      .filter((d) => Number(d.total) > 0 && Number(d.emi) > 0)
+      .forEach((loan) => {
+        push(loan.dueDay || 5, {
+          title: `EMI: ${loan.name}`,
+          amount: loan.emi,
+          kind: 'expense',
+          tag: loan.paidThisMonth ? 'EMI Paid' : 'Loan EMI',
         });
       });
 
+    // 4. Money Lent Repayments Due
     (state.lentLoans || [])
       .filter((l) => Number(l.remaining) > 0)
       .forEach((l) => {
-        push(l.dueDay, {
+        push(l.dueDay || 5, {
           title: `Collect from ${l.borrower}`,
-          amount: l.monthlyPayment,
+          amount: l.monthlyPayment || l.remaining,
           kind: 'lent',
-          tag: 'Lent EMI',
+          tag: 'Lent Due',
         });
       });
 
+    // 5. Credit Card Bill Due Dates
+    (state.creditCards || [])
+      .filter((c) => Number(c.balance) > 0)
+      .forEach((c) => {
+        push(c.dueDay || 15, {
+          title: `Card Bill: ${c.name}`,
+          amount: c.balance,
+          kind: 'expense',
+          tag: 'Card Due',
+        });
+      });
+
+    // 6. SIPs & Recurring Investments
     (state.sips || []).forEach((s) => {
-      if (Number(s.monthlyAmount) > 0) {
-        push(s.dayOfMonth, {
+      const amt = Number(s.monthlyAmount || s.amount) || 0;
+      if (amt > 0) {
+        push(s.dayOfMonth || 10, {
           title: `SIP: ${s.name}`,
-          amount: s.monthlyAmount,
+          amount: amt,
           kind: 'sip',
           tag: 'SIP',
         });
       }
     });
 
+    // 7. Bills & Subscriptions
     (state.bills || []).forEach((b) => {
-      const d = Number(String(b.dueDate || '').match(/\d+/)?.[0]) || 5;
+      const d = Number(String(b.dueDate || b.dueDay || '').match(/\d+/)?.[0]) || 5;
       push(d, {
         title: b.name,
         amount: b.amount,
@@ -70,20 +138,22 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
       });
     });
 
+    // 8. Logged Transactions for this Month
     (state.transactions || []).forEach((t) => {
-      if ((t.date || '').startsWith(ymStr)) {
-        const d = Number(t.date.slice(8, 10));
-        push(d, {
+      const parsed = parseTxDate(t.date);
+      if (parsed && parsed.y === year && parsed.m === month) {
+        const isInc = t.bucket === 'income' || t.type === 'income';
+        push(parsed.d, {
           title: t.title,
           amount: t.amount,
-          kind: t.bucket === 'income' ? 'income' : t.bucket === 'savings' ? 'sip' : 'expense',
-          tag: 'Logged',
+          kind: isInc ? 'income' : t.bucket === 'savings' ? 'sip' : 'expense',
+          tag: isInc ? 'Logged Income' : t.bucket === 'savings' ? 'Saved' : 'Expense',
         });
       }
     });
 
-    return map;
-  }, [state, daysInMonth, ymStr]);
+    return { eventsByDay: map, totals: summary };
+  }, [state, daysInMonth, year, month]);
 
   const prevMonth = () => {
     if (month === 0) {
@@ -131,6 +201,7 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
           <button
             type="button"
             onClick={prevMonth}
+            aria-label="Previous month"
             className="w-9 h-9 rounded-xl bg-white hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -149,6 +220,7 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
           <button
             type="button"
             onClick={nextMonth}
+            aria-label="Next month"
             className="w-9 h-9 rounded-xl bg-white hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
@@ -156,19 +228,41 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
         </div>
       </div>
 
+      {/* Month Summary Strip */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-xl bg-[#D1FAE5] border-2 border-[#111111] px-3 py-2">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Inflows</div>
+          <div className="font-display text-sm sm:text-base font-extrabold text-[#111111] tabular-nums">
+            +{currencySymbol}{Math.round(totals.income).toLocaleString('en-IN')}
+          </div>
+        </div>
+        <div className="rounded-xl bg-[#FFE5D9] border-2 border-[#111111] px-3 py-2">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Bills & EMIs</div>
+          <div className="font-display text-sm sm:text-base font-extrabold text-[#111111] tabular-nums">
+            -{currencySymbol}{Math.round(totals.outflows).toLocaleString('en-IN')}
+          </div>
+        </div>
+        <div className="rounded-xl bg-[#FFF3B0] border-2 border-[#111111] px-3 py-2">
+          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">SIPs & Save</div>
+          <div className="font-display text-sm sm:text-base font-extrabold text-[#111111] tabular-nums">
+            {currencySymbol}{Math.round(totals.sips).toLocaleString('en-IN')}
+          </div>
+        </div>
+      </div>
+
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-[#333333]">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#00D67D] border border-[#111111]" />
-          Salary / Credit
+          Income / Payday
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#4F6BFF] border border-[#111111]" />
-          Lent Repayment Due
+          Lent Due
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#FF6B35] border border-[#111111]" />
-          Bills / Expenses
+          Bills / EMIs / Expenses
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-[#FFD84D] border border-[#111111]" />
@@ -226,10 +320,10 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
       {/* Selected Day Breakdown */}
       <div className="rounded-2xl glass-subpanel p-4 space-y-2.5">
         <div className="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
-          Schedule for {monthLabel.split(' ')[0]} {selectedDay}, {year} ({selectedEvents.length} item{selectedEvents.length === 1 ? '' : 's'})
+          {monthLabel.split(' ')[0]} {selectedDay}, {year} · {selectedEvents.length} item{selectedEvents.length === 1 ? '' : 's'}
         </div>
         {selectedEvents.length === 0 ? (
-          <p className="text-xs text-[#555555]">No scheduled bills, credits, SIPs, or entries on this day.</p>
+          <p className="text-xs text-[#555555]">No entries scheduled on this day.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {selectedEvents.map((ev, idx) => (
@@ -239,10 +333,18 @@ export default function CalendarPanel({ state, currencySymbol = '₹' }) {
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={`w-2.5 h-2.5 rounded-full border border-[#111111] shrink-0 ${dotColor(ev.kind)}`} />
-                  <span className="font-bold text-[#111111] truncate">{ev.title}</span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#111111] truncate">{ev.title}</div>
+                    <div className="text-[10px] font-bold text-[#666666]">{ev.tag}</div>
+                  </div>
                 </div>
-                <span className="font-extrabold text-[#111111] shrink-0">
-                  {currencySymbol}{Number(ev.amount || 0).toLocaleString()}
+                <span
+                  className={`font-extrabold tabular-nums shrink-0 ${
+                    ev.kind === 'income' || ev.kind === 'lent' ? 'text-[#00A862]' : 'text-[#111111]'
+                  }`}
+                >
+                  {ev.kind === 'income' || ev.kind === 'lent' ? '+' : '-'}
+                  {currencySymbol}{Number(ev.amount || 0).toLocaleString('en-IN')}
                 </span>
               </div>
             ))}

@@ -32,6 +32,7 @@ if (isFirebaseConfigured) {
   auth = getAuth(app);
   try {
     db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
       localCache: persistentLocalCache({
         tabManager: persistentMultipleTabManager(),
       }),

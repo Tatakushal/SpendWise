@@ -29,6 +29,8 @@ export default function SettingsPage({
   scoreData,
   user,
   syncStatus,
+  syncError,
+  onForceSync,
   isFirebaseConfigured,
   appLockConfig,
   onUpdateAppLock,
@@ -257,11 +259,33 @@ export default function SettingsPage({
           </div>
 
           {user ? (
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#00D67D] border-2 border-[#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] px-3 py-1.5 text-xs font-extrabold shadow-[2px_2px_0px_#111111] ${
+                  syncStatus === 'error'
+                    ? 'bg-[#FFE5D9] text-[#111111]'
+                    : syncStatus === 'syncing'
+                    ? 'bg-[#FFD84D] text-[#111111]'
+                    : 'bg-[#00D67D] text-[#111111]'
+                }`}
+              >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                {syncStatus === 'syncing' ? 'Syncing...' : 'Active'}
+                {syncStatus === 'syncing'
+                  ? 'Syncing...'
+                  : syncStatus === 'error'
+                  ? 'Sync Error'
+                  : 'Cloud Synced'}
               </span>
+              {onForceSync && !user.isLocalAccount && (
+                <button
+                  type="button"
+                  onClick={onForceSync}
+                  className="inline-flex items-center gap-1 rounded-xl border-2 border-[#111111] bg-[#DBEAFE] hover:bg-[#FFD84D] px-3 py-1.5 text-xs font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Sync Now
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onLogout}
@@ -281,6 +305,12 @@ export default function SettingsPage({
             </button>
           )}
         </div>
+
+        {user && syncStatus === 'error' && (
+          <div className="rounded-xl bg-[#FFE5D9] border-2 border-[#FF4D6D] px-3.5 py-2.5 text-xs font-bold text-[#111111]">
+            Cloud sync blocked ({syncError || 'permission-denied'}). Publish <code>firestore.rules</code> in Firebase Console → Firestore → Rules, then tap <strong>Sync Now</strong>.
+          </div>
+        )}
 
         {user && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t-2 border-[#111111]/15">
