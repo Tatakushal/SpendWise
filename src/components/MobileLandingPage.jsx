@@ -12,7 +12,7 @@ export default function MobileLandingPage({
   const runningNative = isNativeApp();
 
   return (
-    <div className="md:hidden min-h-[100dvh] w-full max-w-[100vw] overflow-x-clip bg-[#FAF9F5] text-[#111111] flex flex-col justify-between px-5 py-4 safe-top-bar safe-bottom-bar">
+    <div className="md:hidden min-h-[100dvh] w-full max-w-[100vw] overflow-x-clip bg-[#FAF9F5] text-[#111111] flex flex-col justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] onboarding-safe-top">
       {/* Minimal Header */}
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">

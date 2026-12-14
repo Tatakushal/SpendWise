@@ -442,7 +442,8 @@ html.dark-ink .ambient-dot-grid {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-html.native-app .safe-top-bar {
+html.native-app .safe-top-bar,
+html.native-app .onboarding-safe-top {
   padding-top: max(2rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
 }
 

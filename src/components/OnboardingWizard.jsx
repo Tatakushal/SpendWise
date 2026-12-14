@@ -225,8 +225,8 @@ export default function OnboardingWizard({
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
         className="w-full max-w-5xl h-[100dvh] lg:h-auto rounded-none lg:rounded-3xl bg-[#FFFDF5] text-[#111111] lg:border-2 border-[#111111] lg:shadow-[8px_8px_0px_#111111] overflow-hidden flex flex-col lg:my-auto"
       >
-        {/* TOP NEO-BRUTALIST HEADER BAR */}
-        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b-2 border-[#111111] bg-[#FFD84D] safe-top-bar shrink-0">
+        {/* TOP HEADER BAR */}
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pt-[max(0.85rem,env(safe-area-inset-top))] lg:pt-4 pb-3 sm:pb-4 border-b-2 border-[#111111] bg-[#FFD84D] onboarding-safe-top shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#FFFFFF] flex items-center justify-center text-[#FFD84D] shrink-0">
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
