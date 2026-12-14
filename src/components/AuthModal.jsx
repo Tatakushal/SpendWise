@@ -499,18 +499,29 @@ export default function AuthModal({
             </motion.button>
           </form>
 
-          {(webAuthnSupported || isFirebaseConfigured) && (
+          {(isFirebaseConfigured || webAuthnSupported) && (
             <>
               <div className="flex items-center gap-3">
                 <div className="border-t-2 border-[#111111]/15 flex-1" />
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#555555] whitespace-nowrap">
-                  or instant passkey
+                  or continue with
                 </span>
                 <div className="border-t-2 border-[#111111]/15 flex-1" />
               </div>
 
               <div className="grid grid-cols-1 gap-2">
-                {webAuthnSupported && (
+                {isFirebaseConfigured && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleGoogle}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] hover:bg-[#FFD84D] py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] transition cursor-pointer disabled:opacity-50"
+                  >
+                    Continue with Google
+                  </button>
+                )}
+
+                {!isFirebaseConfigured && webAuthnSupported && (
                   <motion.button
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
@@ -522,21 +533,10 @@ export default function AuthModal({
                     <Fingerprint className="w-5 h-5 text-[#FFD84D]" />
                     <span>
                       {mode === 'register'
-                        ? 'Sign Up with Hardware Passkey'
-                        : 'Sign In with Hardware Passkey'}
+                        ? 'Sign Up with Local Passkey'
+                        : 'Sign In with Local Passkey'}
                     </span>
                   </motion.button>
-                )}
-
-                {isFirebaseConfigured && (
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={handleGoogle}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-[#111111] bg-[#FFF9E6] hover:bg-[#FFD84D] py-2.5 text-xs sm:text-sm font-extrabold text-[#111111] shadow-[2px_2px_0px_#111111] transition cursor-pointer disabled:opacity-50"
-                  >
-                    Continue with Google
-                  </button>
                 )}
               </div>
             </>

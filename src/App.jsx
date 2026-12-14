@@ -1373,29 +1373,12 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'splits' && (
+              {(activeTab === 'splits' || activeTab === 'spaces') && (
                 <div className="space-y-6">
-                  <MoneyLentPanel
-                    lentLoans={state.lentLoans || []}
+                  <SharedSpacesPanel
+                    user={user}
                     currencySymbol={settings.currencySymbol}
-                    onAddLentLoan={(l) => {
-                      addLentLoan(l);
-                      fireToast(
-                        'Lent Loan Tracked!',
-                        `${l.borrower} · ${settings.currencySymbol}${Number(l.principal).toLocaleString()} @ ${l.interestRate}%`,
-                        'check'
-                      );
-                    }}
-                    onRecordLentPayment={(loanId, payment) => {
-                      recordLentPayment(loanId, payment);
-                      fireToast(
-                        'Repayment Received!',
-                        `+${settings.currencySymbol}${Number(payment.amount).toLocaleString()} added to Main Account`,
-                        'spark'
-                      );
-                    }}
-                    onDeleteLentPayment={deleteLentPayment}
-                    onDeleteLentLoan={deleteLentLoan}
+                    onToast={fireToast}
                   />
                   <SplitsPanel
                     splits={state.splits || []}
@@ -1413,8 +1396,34 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'bills' && (
+              {(activeTab === 'bills' || activeTab === 'subscriptions') && (
                 <div className="space-y-6">
+                  <BillsDebtsPanel
+                    bills={state.bills}
+                    debts={state.debts}
+                    benchmark={scoreData.benchmark}
+                    currencySymbol={settings.currencySymbol}
+                    onAddBill={addBill}
+                    onToggleBill={handleToggleBill}
+                    onDeleteBill={deleteBill}
+                    onAddDebt={addDebt}
+                    onToggleDebtPaid={toggleDebtPaid}
+                    onDeleteDebt={deleteDebt}
+                  />
+                  <SubscriptionsPanel
+                    user={user}
+                    currencySymbol={settings.currencySymbol}
+                    onLogSubscription={(sub) => {
+                      handleAddTx({
+                        title: `${sub.name} Subscription`,
+                        amount: sub.amount,
+                        type: 'expense',
+                        bucket: 'want',
+                        category: 'Subscriptions',
+                        date: new Date().toISOString().slice(0, 10),
+                      });
+                    }}
+                  />
                   <CreditCardsPanel
                     creditCards={state.creditCards || []}
                     currencySymbol={settings.currencySymbol}
@@ -1448,44 +1457,7 @@ export default function App() {
                       }
                     }}
                   />
-                  <BillsDebtsPanel
-                    bills={state.bills}
-                    debts={state.debts}
-                    benchmark={scoreData.benchmark}
-                    currencySymbol={settings.currencySymbol}
-                    onAddBill={addBill}
-                    onToggleBill={handleToggleBill}
-                    onDeleteBill={deleteBill}
-                    onAddDebt={addDebt}
-                    onToggleDebtPaid={toggleDebtPaid}
-                    onDeleteDebt={deleteDebt}
-                  />
                 </div>
-              )}
-
-              {activeTab === 'spaces' && (
-                <SharedSpacesPanel
-                  user={user}
-                  currencySymbol={settings.currencySymbol}
-                  onToast={fireToast}
-                />
-              )}
-
-              {activeTab === 'subscriptions' && (
-                <SubscriptionsPanel
-                  user={user}
-                  currencySymbol={settings.currencySymbol}
-                  onLogSubscription={(sub) => {
-                    handleAddTx({
-                      title: `${sub.name} Subscription`,
-                      amount: sub.amount,
-                      type: 'expense',
-                      bucket: 'want',
-                      category: 'Subscriptions',
-                      date: new Date().toISOString().slice(0, 10),
-                    });
-                  }}
-                />
               )}
 
               {activeTab === 'wealthlab' && (

@@ -246,6 +246,9 @@ export default function ReceiptScannerModal({
 
           {/* Review & Confirm Form */}
           <form onSubmit={handleSave} className="space-y-3.5">
+            <div className="rounded-xl bg-[#FFF9E6] border border-[#E5E5E0] px-3 py-2 text-[11px] text-[#555555]">
+              On-device OCR can misread crumpled or low-light receipts — quickly review the merchant name and amount before saving.
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#444444] mb-1">
