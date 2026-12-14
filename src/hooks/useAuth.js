@@ -450,7 +450,9 @@ function formatAuthError(code) {
     case 'auth/popup-closed-by-user':
       return 'Sign-in popup was closed before completing.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+      return 'Popup was blocked (common inside mobile apps). Use Email & Password above, or allow popups.';
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'Google popup is not supported in this mobile WebView. Please sign in with Email & Password above.';
     case 'auth/operation-not-allowed':
       return 'This sign-in provider is not enabled in Firebase Console → Authentication → Sign-in method.';
     case 'auth/unauthorized-domain':
