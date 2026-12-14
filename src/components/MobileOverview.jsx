@@ -37,6 +37,7 @@ export default function MobileOverview({
   netWorthData,
   user,
   isCloudMode,
+  syncStatus,
   activePersona,
   onOpenQuickAdd,
   onOpenScanner,
@@ -79,7 +80,13 @@ export default function MobileOverview({
                 <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#00D67D]" />
               </span>
-              {isCloudMode ? 'Cloud Sync' : 'Local Mode'}
+              {isCloudMode
+                ? syncStatus === 'syncing'
+                  ? 'Syncing Cloud...'
+                  : syncStatus === 'error'
+                  ? 'Sync Issue — Tap Settings'
+                  : 'App & Web Synced'
+                : 'Local Mode (Sign in to Sync)'}
             </div>
             <h2 className="font-display text-sm font-extrabold text-white truncate leading-tight mt-0.5">
               {greeting}, {displayName}

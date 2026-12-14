@@ -11,6 +11,7 @@ rules_version = '2';
 //       - currency: string (optional, 1-10 chars, e.g., 'USD', 'INR', 'EUR', 'GBP')
 //       - currencySymbol: string (optional, 1-5 chars, e.g., '$', '₹', '€', '£')
 //       - monthlyIncome: number (optional, >= 0 && <= 1000000000)
+//       - incomeDay: number (optional, >= 1 && <= 31)
 //       - profileName: string (optional, 0-150 chars)
 //       - lifeProfile: map (optional)
 //           - profession: string (optional, enum: 'student', 'salaried', 'freelancer', 'family', 'jobless', 'retired', 'custom')
@@ -246,6 +247,7 @@ service cloud.firestore {
         'currency',
         'currencySymbol',
         'monthlyIncome',
+        'incomeDay',
         'profileName',
         'lifeProfile',
         'targets',
@@ -254,6 +256,7 @@ service cloud.firestore {
       isValidOptionalMapString(settings, 'currency', 1, 10) &&
       isValidOptionalMapString(settings, 'currencySymbol', 1, 5) &&
       isValidOptionalMapNumber(settings, 'monthlyIncome', 0, 1000000000) &&
+      isValidOptionalMapNumber(settings, 'incomeDay', 1, 31) &&
       isValidOptionalMapString(settings, 'profileName', 0, 150) &&
       (!('lifeProfile' in settings) || isValidLifeProfile(settings.lifeProfile)) &&
       (!('targets' in settings) || isValidTargets(settings.targets)) &&

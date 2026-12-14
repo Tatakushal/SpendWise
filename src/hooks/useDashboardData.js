@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import { createDemoState, createBlankState } from '../data/demoData';
@@ -83,23 +83,50 @@ export function useDashboardData(user) {
     loadStorageState(user?.uid, user?.displayName || user?.email?.split('@')[0])
   );
   const [syncStatus, setSyncStatus] = useState('local'); // 'local' | 'syncing' | 'synced' | 'error'
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const isCloudMode = Boolean(isFirebaseConfigured && db && user?.uid && !user?.isLocalAccount);
 
-  // Switch between Guest storage and per-account Local storage when auth user changes
-  useEffect(() => {
-    if (isCloudMode) return;
-    setState(loadStorageState(user?.uid, user?.displayName || user?.email?.split('@')[0]));
-  }, [user?.uid, isCloudMode]);
+  // Clean payload for Firestore (Firestore rejects `undefined` values anywhere in nested objects)
+  const buildCloudPayload = useCallback((raw) => {
+    const clean = JSON.parse(
+      JSON.stringify({
+        settings: raw.settings || {},
+        transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+        goals: Array.isArray(raw.goals) ? raw.goals : [],
+        bills: Array.isArray(raw.bills) ? raw.bills : [],
+        debts: Array.isArray(raw.debts) ? raw.debts : [],
+        assets: Array.isArray(raw.assets) ? raw.assets : [],
+        habits: Array.isArray(raw.habits) ? raw.habits : [],
+        splits: Array.isArray(raw.splits) ? raw.splits : [],
+        recurring: Array.isArray(raw.recurring) ? raw.recurring : [],
+        lentLoans: Array.isArray(raw.lentLoans) ? raw.lentLoans : [],
+        envelopes: Array.isArray(raw.envelopes) ? raw.envelopes : [],
+        sips: Array.isArray(raw.sips) ? raw.sips : [],
+        creditCards: Array.isArray(raw.creditCards) ? raw.creditCards : [],
+      })
+    );
+    return {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    };
+  }, []);
 
+  // Load cached state immediately when switching accounts so frame 0 matches last synced data
+  useEffect(() => {
+    setState(loadStorageState(user?.uid, user?.displayName || user?.email?.split('@')[0]));
+  }, [user?.uid]);
+
+  // Always mirror state to localStorage cache (instant frame-0 load in both Web & Android App)
   useEffect(() => {
     if (!isCloudMode) {
       setSyncStatus('local');
-      try {
-        localStorage.setItem(getStorageKey(user?.uid), JSON.stringify(state));
-      } catch {
-        // Ignore storage quota issues
-      }
+    }
+    try {
+      localStorage.setItem(getStorageKey(user?.uid), JSON.stringify(state));
+    } catch {
+      // Ignore storage quota issues
     }
   }, [state, isCloudMode, user?.uid]);
 
@@ -114,8 +141,11 @@ export function useDashboardData(user) {
       async (snap) => {
         if (snap.exists()) {
           const data = snap.data();
-          const fallback = createDemoState('salaried');
-          setState({
+          const fallback = createBlankState(
+            'salaried',
+            user.displayName || user.email?.split('@')[0] || 'Member'
+          );
+          const hydrated = {
             settings: {
               ...fallback.settings,
               ...(data.settings || {}),
@@ -128,13 +158,20 @@ export function useDashboardData(user) {
                 ...(data.settings?.visibleModules || {}),
               },
             },
-            transactions: data.transactions || [],
-            goals: data.goals || [],
-            bills: data.bills || [],
-            debts: data.debts || [],
-            assets: data.assets || [],
-            habits: data.habits || [],
-          });
+            transactions: Array.isArray(data.transactions) ? data.transactions : [],
+            goals: Array.isArray(data.goals) ? data.goals : [],
+            bills: Array.isArray(data.bills) ? data.bills : [],
+            debts: Array.isArray(data.debts) ? data.debts : [],
+            assets: Array.isArray(data.assets) ? data.assets : [],
+            habits: Array.isArray(data.habits) ? data.habits : [],
+            splits: Array.isArray(data.splits) ? data.splits : [],
+            recurring: Array.isArray(data.recurring) ? data.recurring : [],
+            lentLoans: Array.isArray(data.lentLoans) ? data.lentLoans : [],
+            envelopes: Array.isArray(data.envelopes) ? data.envelopes : [],
+            sips: Array.isArray(data.sips) ? data.sips : [],
+            creditCards: Array.isArray(data.creditCards) ? data.creditCards : [],
+          };
+          setState(hydrated);
           setSyncStatus('synced');
         } else {
           // Seed brand-new Cloud user with a completely FRESH empty workspace
@@ -143,10 +180,7 @@ export function useDashboardData(user) {
             user.displayName || user.email?.split('@')[0] || 'Member'
           );
           try {
-            await setDoc(userDocRef, {
-              ...initial,
-              updatedAt: serverTimestamp(),
-            });
+            await setDoc(userDocRef, buildCloudPayload(initial));
             setState(initial);
             setSyncStatus('synced');
           } catch {
@@ -160,30 +194,22 @@ export function useDashboardData(user) {
     );
 
     return () => unsubscribe();
-  }, [isCloudMode, user?.uid, user?.displayName, user?.email]);
+  }, [isCloudMode, user?.uid, user?.displayName, user?.email, buildCloudPayload]);
 
   const commitState = useCallback(
     (updater) => {
-      setState((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        if (isCloudMode && db && user?.uid) {
-          setSyncStatus('syncing');
-          const userDocRef = doc(db, 'users', user.uid);
-          setDoc(
-            userDocRef,
-            {
-              ...next,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          )
-            .then(() => setSyncStatus('synced'))
-            .catch(() => setSyncStatus('error'));
-        }
-        return next;
-      });
+      const next = typeof updater === 'function' ? updater(stateRef.current) : updater;
+      stateRef.current = next;
+      setState(next);
+      if (isCloudMode && db && user?.uid) {
+        setSyncStatus('syncing');
+        const userDocRef = doc(db, 'users', user.uid);
+        setDoc(userDocRef, buildCloudPayload(next), { merge: true })
+          .then(() => setSyncStatus('synced'))
+          .catch(() => setSyncStatus('error'));
+      }
     },
-    [isCloudMode, user?.uid]
+    [isCloudMode, user?.uid, buildCloudPayload]
   );
 
   // Helper: sync income inflows (+) and expense outflows (-) with chosen or Main Liquid Account

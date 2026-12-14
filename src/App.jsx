@@ -1088,6 +1088,7 @@ export default function App() {
                     netWorthData={netWorthData}
                     user={user}
                     isCloudMode={isCloudMode}
+                    syncStatus={syncStatus}
                     activePersona={activePersona}
                     onOpenQuickAdd={(q) => setQuickAddTab(q)}
                     onOpenScanner={() => setScannerOpen(true)}
@@ -1117,7 +1118,13 @@ export default function App() {
                               <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#111111]" />
                             </span>
-                            {isCloudMode ? 'Cloud Synced' : 'Local Mode'}
+                            {isCloudMode
+                              ? syncStatus === 'syncing'
+                                ? 'Syncing Cloud...'
+                                : syncStatus === 'error'
+                                ? 'Sync Issue'
+                                : 'App & Web Synced'
+                              : 'Local Mode'}
                           </span>
                           <span className="text-[11px] font-bold text-[#555555]">
                             {new Date().toLocaleDateString('en-IN', {
