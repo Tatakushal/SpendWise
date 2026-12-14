@@ -56,15 +56,24 @@ export default function DayOfMonthPicker({
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-            className={`absolute z-50 mt-2 w-64 rounded-2xl bg-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-3 space-y-2.5 ${
-              align === 'left' ? 'left-0' : 'right-0'
-            }`}
-          >
+          <>
+            {/* Mobile backdrop so centered bottom-sheet picker never clips off screen edges */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              className="sm:hidden fixed inset-0 z-[65] bg-[#111111]/45 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+              className={`fixed inset-x-4 bottom-6 z-[70] mx-auto max-w-xs sm:max-w-none sm:mx-0 sm:inset-auto sm:absolute sm:z-50 sm:mt-2 sm:w-64 rounded-2xl bg-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-3.5 sm:p-3 space-y-2.5 ${
+                align === 'left' ? 'sm:left-0' : 'sm:right-0'
+              }`}
+            >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#555555]">
                 Pick Monthly Day
@@ -107,6 +116,7 @@ export default function DayOfMonthPicker({
               })}
             </div>
           </motion.div>
+          </>
         )}
       </AnimatePresence>
     </div>

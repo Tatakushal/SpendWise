@@ -433,9 +433,15 @@ html.dark-ink .ambient-dot-grid {
   opacity: 0.12 !important;
 }
 
-/* Mobile & Tablet Native Safe-Area Insets (iPhone Notch, Dynamic Island, Android Gesture Bar) */
+/* Mobile & Tablet Native Safe-Area Insets (iPhone Notch, Dynamic Island, Android Status/Camera Bar) */
 .safe-top-bar {
   padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@media (max-width: 1023px) {
+  .safe-top-bar {
+    padding-top: max(2.25rem, calc(env(safe-area-inset-top) + 0.75rem));
+  }
 }
 
 .safe-bottom-bar {
