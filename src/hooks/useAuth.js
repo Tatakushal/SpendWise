@@ -12,7 +12,8 @@ import {
   sendPasswordResetEmail,
   sendEmailVerification,
 } from 'firebase/auth';
-import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
+import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
 import {
   isWebAuthnSupported,
   registerHardwarePasskey,
@@ -362,6 +363,48 @@ export function useAuth() {
     return true;
   };
 
+  const deleteAccount = async () => {
+    setAuthError('');
+    setAuthErrorCode('');
+    const uid = user?.uid;
+
+    if (isFirebaseConfigured && auth?.currentUser) {
+      try {
+        if (db && uid) {
+          try {
+            await deleteDoc(doc(db, 'users', uid));
+          } catch {}
+        }
+        await deleteUser(auth.currentUser);
+      } catch (err) {
+        if (err?.code === 'auth/requires-recent-login') {
+          const msg = 'For security, please sign out and sign back in once, then click Delete Account again.';
+          setAuthError(msg);
+          throw new Error(msg);
+        }
+        const msg = formatAuthError(err?.code) || 'Could not delete account right now.';
+        setAuthError(msg);
+        throw new Error(msg);
+      }
+    } else if (user?.email) {
+      const accounts = readLocalAccounts();
+      delete accounts[sanitizeEmail(user.email)];
+      writeLocalAccounts(accounts);
+      localStorage.removeItem(LOCAL_SESSION_KEY);
+      setUser(null);
+    }
+
+    // Wipe user-scoped local caches & App Lock
+    try {
+      if (uid) {
+        localStorage.removeItem(`spendwise_user_state_${uid}`);
+        localStorage.removeItem(`spendwise_subscriptions_v1_${uid}`);
+      }
+      localStorage.removeItem('spendwise_app_lock_v1');
+    } catch {}
+    return true;
+  };
+
   const logout = async () => {
     if (isFirebaseConfigured && auth) {
       await signOut(auth);
@@ -389,6 +432,7 @@ export function useAuth() {
     loginWithHardware,
     resetPassword,
     resendVerificationEmail,
+    deleteAccount,
     logout,
   };
 }

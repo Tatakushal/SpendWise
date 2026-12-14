@@ -149,6 +149,7 @@ export default function App() {
     loginWithHardware,
     resetPassword,
     resendVerificationEmail,
+    deleteAccount,
     logout,
   } = useAuth();
 
@@ -1693,6 +1694,13 @@ export default function App() {
                     fireToast('Backup Restored!', 'Your entire SpendWise workspace is back.', 'spark');
                   }}
                   onResendVerification={resendVerificationEmail}
+                  onDeleteAccount={async () => {
+                    await deleteAccount();
+                    handleUpdateAppLock(null);
+                    startFreshWorkspace();
+                    navigateTo('landing');
+                    fireToast('Account Deleted', 'Your account and cloud data have been permanently removed.', 'check');
+                  }}
                   onOpenAuth={() => setAuthModalOpen(true)}
                   onLogout={logout}
                 />
