@@ -980,6 +980,7 @@ export default function App() {
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.96 }}
                 type="button"
+                aria-label="Quick Add"
                 onClick={() => setQuickAddTab('expense')}
                 className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] px-2 sm:px-3 h-8 sm:h-auto sm:py-1.5 text-xs font-extrabold transition cursor-pointer"
               >

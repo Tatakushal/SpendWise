@@ -214,6 +214,9 @@ export default function QuickAddModal({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto"
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick Add"
         onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, scale: 0.96, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
