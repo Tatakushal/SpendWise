@@ -139,6 +139,7 @@ const NAV_TABS = NAV_SECTIONS.flatMap((s) => s.items);
 export default function App() {
   const {
     user,
+    loading: authLoading,
     authError,
     authErrorCode,
     clearError,
@@ -461,7 +462,27 @@ export default function App() {
     return { view: 'notfound', tab: 'overview' };
   };
 
-  const [view, setView] = useState(() => parseRoute().view);
+  const hasPersistedSession = () => {
+    try {
+      return (
+        localStorage.getItem('spendwise_has_session_v1') === '1' ||
+        Boolean(localStorage.getItem('spendwise_local_session_v1'))
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  const isPhoneOrNativeDevice = () =>
+    isNativeApp() || (typeof window !== 'undefined' && window.innerWidth < 768);
+
+  const [view, setView] = useState(() => {
+    const initial = parseRoute();
+    if (initial.view === 'landing' && isPhoneOrNativeDevice() && hasPersistedSession()) {
+      return 'dashboard';
+    }
+    return initial.view;
+  });
 
   const navigateTo = (nextView, nextTab = null) => {
     setView(nextView);
@@ -491,8 +512,13 @@ export default function App() {
   useEffect(() => {
     initAnalytics();
     const initial = parseRoute();
-    setView(initial.view);
-    if (initial.view === 'dashboard') setActiveTab(initial.tab);
+    if (initial.view === 'landing' && isPhoneOrNativeDevice() && hasPersistedSession()) {
+      setView('dashboard');
+      setActiveTab('overview');
+    } else {
+      setView(initial.view);
+      if (initial.view === 'dashboard') setActiveTab(initial.tab);
+    }
 
     const onHashOrPop = () => {
       const next = parseRoute();
@@ -705,6 +731,18 @@ export default function App() {
   }
 
   if (view === 'landing') {
+    if (authLoading && isPhoneOrNativeDevice()) {
+      return (
+        <div className="min-h-[100dvh] bg-[#FFFDF5] flex flex-col items-center justify-center gap-3">
+          <img
+            src="./icon.svg"
+            alt="SpendWise"
+            className="w-12 h-12 rounded-2xl shadow-[3px_3px_0px_#111111]"
+          />
+          <div className="w-5 h-5 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
+        </div>
+      );
+    }
     return (
       <>
         <LandingPage

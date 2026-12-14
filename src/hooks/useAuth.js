@@ -82,6 +82,10 @@ export function useAuth() {
 
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      try {
+        if (firebaseUser) localStorage.setItem('spendwise_has_session_v1', '1');
+        else localStorage.removeItem('spendwise_has_session_v1');
+      } catch {}
       setLoading(false);
     });
 
@@ -466,6 +470,7 @@ export function useAuth() {
         localStorage.removeItem(`spendwise_subscriptions_v1_${uid}`);
       }
       localStorage.removeItem(LOCAL_SESSION_KEY);
+      localStorage.removeItem('spendwise_has_session_v1');
       localStorage.removeItem('spendwise_app_lock_v1');
       localStorage.removeItem('spendwise_onboarded_v1');
     } catch {}
@@ -473,6 +478,9 @@ export function useAuth() {
   };
 
   const logout = async () => {
+    try {
+      localStorage.removeItem('spendwise_has_session_v1');
+    } catch {}
     if (isFirebaseConfigured && auth) {
       await signOut(auth);
       return;
