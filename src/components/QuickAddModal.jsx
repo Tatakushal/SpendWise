@@ -211,15 +211,15 @@ export default function QuickAddModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/60 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto"
     >
       <motion.div
         onClick={(e) => e.stopPropagation()}
-        initial={{ opacity: 0, scale: 0.92, y: 16 }}
+        initial={{ opacity: 0, scale: 0.94, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 12 }}
+        exit={{ opacity: 0, scale: 0.94, y: 14 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-        className="w-full max-w-lg rounded-3xl bg-white text-[#111111] border-2 border-[#111111] shadow-[7px_7px_0px_#111111] overflow-hidden"
+        className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-white text-[#111111] border-2 border-[#111111] shadow-[5px_5px_0px_#111111] sm:shadow-[7px_7px_0px_#111111]"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#111111] bg-[#FFD84D]">

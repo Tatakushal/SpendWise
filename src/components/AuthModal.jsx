@@ -128,13 +128,13 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111111]/70 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
       <motion.div
-        initial={{ opacity: 0, scale: 0.93, y: 20 }}
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="relative w-full max-w-4xl rounded-3xl bg-[#FFFDF5] text-[#111111] border-2 border-[#111111] shadow-[8px_8px_0px_#111111] overflow-hidden my-auto grid grid-cols-1 md:grid-cols-12"
+        className="relative w-full max-w-4xl max-h-[94dvh] overflow-y-auto rounded-3xl bg-[#FFFDF5] text-[#111111] border-2 border-[#111111] shadow-[6px_6px_0px_#111111] sm:shadow-[8px_8px_0px_#111111] my-auto grid grid-cols-1 md:grid-cols-12"
       >
         {/* Close Button */}
         <motion.button
@@ -151,8 +151,8 @@ export default function AuthModal({
           <X className="w-4 h-4" />
         </motion.button>
 
-        {/* LEFT SHOWCASE PANEL: Live Neo-Brutalist Member Pass Preview */}
-        <div className="md:col-span-5 bg-[#111111] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 border-b-2 md:border-b-0 md:border-r-2 border-[#111111] relative overflow-hidden">
+        {/* LEFT SHOWCASE PANEL: Desktop/Tablet only so mobile phones open straight to the form */}
+        <div className="hidden md:flex md:col-span-5 bg-[#111111] text-white p-6 sm:p-7 flex-col justify-between gap-6 border-r-2 border-[#111111] relative overflow-hidden">
           {/* Decorative dot texture */}
           <div
             className="pointer-events-none absolute inset-0 opacity-15"

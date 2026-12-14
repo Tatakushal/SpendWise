@@ -813,9 +813,9 @@ export default function App() {
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Top Command Header — Clean Page Title + Live KPIs */}
         <header className="sticky top-0 z-20 border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
             {/* Active Page Title + Mobile Drawer Button + Life Stage Pill */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -827,7 +827,7 @@ export default function App() {
               >
                 <Menu className="w-4 h-4" />
               </button>
-              <h1 className="font-display text-base sm:text-lg font-extrabold text-[#111111] truncate">
+              <h1 className="font-display text-sm sm:text-lg font-extrabold text-[#111111] truncate">
                 {NAV_TABS.find((t) => t.id === activeTab)?.label || 'Overview'}
               </h1>
               <button
@@ -841,7 +841,7 @@ export default function App() {
             </div>
 
             {/* Always-Visible Neo-Brutalist Live KPI Pills + Ctrl+K Search + Theme + Quick Add */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
@@ -901,7 +901,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setTransitionModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
               >
                 <GitCompareArrows className="w-3.5 h-3.5 text-[#111111]" />
                 <span className="hidden lg:inline">Transition</span>
