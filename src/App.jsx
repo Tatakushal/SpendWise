@@ -49,9 +49,6 @@ import {
 import AppLockScreen, { readAppLockConfig, saveAppLockConfig } from './components/AppLockScreen';
 import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
-import { generateSmartInsights } from './utils/smartInsights';
-import InsightsStrip from './components/InsightsStrip';
-import AchievementsStrip from './components/AchievementsStrip';
 import { launchConfetti } from './utils/celebration';
 import MobileOverview from './components/MobileOverview';
 import { CURRENCIES } from './data/demoData';
@@ -60,22 +57,22 @@ import AmbientBackground from './components/AmbientBackground';
 import { ScrollProgressBar } from './components/ScrollReveal';
 import AnimatedNumber from './components/AnimatedNumber';
 import CelebrationToast from './components/CelebrationToast';
-import FlipCardDeck from './components/FlipCardDeck';
 import FinanceScoreCard from './components/FinanceScoreCard';
-import NetWorthPanel from './components/NetWorthPanel';
-import BudgetPanel from './components/BudgetPanel';
-import GoalsPanel from './components/GoalsPanel';
-import BillsDebtsPanel from './components/BillsDebtsPanel';
-import HabitsPanel from './components/HabitsPanel';
-import AuthModal from './components/AuthModal';
-import OnboardingWizard from './components/OnboardingWizard';
-import LandingPage from './components/LandingPage';
-import NotFoundPage from './components/NotFoundPage';
-import QuickAddModal from './components/QuickAddModal';
 import SmartCoachBar from './components/SmartCoachBar';
-import CommandPalette from './components/CommandPalette';
 
-// Code-split secondary tabs & modals for faster initial load
+// Code-split landing, modals & tabs so initial mobile bundle stays fast
+const LandingPage = lazy(() => import('./components/LandingPage'));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const OnboardingWizard = lazy(() => import('./components/OnboardingWizard'));
+const QuickAddModal = lazy(() => import('./components/QuickAddModal'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const FlipCardDeck = lazy(() => import('./components/FlipCardDeck'));
+const NetWorthPanel = lazy(() => import('./components/NetWorthPanel'));
+const BudgetPanel = lazy(() => import('./components/BudgetPanel'));
+const GoalsPanel = lazy(() => import('./components/GoalsPanel'));
+const BillsDebtsPanel = lazy(() => import('./components/BillsDebtsPanel'));
+const HabitsPanel = lazy(() => import('./components/HabitsPanel'));
 const LoansPage = lazy(() => import('./components/LoansPage'));
 const SettingsPage = lazy(() => import('./components/SettingsPage'));
 const LifeProfileModal = lazy(() => import('./components/LifeProfileModal'));
@@ -716,32 +713,40 @@ export default function App() {
 
   if (view === 'notfound') {
     return (
-      <NotFoundPage
-        onGoHome={() => navigateTo('landing')}
-        onGoDashboard={() => navigateTo('dashboard', 'overview')}
-        onStartDemo={() => {
-          navigateTo('landing');
-          handleStartDemo();
-        }}
-      />
+      <Suspense fallback={null}>
+        <NotFoundPage
+          onGoHome={() => navigateTo('landing')}
+          onGoDashboard={() => navigateTo('dashboard', 'overview')}
+          onStartDemo={() => {
+            navigateTo('landing');
+            handleStartDemo();
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (view === 'landing') {
     if (authLoading && isPhoneOrNativeDevice()) {
       return (
-        <div className="min-h-[100dvh] bg-[#FFFDF5] flex flex-col items-center justify-center gap-3">
+        <div className="min-h-[100dvh] bg-[#FAF9F5] flex flex-col items-center justify-center gap-3">
           <img
             src="./icon.svg"
             alt="SpendWise"
-            className="w-12 h-12 rounded-2xl shadow-[3px_3px_0px_#111111]"
+            className="w-12 h-12 rounded-2xl"
           />
           <div className="w-5 h-5 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
         </div>
       );
     }
     return (
-      <>
+      <Suspense
+        fallback={
+          <div className="min-h-[100dvh] bg-[#FAF9F5] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
+          </div>
+        }
+      >
         <LandingPage
           onStartDemo={handleStartDemo}
           onOpenDashboard={() => navigateTo('dashboard')}
@@ -780,7 +785,7 @@ export default function App() {
           onComplete={handleCompleteOnboarding}
           onSkip={handleSkipOnboarding}
         />
-      </>
+      </Suspense>
     );
   }
 
@@ -1770,21 +1775,20 @@ export default function App() {
         </motion.button>
       </div>
 
-      {/* Micro-Celebration Toast */}
-      <CommandPalette
-        isOpen={cmdOpen}
-        onClose={() => setCmdOpen(false)}
-        state={state}
-        navTabs={NAV_TABS}
-        currencySymbol={settings.currencySymbol}
-        onNavigateTab={(tabId) => setActiveTab(tabId)}
-        onOpenQuickAdd={(q) => setQuickAddTab(q)}
-        onOpenImport={() => setImportModalOpen(true)}
-        onToggleTheme={() => setDarkInk((v) => !v)}
-        onTogglePrivacy={togglePrivacy}
-      />
-
+      {/* Micro-Celebration Toast & Lazy Modals */}
       <Suspense fallback={null}>
+        <CommandPalette
+          isOpen={cmdOpen}
+          onClose={() => setCmdOpen(false)}
+          state={state}
+          navTabs={NAV_TABS}
+          currencySymbol={settings.currencySymbol}
+          onNavigateTab={(tabId) => setActiveTab(tabId)}
+          onOpenQuickAdd={(q) => setQuickAddTab(q)}
+          onOpenImport={() => setImportModalOpen(true)}
+          onToggleTheme={() => setDarkInk((v) => !v)}
+          onTogglePrivacy={togglePrivacy}
+        />
         <ReceiptScannerModal
           isOpen={scannerOpen}
           currencySymbol={settings.currencySymbol}

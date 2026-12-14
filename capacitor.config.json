@@ -5,6 +5,7 @@
   "bundledWebRuntime": false,
   "server": {
     "url": "https://spend-wise-three-livid.vercel.app",
+    "errorPath": "offline.html",
     "androidScheme": "https",
     "iosScheme": "https",
     "allowNavigation": [
