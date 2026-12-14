@@ -93,32 +93,32 @@
   animation: shimmer-slide 2.8s ease-in-out infinite;
 }
 
-/* Neat Neo-Brutalist Fintech Pop Cards */
+/* Neo-Brutalist Tactile Cards */
 .glass-panel {
   background: #ffffff;
   border: 2px solid #111111;
-  box-shadow: 4px 4px 0px #111111;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 5px 5px 0px #111111;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-panel:hover {
-  box-shadow: 5px 5px 0px #111111;
+  box-shadow: 7px 7px 0px #111111;
 }
 
 .glass-subpanel {
   background: #fff9e6;
   border: 2px solid #111111;
-  box-shadow: 2.5px 2.5px 0px #111111;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .neo-shadow {
   border: 2px solid #111111;
-  box-shadow: 3px 3px 0px #111111;
+  box-shadow: 4px 4px 0px #111111;
 }
 
 .neo-shadow-sm {
-  border: 1.5px solid #111111;
+  border: 2px solid #111111;
   box-shadow: 2px 2px 0px #111111;
 }
 
@@ -131,10 +131,6 @@
 .neo-btn:hover {
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0px #111111;
-}
-
-html.dark-ink .dark-bg-canvas {
-  background-color: #0b0e14 !important;
 }
 
 .neo-btn:active {
@@ -471,6 +467,11 @@ html.native-app .onboarding-safe-top {
     font-size: 14px;
   }
 
+  .glass-panel {
+    border-width: 1.5px;
+    box-shadow: 2.5px 2.5px 0px #111111;
+  }
+
   .glass-panel.p-6 {
     padding: 0.95rem;
   }
@@ -481,6 +482,16 @@ html.native-app .onboarding-safe-top {
 
   .glass-panel.p-8 {
     padding: 1.15rem;
+  }
+
+  .glass-subpanel {
+    border-width: 1.5px;
+    box-shadow: 2px 2px 0px #111111;
+  }
+
+  .neo-shadow {
+    border-width: 1.5px;
+    box-shadow: 2.5px 2.5px 0px #111111;
   }
 }
 

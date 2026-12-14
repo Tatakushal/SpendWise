@@ -49,6 +49,9 @@ import {
 import AppLockScreen, { readAppLockConfig, saveAppLockConfig } from './components/AppLockScreen';
 import { calculateFinanceScore } from './utils/financeScore';
 import { calculateNetWorthScore } from './utils/netWorthScore';
+import { generateSmartInsights } from './utils/smartInsights';
+import InsightsStrip from './components/InsightsStrip';
+import AchievementsStrip from './components/AchievementsStrip';
 import { launchConfetti } from './utils/celebration';
 import MobileOverview from './components/MobileOverview';
 import { CURRENCIES } from './data/demoData';
@@ -57,22 +60,22 @@ import AmbientBackground from './components/AmbientBackground';
 import { ScrollProgressBar } from './components/ScrollReveal';
 import AnimatedNumber from './components/AnimatedNumber';
 import CelebrationToast from './components/CelebrationToast';
+import FlipCardDeck from './components/FlipCardDeck';
 import FinanceScoreCard from './components/FinanceScoreCard';
+import NetWorthPanel from './components/NetWorthPanel';
+import BudgetPanel from './components/BudgetPanel';
+import GoalsPanel from './components/GoalsPanel';
+import BillsDebtsPanel from './components/BillsDebtsPanel';
+import HabitsPanel from './components/HabitsPanel';
+import AuthModal from './components/AuthModal';
+import OnboardingWizard from './components/OnboardingWizard';
+import LandingPage from './components/LandingPage';
+import NotFoundPage from './components/NotFoundPage';
+import QuickAddModal from './components/QuickAddModal';
 import SmartCoachBar from './components/SmartCoachBar';
+import CommandPalette from './components/CommandPalette';
 
-// Code-split landing, modals & tabs so initial mobile bundle stays fast
-const LandingPage = lazy(() => import('./components/LandingPage'));
-const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
-const AuthModal = lazy(() => import('./components/AuthModal'));
-const OnboardingWizard = lazy(() => import('./components/OnboardingWizard'));
-const QuickAddModal = lazy(() => import('./components/QuickAddModal'));
-const CommandPalette = lazy(() => import('./components/CommandPalette'));
-const FlipCardDeck = lazy(() => import('./components/FlipCardDeck'));
-const NetWorthPanel = lazy(() => import('./components/NetWorthPanel'));
-const BudgetPanel = lazy(() => import('./components/BudgetPanel'));
-const GoalsPanel = lazy(() => import('./components/GoalsPanel'));
-const BillsDebtsPanel = lazy(() => import('./components/BillsDebtsPanel'));
-const HabitsPanel = lazy(() => import('./components/HabitsPanel'));
+// Code-split secondary tabs & modals for faster initial load
 const LoansPage = lazy(() => import('./components/LoansPage'));
 const SettingsPage = lazy(() => import('./components/SettingsPage'));
 const LifeProfileModal = lazy(() => import('./components/LifeProfileModal'));
@@ -105,22 +108,32 @@ const ONBOARDING_STORAGE_KEY = 'spendwise_onboarded_v1';
 
 const NAV_SECTIONS = [
   {
-    title: 'Workspace',
+    title: 'Core',
     items: [
       { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-      { id: 'budget', label: 'Budget', icon: Wallet },
-      { id: 'networth', label: 'Net Worth', icon: Landmark },
-      { id: 'loans', label: 'Loans', icon: Banknote },
-      { id: 'goals', label: 'Goals', icon: Target },
-      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
+      { id: 'calendar', label: 'Financial Calendar', icon: CalendarDays },
+      { id: 'budget', label: 'Spending & Budget', icon: Wallet },
     ],
   },
-];
-
-const ALL_ROUTE_TABS = [
-  'overview', 'budget', 'networth', 'loans', 'goals', 'analytics', 'settings',
-  'investments', 'wealthlab', 'splits', 'spaces', 'bills', 'subscriptions', 'calendar',
+  {
+    title: 'Wealth & People',
+    items: [
+      { id: 'networth', label: 'Net Worth & Emergency', icon: Landmark },
+      { id: 'investments', label: 'Investments & SIPs', icon: TrendingUp },
+      { id: 'wealthlab', label: 'FIRE & Live FX Lab', icon: Flame },
+      { id: 'loans', label: 'Loans & EMIs', icon: Banknote },
+      { id: 'splits', label: 'Splits & Money Lent', icon: Users },
+      { id: 'spaces', label: 'Shared Spaces', icon: Users },
+      { id: 'goals', label: 'Goals & Habits', icon: Target },
+      { id: 'bills', label: 'Bills & Recurring', icon: Receipt },
+      { id: 'subscriptions', label: 'Subscriptions Burn', icon: Repeat },
+    ],
+  },
+  {
+    title: 'Workspace',
+    items: [{ id: 'settings', label: 'Settings', icon: Settings }],
+  },
 ];
 
 const NAV_TABS = NAV_SECTIONS.flatMap((s) => s.items);
@@ -431,7 +444,7 @@ export default function App() {
   const parseRoute = () => {
     const pathname = window.location.pathname || '/';
     const hash = window.location.hash || '';
-    const validTabIds = ALL_ROUTE_TABS;
+    const validTabIds = NAV_TABS.map((t) => t.id);
     const validLandingAnchors = ['', '#', '#/', '#proof', '#bento', '#workspace', '#why-fair', '#personas', '#devices', '#stories', '#faq', '#contact'];
     const isGithubPagesRoot =
       window.location.hostname.endsWith('github.io') && /^\/[^/]+\/?$/.test(pathname);
@@ -719,40 +732,32 @@ export default function App() {
 
   if (view === 'notfound') {
     return (
-      <Suspense fallback={null}>
-        <NotFoundPage
-          onGoHome={() => navigateTo('landing')}
-          onGoDashboard={() => navigateTo('dashboard', 'overview')}
-          onStartDemo={() => {
-            navigateTo('landing');
-            handleStartDemo();
-          }}
-        />
-      </Suspense>
+      <NotFoundPage
+        onGoHome={() => navigateTo('landing')}
+        onGoDashboard={() => navigateTo('dashboard', 'overview')}
+        onStartDemo={() => {
+          navigateTo('landing');
+          handleStartDemo();
+        }}
+      />
     );
   }
 
   if (view === 'landing') {
     if (authLoading && isPhoneOrNativeDevice()) {
       return (
-        <div className="min-h-[100dvh] bg-[#FAF9F5] flex flex-col items-center justify-center gap-3">
+        <div className="min-h-[100dvh] bg-[#FFFDF5] flex flex-col items-center justify-center gap-3">
           <img
             src="./icon.svg"
             alt="SpendWise"
-            className="w-12 h-12 rounded-2xl"
+            className="w-12 h-12 rounded-2xl shadow-[3px_3px_0px_#111111]"
           />
           <div className="w-5 h-5 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
         </div>
       );
     }
     return (
-      <Suspense
-        fallback={
-          <div className="min-h-[100dvh] bg-[#FAF9F5] flex items-center justify-center">
-            <div className="w-6 h-6 rounded-full border-2 border-[#111111] border-t-transparent animate-spin" />
-          </div>
-        }
-      >
+      <>
         <LandingPage
           onStartDemo={handleStartDemo}
           onOpenDashboard={() => navigateTo('dashboard')}
@@ -792,7 +797,7 @@ export default function App() {
           onSkip={handleSkipOnboarding}
           onClose={handleCloseOnboarding}
         />
-      </Suspense>
+      </>
     );
   }
 
@@ -801,12 +806,14 @@ export default function App() {
       <ScrollProgressBar />
       <AmbientBackground />
 
-      {/* Neat Fintech Pop Desktop Sidebar (7 focused tabs) */}
-      <aside className="hidden lg:flex relative z-30 w-60 shrink-0 border-r-2 border-[#111111] bg-[#FFFDF5] flex-col justify-between sticky top-0 h-screen">
-        <div className="p-4 space-y-5 overflow-y-auto">
+      {/* Fixed Desktop Sidebar — Neo-Brutalist Cream & Ink (hidden on phones/tablets) */}
+      <aside className="hidden lg:flex relative z-30 w-64 shrink-0 border-r-2 border-[#111111] bg-[#FFFDF5] flex-col justify-between sticky top-0 h-screen">
+        <div className="p-5 space-y-6 overflow-y-auto">
           {/* Brand */}
           <div className="flex items-center justify-between">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               type="button"
               onClick={() => navigateTo('landing')}
               title="Back to Landing Page"
@@ -815,17 +822,17 @@ export default function App() {
               <img
                 src="./icon.svg"
                 alt="SpendWise logo"
-                className="w-9 h-9 rounded-xl shadow-[2.5px_2.5px_0px_#111111] shrink-0"
+                className="w-10 h-10 rounded-xl shadow-[3px_3px_0px_#111111] shrink-0"
               />
               <div>
-                <div className="font-display text-sm font-extrabold tracking-tight text-[#111111]">
+                <div className="font-display text-base font-extrabold tracking-tight text-[#111111]">
                   SpendWise
                 </div>
-                <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#4F6BFF]">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#4F6BFF]">
                   Fintech Pop
                 </div>
               </div>
-            </button>
+            </motion.button>
 
             <button
               type="button"
@@ -833,29 +840,56 @@ export default function App() {
               title="Landing Page"
               className="p-1.5 rounded-lg border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111] transition cursor-pointer"
             >
-              <Home className="w-3.5 h-3.5" />
+              <Home className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Focused 7-Tab Navigation */}
-          <nav className="space-y-1">
+          {/* Grouped Workspace Navigation with Live Count Badges */}
+          <nav className="space-y-4">
             {NAV_SECTIONS.map((section) => (
               <div key={section.title} className="space-y-1">
+                <div className="px-2.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#666666]">
+                  {section.title}
+                </div>
                 {section.items.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
+                  const badgeCount =
+                    tab.id === 'loans'
+                      ? state.debts.length + (state.lentLoans || []).length
+                      : tab.id === 'splits'
+                      ? (state.splits || []).filter((s) => !s.settled).length
+                      : tab.id === 'bills'
+                      ? state.bills.filter((b) => !b.paid).length
+                      : 0;
                   return (
                     <button
                       key={tab.id}
                       onClick={() => handleSelectTab(tab.id)}
-                      className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-extrabold transition cursor-pointer ${
-                        active
-                          ? 'bg-[#00D67D] text-[#111111] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111]'
-                          : 'text-[#333333] hover:text-[#111111] hover:bg-[#FFF3B0] border-2 border-transparent'
+                      className={`relative w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition cursor-pointer ${
+                        active ? 'text-[#111111]' : 'text-[#333333] hover:text-[#111111] hover:bg-[#FFF3B0]'
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{tab.label}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="sidebarActiveNav"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-xl bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center gap-2.5 truncate">
+                        <Icon className="w-4 h-4 text-[#111111] shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </span>
+                      {badgeCount > 0 && (
+                        <span
+                          className={`relative z-10 rounded-full border border-[#111111] px-1.5 py-0.2 text-[10px] font-extrabold shrink-0 ${
+                            active ? 'bg-[#111111] text-[#FFD84D]' : 'bg-[#FFD84D] text-[#111111]'
+                          }`}
+                        >
+                          {badgeCount}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -865,7 +899,7 @@ export default function App() {
         </div>
 
         {/* Bottom Account Details Card */}
-        <div className="p-3.5 border-t-2 border-[#111111] bg-[#FFF9E6]">
+        <div className="p-4 border-t-2 border-[#111111] bg-[#FFF9E6]">
           {user ? (
             <div className="space-y-2.5">
               <div className="rounded-xl bg-white border-2 border-[#111111] p-2.5 shadow-[3px_3px_0px_#111111]">
@@ -917,10 +951,11 @@ export default function App() {
 
       {/* Widescreen Main Workspace */}
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
-        {/* Neat Fintech Pop Top Header */}
+        {/* Top Command Header — Clean Page Title + Live KPIs */}
         <header className="sticky top-0 z-20 border-b-[1.5px] sm:border-b-2 border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md safe-top-bar">
-          <div className="max-w-[1280px] mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-11 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+            {/* Active Page Title + Mobile Drawer Button + Life Stage Pill */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -928,51 +963,89 @@ export default function App() {
                   setMobileNavOpen(true);
                 }}
                 aria-label="Open navigation menu"
-                className="lg:hidden w-8 h-8 rounded-lg border-[1.5px] border-[#111111] bg-[#FFD84D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
+                className="lg:hidden w-8 h-8 rounded-lg border-[1.5px] border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer"
               >
                 <Menu className="w-4 h-4" />
               </button>
-              <h1 className="font-display text-sm sm:text-base font-extrabold text-[#111111] truncate">
+              <h1 className="font-display text-sm sm:text-lg font-extrabold text-[#111111] truncate">
                 {NAV_TABS.find((t) => t.id === activeTab)?.label || 'Overview'}
               </h1>
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(true)}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] hover:bg-[#DCECE5] px-3 py-1 text-[11px] font-bold text-[#111111] transition cursor-pointer shrink-0"
+              >
+                <span>{activePersona.label}</span>
+                <span className="text-[#444444] font-normal">· Edit</span>
+              </button>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Always-Visible Neo-Brutalist Live KPI Pills + Ctrl+K Search + Theme + Quick Add */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                title="Search (Ctrl+K)"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] shadow-[2px_2px_0px_#111111] px-2.5 h-8 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+                title="Global Search & Commands (Ctrl+K)"
+                className="hidden sm:inline-flex items-center gap-2 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFF3B0] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
               >
                 <Search className="w-3.5 h-3.5 text-[#4F6BFF]" />
-                <span>Search</span>
+                <span className="hidden xl:inline text-[#555555]">Search...</span>
+                <kbd className="rounded bg-[#FFF9E6] border border-[#111111] px-1.5 py-0.2 text-[10px] font-extrabold">
+                  Ctrl K
+                </kbd>
               </button>
               <button
                 type="button"
                 onClick={togglePrivacy}
-                title={privacyMode ? 'Show Balances' : 'Hide Balances'}
-                className={`w-8 h-8 rounded-lg border-[1.5px] sm:border-2 border-[#111111] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center transition cursor-pointer ${
-                  privacyMode ? 'bg-[#FF6B35] text-white' : 'bg-white hover:bg-[#D1FAE5] text-[#111111]'
+                title={privacyMode ? 'Show ₹ Balances' : 'Privacy Mode — Hide ₹ Balances'}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] flex items-center justify-center transition cursor-pointer ${
+                  privacyMode
+                    ? 'bg-[#FF6B35] text-white'
+                    : 'bg-white hover:bg-[#D1FAE5] text-[#111111]'
                 }`}
               >
-                {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {privacyMode ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
               <button
                 type="button"
                 onClick={() => setDarkInk((v) => !v)}
-                title={darkInk ? 'Light mode' : 'Dark mode'}
-                className="w-8 h-8 rounded-lg border-[1.5px] sm:border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
+                title={darkInk ? 'Switch to Fintech Pop Light' : 'Switch to Midnight Ink Dark'}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] bg-[#FFD84D] hover:bg-[#00D67D] shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] transition cursor-pointer"
               >
-                {darkInk ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                {darkInk ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
-              <button
+              <div className="hidden lg:flex items-center gap-2 rounded-xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs">
+                <span className="font-bold text-[#111111]/75">Habit</span>
+                <span className="font-display font-extrabold text-[#111111]">
+                  <AnimatedNumber value={scoreData.total} />/100
+                </span>
+              </div>
+              <div className="hidden xl:flex items-center gap-2 rounded-xl bg-[#FFF3B0] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs">
+                <span className="font-bold text-[#111111]/75">Net Worth</span>
+                <span className="font-display font-extrabold text-[#111111]">
+                  {netWorthData.netWorth < 0 ? '-' : ''}
+                  {settings.currencySymbol}
+                  <AnimatedNumber value={Math.abs(netWorthData.netWorth)} />
+                </span>
+              </div>
+              <motion.button
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
                 type="button"
                 aria-label="Quick Add"
                 onClick={() => setQuickAddTab('expense')}
-                className="inline-flex items-center gap-1 rounded-lg border-[1.5px] sm:border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[1.5px_1.5px_0px_#111111] px-2.5 h-8 text-xs font-extrabold transition cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border-[1.5px] sm:border-2 border-[#111111] bg-[#4F6BFF] hover:bg-[#111111] text-white shadow-[1.5px_1.5px_0px_#111111] sm:shadow-[2px_2px_0px_#111111] px-2 sm:px-3 h-8 sm:h-auto sm:py-1.5 text-xs font-extrabold transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-[#FFD84D]" />
-                <span className="hidden sm:inline">Add</span>
+                <span className="hidden sm:inline">Quick Add</span>
+              </motion.button>
+              <button
+                type="button"
+                onClick={() => setTransitionModalOpen(true)}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111111] bg-white hover:bg-[#FFD84D] shadow-[2px_2px_0px_#111111] px-3 py-1.5 text-xs font-extrabold text-[#111111] transition cursor-pointer"
+              >
+                <GitCompareArrows className="w-3.5 h-3.5 text-[#111111]" />
+                <span className="hidden lg:inline">Transition</span>
               </button>
             </div>
           </div>
@@ -1031,111 +1104,215 @@ export default function App() {
                     onExecuteSmart={handleSmartExecute}
                   />
 
-                  {/* Neat Fintech Pop Desktop Overview (>= md) — Essential Info Only */}
-                  <div className="hidden md:block space-y-5">
-                    <div className="rounded-3xl bg-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] p-5 space-y-4">
-                      <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <div className="flex items-center gap-2 text-[11px] font-extrabold">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[#111111]">
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  isCloudMode && syncStatus !== 'error' ? 'bg-[#00D67D]' : 'bg-[#FFD84D]'
-                                }`}
-                              />
-                              {isCloudMode
-                                ? syncStatus === 'syncing'
-                                  ? 'Syncing...'
-                                  : syncStatus === 'error'
-                                  ? 'Sync Issue'
-                                  : 'App & Web Synced'
-                                : 'Local Mode'}
+                  {/* Full Desktop & Tablet Command Studio (>= md) */}
+                  <div className="hidden md:block space-y-6">
+                  {/* Signature Neo-Brutalist Command Hero Banner */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                    className="rounded-3xl bg-white border-2 border-[#111111] p-5 sm:p-6 shadow-[6px_6px_0px_#111111] space-y-5"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFD84D] border-2 border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]">
+                            <Sparkles className="w-3 h-3" />
+                            {activePersona.label} Mode
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#111111] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111111]">
+                            <span className="relative flex h-2 w-2">
+                              <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#00D67D]" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#111111]" />
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => setProfileModalOpen(true)}
-                              className="rounded-full bg-[#FFD84D] border border-[#111111] px-2.5 py-0.5 text-[#111111] cursor-pointer"
-                            >
-                              {activePersona.label} · Edit
-                            </button>
-                          </div>
-                          <h2 className="font-display text-2xl font-extrabold text-[#111111] mt-1.5">
-                            {user?.displayName || settings.profileName || 'Welcome'}
-                          </h2>
+                            {isCloudMode
+                              ? syncStatus === 'syncing'
+                                ? 'Syncing Cloud...'
+                                : syncStatus === 'error'
+                                ? 'Sync Issue'
+                                : 'App & Web Synced'
+                              : 'Local Mode'}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#555555]">
+                            {new Date().toLocaleDateString('en-IN', {
+                              weekday: 'short',
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </span>
                         </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setQuickAddTab('expense')}
-                            className="rounded-xl bg-[#FFE5D9] hover:bg-[#FF6B35] hover:text-white border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
-                          >
-                            + Expense
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setQuickAddTab('income')}
-                            className="rounded-xl bg-[#D1FAE5] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
-                          >
-                            + Income
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setScannerOpen(true)}
-                            className="rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[2.5px_2.5px_0px_#111111] px-3 py-2 text-xs font-extrabold text-[#111111] inline-flex items-center gap-1.5 transition cursor-pointer"
-                          >
-                            <Camera className="w-3.5 h-3.5" />
-                            Scan
-                          </button>
-                        </div>
+                        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1.5 tracking-tight">
+                          {new Date().getHours() < 12
+                            ? 'Good Morning'
+                            : new Date().getHours() < 17
+                            ? 'Good Afternoon'
+                            : 'Good Evening'}
+                          , {user?.displayName || settings.profileName || 'Explorer'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#444444] mt-0.5 font-medium">
+                          {state.transactions.length === 0 && (state.assets || []).length === 0
+                            ? 'Your fresh workspace starts cleanly at ₹0 — tap any colorful quick action below or type naturally.'
+                            : `Tracking ${state.transactions.length} entries · ${(state.assets || []).length} accounts · ${(state.sips || []).length} investments · ${state.debts.length} loan${state.debts.length === 1 ? '' : 's'}.`}
+                        </p>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3 pt-2 border-t-2 border-[#111111]/10">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => handleSelectTab('networth')}
-                          className="text-left rounded-2xl bg-[#FFF3B0] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
+                          onClick={() => setScannerOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFD84D] hover:bg-[#00D67D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
                         >
-                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Liquid Cash</div>
-                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
-                            {settings.currencySymbol}
-                            <AnimatedNumber value={Math.round(netWorthData.liquidAssets || 0)} />
-                          </div>
+                          <Camera className="w-3.5 h-3.5 text-[#111111]" />
+                          Scan Receipt
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleSelectTab('networth')}
-                          className="text-left rounded-2xl bg-[#DBEAFE] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
+                          onClick={() => setImportModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF9E6] hover:bg-[#FFD84D] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-2 text-xs font-extrabold text-[#111111] transition cursor-pointer"
                         >
-                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Net Worth</div>
-                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
-                            {netWorthData.netWorth < 0 ? '-' : ''}
-                            {settings.currencySymbol}
-                            <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
-                          </div>
+                          <Upload className="w-3.5 h-3.5 text-[#4F6BFF]" />
+                          Import UPI / CSV
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleSelectTab('analytics')}
-                          className="text-left rounded-2xl bg-[#D1FAE5] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3.5 transition cursor-pointer"
+                          onClick={() => setActiveTab('calendar')}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] hover:bg-[#4F6BFF] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#00D67D] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer"
                         >
-                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/70">Habit Score</div>
-                          <div className="font-display text-xl font-extrabold text-[#111111] tabular-nums mt-0.5">
-                            <AnimatedNumber value={scoreData.total} />
-                            <span className="text-xs font-bold text-[#111111]/60">/100</span>
-                          </div>
+                          <CalendarDays className="w-3.5 h-3.5 text-[#FFD84D]" />
+                          Calendar
                         </button>
                       </div>
                     </div>
 
-                    <SmartCoachBar
-                      compact
-                      assets={state.assets || []}
-                      scoreData={scoreData}
-                      netWorthData={netWorthData}
-                      currencySymbol={settings.currencySymbol}
-                      onExecuteParsed={handleSmartExecute}
-                    />
+                    {/* 6 Vivid Color-Coded 1-Click Action Pills */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                      {[
+                        { label: '+ Income', quick: 'income', icon: Wallet, style: 'bg-[#D1FAE5] hover:bg-[#00D67D]' },
+                        { label: '+ Expense', quick: 'expense', icon: Wallet, style: 'bg-[#FFE5D9] hover:bg-[#FF6B35] hover:text-white' },
+                        { label: 'Transfer', quick: 'transfer', icon: ArrowLeftRight, style: 'bg-[#E9D5FF] hover:bg-[#C4B5FD]' },
+                        { label: '+ Bank / Asset', quick: 'asset', icon: Landmark, style: 'bg-[#FFF3B0] hover:bg-[#FFD84D]' },
+                        { label: '+ Loan / EMI', quick: 'loan', icon: Banknote, style: 'bg-[#DBEAFE] hover:bg-[#4F6BFF] hover:text-white' },
+                        { label: '+ Goal / Habit', quick: 'goal', icon: Target, style: 'bg-[#FFF9E6] hover:bg-[#111111] hover:text-white' },
+                      ].map((q, idx) => {
+                        const Icon = q.icon;
+                        return (
+                          <motion.button
+                            key={q.label}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.04 * idx, type: 'spring', stiffness: 320, damping: 24 }}
+                            whileHover={{ y: -3, scale: 1.02 }}
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => setQuickAddTab(q.quick)}
+                            className={`flex items-center justify-between gap-2 rounded-2xl border-2 border-[#111111] ${q.style} px-3.5 py-2.5 text-xs font-extrabold text-[#111111] shadow-[3px_3px_0px_#111111] transition cursor-pointer`}
+                          >
+                            <span className="flex items-center gap-1.5 truncate">
+                              <Icon className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{q.label}</span>
+                            </span>
+                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 4-Tile Interactive Quick-Pulse Ribbon */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 border-t-2 border-[#111111]/10">
+                      {[
+                        {
+                          label: 'Habit Score',
+                          tab: 'analytics',
+                          bg: 'bg-[#D1FAE5]',
+                          value: (
+                            <>
+                              <AnimatedNumber value={scoreData.total} />
+                              <span className="text-xs font-bold opacity-70">/100</span>
+                            </>
+                          ),
+                          sub:
+                            typeof scoreData.grade === 'string'
+                              ? scoreData.grade
+                              : scoreData.grade?.label || 'Adaptive Rating',
+                        },
+                        {
+                          label: 'Liquid Cash & Bank',
+                          tab: 'networth',
+                          bg: 'bg-[#FFF3B0]',
+                          value: (
+                            <>
+                              {settings.currencySymbol}
+                              <AnimatedNumber value={Math.round(netWorthData.liquidAssets || 0)} />
+                            </>
+                          ),
+                          sub: `${(state.assets || []).filter((a) => a.type === 'bank' || a.type === 'cash').length} liquid account(s)`,
+                        },
+                        {
+                          label: 'Net Worth',
+                          tab: 'networth',
+                          bg: 'bg-[#DBEAFE]',
+                          value: (
+                            <>
+                              {netWorthData.netWorth < 0 ? '-' : ''}
+                              {settings.currencySymbol}
+                              <AnimatedNumber value={Math.abs(Math.round(netWorthData.netWorth || 0))} />
+                            </>
+                          ),
+                          sub: `${(state.sips || []).length} investments tracked`,
+                        },
+                        {
+                          label: 'Bills & Goals',
+                          tab: 'bills',
+                          bg: 'bg-[#FFE5D9]',
+                          value: `${state.bills.filter((b) => !b.paid).length} due`,
+                          sub: `${state.goals.length} active savings jar(s)`,
+                        },
+                      ].map((tile) => (
+                        <button
+                          key={tile.label}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            handleSelectTab(tile.tab);
+                          }}
+                          className={`group rounded-2xl ${tile.bg} border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 p-3 text-left transition cursor-pointer`}
+                        >
+                          <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#111111]/75">
+                            <span className="truncate">{tile.label}</span>
+                            <ArrowUpRight className="w-3 h-3 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </div>
+                          <div className="font-display text-lg sm:text-xl font-extrabold text-[#111111] tabular-nums mt-0.5 truncate">
+                            {tile.value}
+                          </div>
+                          <div className="text-[10px] font-bold text-[#111111]/70 truncate">
+                            {tile.sub}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+
+                  {/* Smart Money Coach Live Insights */}
+                  <InsightsStrip
+                    insights={generateSmartInsights(state, scoreData, netWorthData)}
+                    onNavigateTab={(tabId) => handleSelectTab(tabId)}
+                    onOpenQuickAdd={(q) => setQuickAddTab(q)}
+                  />
+
+                  {/* Gamified Money Milestones & Badges */}
+                  <AchievementsStrip
+                    state={state}
+                    scoreData={scoreData}
+                    netWorthData={netWorthData}
+                  />
+
+                  <SmartCoachBar
+                    assets={state.assets || []}
+                    scoreData={scoreData}
+                    netWorthData={netWorthData}
+                    currencySymbol={settings.currencySymbol}
+                    onExecuteParsed={handleSmartExecute}
+                  />
 
                   <FlipCardDeck
                     state={state}
@@ -1384,12 +1561,29 @@ export default function App() {
                 />
               )}
 
-              {(activeTab === 'splits' || activeTab === 'spaces') && (
+              {activeTab === 'splits' && (
                 <div className="space-y-6">
-                  <SharedSpacesPanel
-                    user={user}
+                  <MoneyLentPanel
+                    lentLoans={state.lentLoans || []}
                     currencySymbol={settings.currencySymbol}
-                    onToast={fireToast}
+                    onAddLentLoan={(l) => {
+                      addLentLoan(l);
+                      fireToast(
+                        'Lent Loan Tracked!',
+                        `${l.borrower} · ${settings.currencySymbol}${Number(l.principal).toLocaleString()} @ ${l.interestRate}%`,
+                        'check'
+                      );
+                    }}
+                    onRecordLentPayment={(loanId, payment) => {
+                      recordLentPayment(loanId, payment);
+                      fireToast(
+                        'Repayment Received!',
+                        `+${settings.currencySymbol}${Number(payment.amount).toLocaleString()} added to Main Account`,
+                        'spark'
+                      );
+                    }}
+                    onDeleteLentPayment={deleteLentPayment}
+                    onDeleteLentLoan={deleteLentLoan}
                   />
                   <SplitsPanel
                     splits={state.splits || []}
@@ -1407,34 +1601,8 @@ export default function App() {
                 </div>
               )}
 
-              {(activeTab === 'bills' || activeTab === 'subscriptions') && (
+              {activeTab === 'bills' && (
                 <div className="space-y-6">
-                  <BillsDebtsPanel
-                    bills={state.bills}
-                    debts={state.debts}
-                    benchmark={scoreData.benchmark}
-                    currencySymbol={settings.currencySymbol}
-                    onAddBill={addBill}
-                    onToggleBill={handleToggleBill}
-                    onDeleteBill={deleteBill}
-                    onAddDebt={addDebt}
-                    onToggleDebtPaid={toggleDebtPaid}
-                    onDeleteDebt={deleteDebt}
-                  />
-                  <SubscriptionsPanel
-                    user={user}
-                    currencySymbol={settings.currencySymbol}
-                    onLogSubscription={(sub) => {
-                      handleAddTx({
-                        title: `${sub.name} Subscription`,
-                        amount: sub.amount,
-                        type: 'expense',
-                        bucket: 'want',
-                        category: 'Subscriptions',
-                        date: new Date().toISOString().slice(0, 10),
-                      });
-                    }}
-                  />
                   <CreditCardsPanel
                     creditCards={state.creditCards || []}
                     currencySymbol={settings.currencySymbol}
@@ -1468,7 +1636,44 @@ export default function App() {
                       }
                     }}
                   />
+                  <BillsDebtsPanel
+                    bills={state.bills}
+                    debts={state.debts}
+                    benchmark={scoreData.benchmark}
+                    currencySymbol={settings.currencySymbol}
+                    onAddBill={addBill}
+                    onToggleBill={handleToggleBill}
+                    onDeleteBill={deleteBill}
+                    onAddDebt={addDebt}
+                    onToggleDebtPaid={toggleDebtPaid}
+                    onDeleteDebt={deleteDebt}
+                  />
                 </div>
+              )}
+
+              {activeTab === 'spaces' && (
+                <SharedSpacesPanel
+                  user={user}
+                  currencySymbol={settings.currencySymbol}
+                  onToast={fireToast}
+                />
+              )}
+
+              {activeTab === 'subscriptions' && (
+                <SubscriptionsPanel
+                  user={user}
+                  currencySymbol={settings.currencySymbol}
+                  onLogSubscription={(sub) => {
+                    handleAddTx({
+                      title: `${sub.name} Subscription`,
+                      amount: sub.amount,
+                      type: 'expense',
+                      bucket: 'want',
+                      category: 'Subscriptions',
+                      date: new Date().toISOString().slice(0, 10),
+                    });
+                  }}
+                />
               )}
 
               {activeTab === 'wealthlab' && (
@@ -1649,7 +1854,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Neat Fintech Pop Phone Bottom Tab Bar (< md) */}
+      {/* Phone Bottom Tab Bar (< md) */}
       <nav
         aria-label="Mobile quick navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[1.5px] border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-md px-2 pt-1 safe-bottom-bar"
@@ -1659,7 +1864,7 @@ export default function App() {
             { id: 'overview', label: 'Home', icon: LayoutDashboard },
             { id: 'budget', label: 'Budget', icon: Wallet },
             { id: '__add__', label: 'Add', icon: Plus },
-            { id: 'networth', label: 'Wallet', icon: Landmark },
+            { id: 'loans', label: 'Loans', icon: Banknote },
             { id: '__more__', label: 'More', icon: Menu },
           ].map((item) => {
             const Icon = item.icon;
@@ -1673,7 +1878,7 @@ export default function App() {
                     setQuickAddTab('expense');
                   }}
                   aria-label="Quick Add"
-                  className="mx-auto -mt-3 w-10 h-10 rounded-xl bg-[#00D67D] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
+                  className="mx-auto -mt-3.5 w-10 h-10 rounded-xl bg-[#00D67D] border-[1.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -1758,20 +1963,21 @@ export default function App() {
         </motion.button>
       </div>
 
-      {/* Micro-Celebration Toast & Lazy Modals */}
+      {/* Micro-Celebration Toast */}
+      <CommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        state={state}
+        navTabs={NAV_TABS}
+        currencySymbol={settings.currencySymbol}
+        onNavigateTab={(tabId) => setActiveTab(tabId)}
+        onOpenQuickAdd={(q) => setQuickAddTab(q)}
+        onOpenImport={() => setImportModalOpen(true)}
+        onToggleTheme={() => setDarkInk((v) => !v)}
+        onTogglePrivacy={togglePrivacy}
+      />
+
       <Suspense fallback={null}>
-        <CommandPalette
-          isOpen={cmdOpen}
-          onClose={() => setCmdOpen(false)}
-          state={state}
-          navTabs={NAV_TABS}
-          currencySymbol={settings.currencySymbol}
-          onNavigateTab={(tabId) => setActiveTab(tabId)}
-          onOpenQuickAdd={(q) => setQuickAddTab(q)}
-          onOpenImport={() => setImportModalOpen(true)}
-          onToggleTheme={() => setDarkInk((v) => !v)}
-          onTogglePrivacy={togglePrivacy}
-        />
         <ReceiptScannerModal
           isOpen={scannerOpen}
           currencySymbol={settings.currencySymbol}
